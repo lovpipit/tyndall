@@ -1,0 +1,25 @@
+name;motion;shape;notes;base;params;seconds;mean;p99;max;over;behindMs;set;restarts;builds;slowWaits;longestWaitMs;lateNotes;rmsDb;silent;settled
+(nothing moving);still;0.50;1;defaults;0;4.0;3.77;7.6;26.1;0;0.72;0.00;0;0;0;0.27;0;-20.4;0.0;1
+(nothing moving);still;0.50;1;only prism;0;4.0;13.60;21.6;28.8;0;0.55;0.00;0;0;0;0.28;0;-22.2;0.0;1
+(nothing moving);still;0.50;1;prism + density 4;0;4.0;25.24;36.0;43.2;0;0.53;0.00;0;0;0;0.00;0;-21.7;0.0;1
+(nothing moving);still;0.50;1;prism + place;0;4.0;14.88;23.2;28.3;0;0.24;0.00;0;0;0;0.00;0;-27.0;0.0;1
+(nothing moving);still;0.50;1;prism + motion;0;4.0;22.94;31.9;45.3;0;0.21;0.00;0;0;0;0.00;0;-26.0;0.0;1
+(nothing moving);still;0.50;1;prism + doppler;0;4.0;14.09;22.6;27.3;0;0.12;0.00;0;0;0;0.00;0;-21.9;0.0;1
+(nothing moving);still;0.50;1;prism + stretch;0;4.0;13.12;20.2;28.0;0;0.37;0.00;0;0;0;0.33;0;-21.6;0.0;1
+(nothing moving);still;0.50;1;prism + strip;0;4.0;13.44;18.7;23.0;0;0.19;0.00;0;0;0;0.40;0;-22.5;0.0;1
+(nothing moving);still;0.50;1;prism + excite;0;4.0;13.60;23.4;49.4;0;0.28;0.00;0;0;0;0.00;0;-20.3;0.0;1
+(nothing moving);still;0.50;1;prism + disperse;0;4.0;13.82;21.5;24.3;0;0.24;0.00;0;0;0;0.00;0;-21.6;0.0;1
+(nothing moving);still;0.50;1;prism + ratchet;0;4.0;20.21;36.9;45.4;0;0.42;0.00;0;0;0;0.00;0;-20.2;0.0;1
+(nothing moving);still;0.50;1;prism + crush;0;4.0;28.76;47.8;59.1;0;0.35;0.00;0;0;0;0.00;0;-21.8;0.0;1
+(nothing moving);still;0.50;1;prism + zip;0;4.0;33.48;67.4;85.2;0;0.46;0.00;0;0;0;0.00;0;-21.9;0.0;1
+(nothing moving);still;0.50;1;prism + jump;0;4.0;14.79;22.7;27.5;0;0.25;0.00;0;0;0;0.00;0;-22.0;0.0;1
+(nothing moving);still;0.50;1;prism + well;0;4.0;18.48;27.5;31.0;0;0.20;0.00;0;0;0;0.00;0;-21.7;0.0;1
+(nothing moving);still;0.50;1;prism + fog;0;4.0;17.76;25.7;64.0;0;0.21;0.00;0;0;0;0.43;0;-21.4;0.0;1
+(nothing moving);still;0.50;1;prism + strings;0;4.0;17.60;26.6;28.2;0;0.47;0.00;0;0;0;0.00;0;-21.6;0.0;1
+(nothing moving);still;0.50;1;prism + glass;0;4.0;16.19;25.2;29.9;0;0.05;0.00;0;0;0;0.00;0;-21.5;0.0;1
+(nothing moving);still;0.50;1;prism + crush + density 4;0;4.0;60.55;76.7;87.5;0;0.48;0.00;0;0;0;0.44;0;-22.0;0.0;1
+(nothing moving);still;0.50;1;all but prism, crush;0;4.0;28.31;38.6;48.3;0;0.38;0.00;0;0;0;0.18;0;-24.0;0.0;1
+(nothing moving);still;0.50;1;all but prism, density 4;0;4.0;26.76;39.5;48.4;0;0.44;0.00;0;0;0;0.00;0;-23.5;0.0;1
+(nothing moving);still;0.50;1;all but crush, density 4;0;4.0;83.96;204.4;227.1;94;6.78;0.00;0;0;0;0.00;0;-24.3;0.0;1
+(nothing moving);still;0.50;1;all but prism, crush, density 4;0;4.0;16.29;24.1;29.6;0;0.23;0.00;0;0;0;0.14;0;-24.0;0.0;1
+(nothing moving);still;0.50;1;all on;0;4.0;230.86;362.8;382.2;750;5227.70;0.00;0;0;0;0.00;0;-23.9;0.0;1

@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>样张：Classic 显示它怎么分</title>
+<style>
+body{margin:0;background:#070708;color:#8E8A84;font:12px Inter,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:18px auto 40px;padding:0 20px}
+.review{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;border-radius:10px;background:#111114;color:#b8b4ae;font-size:13px}
+.review button{background:transparent;color:#b8b4ae;border:0.5px solid #4A4845;border-radius:8px;padding:5px 12px;font-size:13px;cursor:pointer}
+.review button.on{color:#E9E6E1;border-color:#FFD8B7}
+.review input{accent-color:#FFD8B7;width:160px}
+.review b{color:#E9E6E1;font-weight:400}
+#cv{display:block;width:100%}
+.notes{margin-top:18px;color:#8E8A84;font-size:13px;line-height:1.8;max-width:1000px}
+.notes td{padding:3px 14px 3px 0;vertical-align:top}
+.notes td:first-child{color:#E9E6E1;white-space:nowrap}
+</style></head><body><div class="wrap">
+<div class="review"><span>样张：Classic 在界面上说清楚它是怎么分的。</span>
+<button id="modern">Modern</button><button id="classic" class="on">Classic</button>
+<span>Shape</span><input id="shape" type="range" min="0" max="1" step="0.01" value="0.5"><b id="shapeOut"></b>
+<span>偏移曲线倾斜</span><input id="tilt" type="range" min="-1" max="1" step="0.01" value="0.5"><b id="tiltOut"></b></div>
+<canvas id="cv"></canvas>
+<div class="notes"><table>
+<tr><td>窗口左边的窄带</td><td>Modern 时是层光轨（每层一根竖光）；Classic 时换成<b>频带梯子</b>：每个频带一级横档，画在频带中心；相邻频带本来就是交叉淡化的，所以每档的光向上下两边淡开，到邻居的中心为止。频带多就密、少就疏，一眼看出切成了几段、每段多宽。发声时每一档按这个频带的声音亮起来。</td></tr>
+<tr><td>频带的数量跟 Shape 走</td><td>Shape 越横，频带越窄、越多（Shape 0 只有 1 段＝整个声音；0.3 约 5 段，每段 28 个半音；0.5 约 12 段，每段 11 个；0.6 约 18 段；1 时每段 1 个半音，100 多段）。拖 Shape 时梯子跟着重新分档。窗口标题写"Classic · 12 bands · 11 semitones each"。</td></tr>
+<tr><td>每个频带的播放头</td><td>视窗里每个频带一段光（帘子），横向位置就是曲线给它的偏移，所以倾斜偏移曲线时，帘子从低到高斜过去。</td></tr>
+<tr><td>标题行</td><td>Classic 时层数、重新拆分变暗不可用（发声不按层分），旁边写"BANDS by frequency · 12 × 11 st · Shape sets it"，说明是 Shape 在决定怎么切。</td></tr>
+<tr><td>曲线编辑器</td><td>横轴下面画出频带的分界线，看得出曲线的每一段落在哪个频带上。</td></tr>
+</table></div>
+</div>
+<script>
+const cv=document.getElementById('cv'),c=cv.getContext('2d');let W=1080,H=470,dpr=1;
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const rgba=(col,a)=>'rgba('+col.join(',')+','+Math.max(0,Math.min(1,a)).toFixed(3)+')';
+const STOPS=['#FFC894','#FFD8B7','#FFEBDA','#FFFEFA','#E0E9FF','#CBDCFF'].map(hx),PAPER=hx('#E9E6E1'),SMOKE=hx('#8E8A84'),ASH=hx('#4A4845'),TUNG=hx('#FFD8B7');
+function lightAt(u){u=Math.max(0,Math.min(1,u))*(STOPS.length-1);const i=Math.min(STOPS.length-2,Math.floor(u)),v=u-i;return[0,1,2].map(k=>Math.round(STOPS[i][k]+(STOPS[i+1][k]-STOPS[i][k])*v))}
+let mode='classic';
+function resize(){const r=cv.getBoundingClientRect();dpr=devicePixelRatio||1;W=r.width;H=Math.round(W*0.44);cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);
+const LO=40,HI=16000,NYQ=24000,ST=12*Math.log2(HI/LO);
+function bands(shape){const semis=Math.pow(120,1-shape);if(semis>=119.5)return{semis:120,count:1,centres:[]};const count=Math.max(2,Math.ceil(12*Math.log2(NYQ/LO)/semis)+1);const centres=[];for(let i=0;i<count;i++)centres.push(i*semis);return{semis,count,centres}}
+function draw(t){const shape=+document.getElementById('shape').value,tilt=+document.getElementById('tilt').value;
+document.getElementById('shapeOut').textContent=shape.toFixed(2);document.getElementById('tiltOut').textContent=tilt.toFixed(2);
+c.clearRect(0,0,W,H);const win={x:10,y:10,w:W-20,h:H-120};const strip=win.x+52,plotX=win.x+100,plotW=win.w-114;
+const top=win.y+30,bot=win.y+win.h-12;const y=st=>bot-Math.max(0,Math.min(1,st/ST))*(bot-top);
+c.fillStyle='#0d0d10';c.beginPath();c.roundRect(win.x,win.y,win.w,win.h,8);c.fill();
+const b=bands(shape),semiTxt=b.semis>=10?b.semis.toFixed(0):b.semis.toFixed(1);
+const label=b.count===1?'1 band: the whole sound':b.count+' bands · '+semiTxt+' semitones each';
+c.font='11px Inter,system-ui';c.fillStyle=rgba(SMOKE,1);
+c.fillText(mode==='classic'?'A   partials   4.0 s   Classic · '+label:'A   partials   4.0 s   6 layers',win.x+16,win.y+17);
+[[40,'40'],[100,'100'],[250,'250'],[1000,'1k'],[4000,'4k'],[16000,'16k']].forEach(([hz,tx])=>{c.fillStyle=rgba(SMOKE,0.8);c.fillText(tx,win.x+14,y(12*Math.log2(hz/LO))+4)});
+// a faint spectrogram, for the eye
+for(let i=0;i<60;i++){const st=(i*37%97)/97*ST*0.9;const xx=plotX+((i*53)%89)/89*plotW;c.fillStyle=rgba(PAPER,0.05);c.fillRect(xx,y(st)-1,40+(i%5)*20,2)}
+if(mode==='classic'){
+ if(b.count===1){const lit=0.5+0.5*Math.sin(t/700);c.fillStyle=rgba(PAPER,0.10+0.08*lit);c.fillRect(strip,top,34,bot-top);
+  const px=plotX+0.45*plotW;c.fillStyle=rgba(PAPER,0.8);c.fillRect(px-0.5,top,1,bot-top)}
+ else{const dense=b.semis<4;
+ b.centres.forEach((cst,i)=>{if(cst>ST+b.semis)return;const u=Math.min(1,cst/ST);const col=lightAt(u);const lit=0.3+0.7*Math.max(0,Math.sin(t/650+i*0.8));
+  // each band: brightest at its centre, fading out to its neighbours' centres (the crossfade)
+  const y0=y(cst+b.semis),y1=y(Math.max(0,cst-b.semis)),yc=y(cst);
+  const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,rgba(col,0));g.addColorStop(Math.max(0,Math.min(1,(yc-y0)/Math.max(1,y1-y0))),rgba(col,(dense?0.10:0.16)*lit));g.addColorStop(1,rgba(col,0));
+  c.save();c.beginPath();c.rect(strip,top,34,bot-top);c.clip();c.fillStyle=g;c.fillRect(strip,y0,34,y1-y0);
+  if(yc>=top-1&&yc<=bot+1){c.fillStyle=rgba(col,(dense?0.25:0.45)+(dense?0.3:0.55)*lit);c.fillRect(strip+(dense?6:0),yc-0.5,dense?22:34,1)}c.restore();
+  // its playhead: where the curve puts this band
+  if(yc<top-1||yc>bot+1)return;const off=tilt*(2*u-1)*0.18;const px=plotX+(0.45+off)*plotW;const ya=Math.max(top,y(cst+b.semis/2)),yb=Math.min(bot,y(cst-b.semis/2));
+  const gg=c.createLinearGradient(px-16,0,px+16,0);gg.addColorStop(0,rgba(col,0));gg.addColorStop(0.5,rgba(col,0.3*lit));gg.addColorStop(1,rgba(col,0));c.fillStyle=gg;c.fillRect(px-16,ya,32,yb-ya);c.fillStyle=rgba(col,0.85);c.fillRect(px-0.5,ya,1,yb-ya)})}
+}else{
+ for(let k=0;k<6;k++){const col=lightAt(k/5);const lo=ST*(0.05+k*0.12),hi=lo+ST*0.3;c.fillStyle=rgba(col,0.85);c.fillRect(strip+6+k*4.4,y(hi),1.5,y(lo)-y(hi))}
+ const px=plotX+0.45*plotW;c.fillStyle=rgba(PAPER,0.25);c.fillRect(px-10,top,20,bot-top);c.fillStyle=rgba(PAPER,0.8);c.fillRect(px-0.5,top,1,bot-top);
+}
+// the header row and the curve editor
+const hy=win.y+win.h+30;c.fillStyle=rgba(PAPER,0.9);c.fillText('›   LAYERS',win.x+10,hy);c.fillStyle=rgba(mode==='modern'?PAPER:ASH,1);c.fillText('MODERN',win.x+110,hy);c.fillStyle=rgba(mode==='classic'?PAPER:ASH,1);c.fillText('CLASSIC',win.x+170,hy);
+if(mode==='classic'){c.fillStyle=rgba(ASH,0.6);c.fillText('LAYERS 6  −  +    SPLIT AGAIN',win.x+240,hy);c.fillStyle=rgba(TUNG,0.9);c.fillText('BANDS  by frequency · '+(b.count===1?'1 (whole sound)':b.count+' × '+semiTxt+' st')+'   ·  Shape sets it',win.x+460,hy)}
+else{c.fillStyle=rgba(SMOKE,1);c.fillText('LAYERS 6  −  +    SPLIT AGAIN',win.x+240,hy)}
+if(mode==='classic'){const ex=win.x+40,ew=W-120,ey=hy+16,eh=48;c.strokeStyle=rgba(ASH,1);c.strokeRect(ex,ey,ew,eh);
+ b.centres.forEach(cst=>{if(cst>ST)return;const xx=ex+cst/ST*ew;c.fillStyle=rgba(TUNG,b.semis<4?0.18:0.35);c.fillRect(xx,ey,1,eh)});
+ c.strokeStyle=rgba([127,119,221],1);c.beginPath();c.moveTo(ex,ey+eh/2+tilt*eh/2.4);c.lineTo(ex+ew,ey+eh/2-tilt*eh/2.4);c.stroke();
+ c.fillStyle=rgba(SMOKE,1);c.fillText('40 Hz',ex,ey+eh+14);c.fillText('16 kHz',ex+ew-34,ey+eh+14);c.fillText('offset curve · the fine lines: band centres',ex+ew/2-110,ey+eh+14)}
+requestAnimationFrame(draw)}
+document.getElementById('modern').onclick=()=>{mode='modern';document.getElementById('modern').classList.add('on');document.getElementById('classic').classList.remove('on')};
+document.getElementById('classic').onclick=()=>{mode='classic';document.getElementById('classic').classList.add('on');document.getElementById('modern').classList.remove('on')};
+resize();requestAnimationFrame(draw);
+</script></body></html>

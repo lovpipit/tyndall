@@ -1,0 +1,19 @@
+key 9 0
+sr 44100
+beat 0.6
+tonic 57
+layers 6
+shape 0.6
+note 0 2.4 0 57
+note 2.4 2.4 5 66
+note 4.8 2.4 3 62
+note 7.2 2.4 4 64
+note 9.6 0.27 0 57
+note 9.9 0.27 2 61
+note 10.2 0.27 4 64
+note 10.5 0.27 7 69
+note 10.8 0.27 4 64
+note 11.1 0.27 2 61
+note 11.4 0.27 1 59
+note 11.7 0.27 -1 56
+note 12 9.6 0 57

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · 顶栏、按钮、预设下拉与预设页（样张，2026-11-30）</title>
+<style>
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#19191b;color:#b9b5ae;font:13px/1.5 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.page{width:1240px;margin:18px auto 60px}
+h1{font-size:17px;font-weight:600;color:#eeebe6;margin:0 0 6px}
+h2{font-size:14px;font-weight:600;color:#eeebe6;margin:30px 0 8px}
+.cap{margin:0 0 12px;max-width:1150px}
+.cap b,.notes b{color:#eeebe6;font-weight:600}
+.ctl{display:flex;gap:18px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.ctl .g{display:inline-flex;align-items:center;gap:6px}
+.ctl button{font:13px Inter,"Microsoft YaHei",system-ui;color:#b9b5ae;background:#26262a;border:1px solid #38383d;border-radius:7px;padding:5px 11px;cursor:pointer}
+.ctl button.on{color:#19191b;background:#eeebe6;border-color:#eeebe6}
+ul.notes{margin:14px 0 0;padding-left:20px;max-width:1150px}ul.notes li{margin:5px 0}
+
+.th[data-theme=dark]{--bg:#070708;--text:#E9E6E1;--label:#A9A59E;--off:#6E6A64;--faint:#55524d;--acc:#FFD8B7;--accRGB:255,216,183;--B:#C4D6FF;
+  --c1:#050506;--c2:#08080A;--cin:#000;--cedge:rgba(0,0,0,.6);--lip:rgba(255,255,255,.05);
+  --k1:#222228;--k2:#17171b;--k3:#0e0e11;--kh1:#2a2a31;--kh2:#1c1c21;--hi:rgba(255,255,255,.13);--sh:rgba(0,0,0,.65);
+  --tray1:#141417;--tray2:#0d0d10;--row:#16161a;--rowHot:#1d1d22;--ln1:rgba(0,0,0,.85);--bead:rgba(233,230,225,.2);--pill:#3a3a40}
+.th[data-theme=light]{--bg:#E6E3DD;--text:#1D1B19;--label:#514C46;--off:#8E8982;--faint:#aaa59e;--acc:#1D1B19;--accRGB:29,27,25;--B:#22407F;
+  --c1:#CCC8C1;--c2:#D5D2CB;--cin:rgba(60,50,40,.38);--cedge:rgba(60,50,40,.10);--lip:rgba(255,255,255,.85);
+  --k1:#FDFCFA;--k2:#F2EFEA;--k3:#E2DED7;--kh1:#fff;--kh2:#f7f5f1;--hi:#fff;--sh:rgba(70,60,50,.26);
+  --tray1:#EFECE7;--tray2:#E6E3DD;--row:#E9E6E0;--rowHot:#dedad3;--ln1:rgba(60,50,40,.20);--bead:rgba(40,35,30,.24);--pill:#a9a59e}
+.ed{position:relative;width:1200px;background:var(--bg);color:var(--label);font-size:13px;user-select:none;border:1px solid #333338;border-radius:8px;overflow:hidden}
+.carved{background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip)}
+.lbl{color:var(--label);white-space:nowrap}
+.val{color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.capsS{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--text)}
+.sp{flex:1}
+.hl{outline:1.5px dashed #e7a86b;outline-offset:3px;border-radius:7px}
+.th[data-theme=light] .hl{outline-color:#b8621b}
+/* the old pill (for the comparison) */
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 12px;border-radius:12px;border:1px solid var(--pill);color:var(--text);font-size:12.5px;white-space:nowrap;background:transparent}
+/* the new key: cast out of the material, light inside when lit */
+.key{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:24px;padding:0 11px;border-radius:7px;color:var(--text);font-size:12.5px;white-space:nowrap;cursor:pointer;
+  background:linear-gradient(var(--k1),var(--k2) 55%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 1px 0 rgba(0,0,0,.5),0 3px 7px -2px var(--sh);transition:background .12s}
+.key:hover{background:linear-gradient(var(--kh1),var(--kh2) 55%,var(--k3))}
+.key:active{transform:translateY(.5px);box-shadow:inset 0 1px 0 var(--hi),0 1px 3px var(--sh)}
+.key.lit{box-shadow:inset 0 1px 0 var(--hi),inset 0 -9px 12px -8px rgba(var(--accRGB),.75),0 1px 0 rgba(0,0,0,.5),0 3px 7px -2px var(--sh);color:var(--text)}
+.th[data-theme=light] .key.lit{box-shadow:inset 0 1px 0 var(--hi),inset 0 -2px 0 rgba(29,27,25,.85),0 3px 7px -2px var(--sh)}
+.key.sq{width:24px;padding:0}
+.key svg{display:block}
+.key.ghost{background:transparent;box-shadow:none;color:var(--label);padding:0 6px}
+.key.ghost:hover{color:var(--text);background:transparent}
+.key.danger{color:#e59a7a}
+.th[data-theme=light] .key.danger{color:#9a3a14}
+/* the top bar */
+.top{display:flex;align-items:center;gap:9px;height:56px;padding:0 24px}
+.name{color:var(--text);letter-spacing:5px;font-size:14px;font-weight:600}
+.name small{color:var(--off);letter-spacing:.5px;font-size:11.5px;font-weight:400;margin-left:4px}
+.box{height:26px;border-radius:8px;padding:0 9px;display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:13px;cursor:pointer;position:relative}
+.box i{font-style:normal;color:var(--off);font-size:10px}
+.pbox{display:inline-flex;align-items:center;height:28px;border-radius:9px;padding:0 3px;gap:2px}
+.pbox .arr{width:20px;text-align:center;color:var(--off);cursor:pointer}
+.pbox .nm{width:200px;height:22px;display:flex;align-items:center;gap:6px;padding:0 8px;border-radius:6px;color:var(--text);cursor:pointer}
+.pbox .nm:hover{background:rgba(255,255,255,.03)}
+.pbox .nm .edited{color:var(--off)}
+.tabs{display:flex;gap:16px;margin-left:6px}.tab{color:var(--off);padding:8px 0;position:relative;font-size:12px;letter-spacing:2px;text-transform:uppercase}.tab.on{color:var(--text)}
+.tab.on:after{content:"";position:absolute;left:-5px;right:-5px;bottom:3px;height:1.5px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.tog{display:inline-flex;align-items:center;gap:6px;color:var(--label);white-space:nowrap;position:relative}
+.tog.on{color:var(--text)}
+.tog.on:after{content:"";position:absolute;left:-3px;right:-3px;bottom:-4px;height:1.5px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+/* the dropdown window */
+.drop{position:absolute;width:372px;border-radius:12px;background:linear-gradient(var(--tray1),var(--tray2));box-shadow:inset 0 1px 0 var(--hi),0 18px 40px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);padding:10px;z-index:5}
+.th[data-theme=light] .drop{box-shadow:inset 0 1px 0 #fff,0 18px 40px rgba(60,50,40,.25),0 2px 6px rgba(60,50,40,.2)}
+.search{height:26px;border-radius:8px;display:flex;align-items:center;gap:7px;padding:0 9px;color:var(--off);font-size:12.5px}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:10px}
+.seg span{font-size:12px;padding:2px 9px;border-radius:7px;color:var(--label);white-space:nowrap;cursor:pointer}
+.seg span.on{color:var(--text);background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 1px 4px var(--sh)}
+.seg span .n{color:var(--off);font-size:11px;margin-left:4px}
+.grp{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--off);padding:8px 8px 3px}
+.row{display:flex;align-items:center;gap:9px;height:28px;padding:0 8px;border-radius:7px;color:var(--text);cursor:pointer}
+.row:hover{background:var(--rowHot)}
+.row .d{width:7px;height:7px;border-radius:50%;background:var(--bead);flex:none}
+.row.cur .d{background:radial-gradient(circle at 40% 35%,#fff,var(--acc) 60%);box-shadow:0 0 7px var(--acc)}
+.th[data-theme=light] .row.cur .d{background:var(--acc);box-shadow:none}
+.row .m{color:var(--off);font-size:11.5px;margin-left:auto;white-space:nowrap}
+.row .s{font-size:10.5px;color:var(--off);border:1px solid var(--bead);border-radius:5px;padding:0 5px;line-height:15px}
+.row.sel{background:var(--row);box-shadow:inset 0 0 0 1px var(--bead)}
+.scroll{max-height:300px;overflow:auto;margin:6px -4px 0;padding:0 4px}
+.scroll::-webkit-scrollbar,.listw::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb,.listw::-webkit-scrollbar-thumb{background:var(--bead);border-radius:3px}.scroll::-webkit-scrollbar-track,.listw::-webkit-scrollbar-track{background:transparent}
+.foot{display:flex;gap:8px;align-items:center;border-top:1px solid var(--ln1);box-shadow:0 1px 0 var(--lip) inset;margin:8px -10px -10px;padding:9px 10px;border-radius:0 0 12px 12px}
+/* the library page */
+.lib{position:relative;height:530px;padding:0 24px}
+.lh{display:flex;align-items:center;gap:14px;height:34px}
+.lh .ln{flex:1;height:2px;border-top:1px solid var(--ln1);border-bottom:1px solid var(--lip)}
+.cols{display:grid;grid-template-columns:190px 1fr 350px;gap:22px;height:480px;margin-top:6px}
+.nav .h{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--off);margin:6px 0 4px 8px}
+.nav .it{display:flex;align-items:center;height:26px;padding:0 8px;border-radius:7px;color:var(--label);cursor:pointer}
+.nav .it:hover{color:var(--text)}
+.nav .it.on{color:var(--text);background:var(--row);box-shadow:inset 0 0 0 1px var(--bead)}
+.nav .it .n{margin-left:auto;color:var(--off);font-size:11.5px}
+.nav .it.sub{padding-left:22px;font-size:12.5px}
+.listw{border-radius:12px;padding:8px;overflow:auto}
+.detail{border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.detail .t{font-size:17px;color:var(--text);font-weight:600;letter-spacing:.2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11.5px;color:var(--label);border-radius:6px;padding:1px 8px;background:var(--row);box-shadow:inset 0 0 0 1px var(--bead)}
+.notesTxt{color:var(--label);line-height:1.6;min-height:60px}
+.field{height:26px;border-radius:8px;display:flex;align-items:center;padding:0 9px;color:var(--text)}
+.field.ph{color:var(--off)}
+.ta{border-radius:8px;padding:7px 9px;color:var(--off);min-height:52px}
+.sep{height:2px;border-top:1px solid var(--ln1);border-bottom:1px solid var(--lip);margin:6px 0}
+.cmpg{display:grid;grid-template-columns:150px 1fr 1fr;gap:12px 20px;align-items:center;padding:16px 20px;border-radius:10px}
+.cmpg .h{color:var(--off);font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>顶栏、按钮、预设下拉与预设页（样张）</h1>
+<p class="cap"><b>虚线框</b>是和现在不一样的地方。点顶栏里的预设名会打开下拉窗；点旁边的 <b>库</b> 按钮打开整页；点下拉、整页里的预设会把它标成当前的。配色按钮切暗 / 亮。</p>
+<div class="ctl">
+  <span class="g">配色 <button data-k="theme" data-v="dark">暗</button><button data-k="theme" data-v="light">亮</button></span>
+  <span class="g">显示 <button data-k="view" data-v="drop">顶栏 + 下拉窗</button><button data-k="view" data-v="lib">预设页</button></span>
+  <span class="g">标出改动 <button data-k="marks" data-v="1">标</button><button data-k="marks" data-v="0">不标</button></span>
+</div>
+
+<div class="th" id="th" data-theme="dark">
+<div class="ed" id="ed"></div>
+
+<h2>按钮：从描边的药丸，改成和旋钮同一种树脂的小键</h2>
+<p class="cap">现在的按钮（Load sample、Split again、Link、Presets、Save、Done）是一圈细描边的胶囊，像网页按钮，插件里别处没有描边。改成<b>从材料里铸出来的小键</b>：和旋钮盘同一种渐变、顶上一道亮边、底下一点投影，不描边；按下去略沉；<b>"正在进行"的那个</b>（Link 正在关联、当前页的 Done）键底下透出一层暖光，像 SPACE 页亮着的键。只是文字的小动作（Show the folder、Rename）不做成键，就是可点的字。</p>
+<div class="ed cmpg" id="cmp" style="height:auto"></div>
+</div>
+
+<ul class="notes">
+  <li><b>顶栏</b>：去掉 Load sample（拖文件进来、点空的时间条都能载入，原来就有）。预设一栏变成 <b>‹ 名字 ▾ ›</b> 加两个小键：<b>＋</b> = New sound（全部回到新实例的样子，保留两条轨道的素材和调，和现在面板里的 New sound 一样）；<b>库</b>（一叠卡片的图标）= 打开整页。改过还没存时名字后面多一个小点。</li>
+  <li><b>点名字 = 下拉窗</b>（372 宽，像菜单那样的铸造托盘，贴着名字下面）：搜索、来源（Factory · Artists · Yours，带数量）、按类型分组的列表；当前那个前面一颗亮珠；带素材的标 "samples"；点一个就载入并关上，←/→ 键在列表里上下换着听。底下两个：<b>Save…</b>（打开整页的保存那一栏）和 <b>Open library</b>。</li>
+  <li><b>预设页</b>（还在原来的位置：轨道条下面，宏条上面）三栏：
+    <ul>
+      <li>左：<b>来源</b>（Factory / Artists 下面每位 artist / Yours）和<b>类型</b>（All、Pad、Bass…，带数量），点一下就筛，比现在三个下拉一眼看得清；风格留一个下拉在列表顶上。</li>
+      <li>中：<b>列表</b>，一行一个：亮珠（当前的）、名字、类型 · 风格（淡）、samples 标。点一下载入（能边点边听），选中的那行有一圈淡框。</li>
+      <li>右：<b>上半是选中那个预设</b>的名字、类型和风格、备注（怎么用），Yours 的多 Rename / Delete；<b>下半是"把现在的声音存起来"</b>：名字、类型 / 风格、备注、With its samples、Save。两件事分开写，不再挤在一起。</li>
+    </ul></li>
+  <li>Space / FX / Macros 三个标签用同一个页面，只是没有来源里的 Artists、没有类型（它们没有类型），右边下半存的是那一部分。</li>
+  <li><b>挪走的</b>：现在面板右下的 Keep the samples in the project、Clear the analysis cache（是工程设置，不是预设）→ 并进 VOICE 拆散方案里顶栏的齿轮菜单；Show the folder、Load a file… 变成列表顶上右边两行小字。</li>
+  <li>键盘：下拉窗开着时 ↑↓ 选、回车载入、Esc 关；整页里同样。没有撤销（照你定的）。</li>
+</ul>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const S={theme:'dark',view:'drop',marks:1,open:true,cur:'Color Bass',sel:'Color Bass',src:'Factory',type:'All',tab:'Whole'};
+const P=[
+ ['Color Bass','Bass','Color Bass','Factory',0,'Load a bass loop on A. Position picks the hit; Rate repeats it; Color adds the chord.'],
+ ['Tyndall Haze','Pad','Ambient','Factory',1,'One key, a lit haze of harmony. Turn Space for the fog, Character for the prism.'],
+ ['Glass Choir','Pad','Cinematic','Factory',1,'A single sung vowel turned to a choir behind coloured glass.'],
+ ['Dread Below','Drone','Cinematic','Factory',0,'Low notes pulled into the black hole. Wild bends it out of key.'],
+ ['Ratchet Rain','Rhythm','Electronic','Factory',0,'Grains strike again on 1/32s. Drums or plucks on A.'],
+ ['Lo-fi Keys','Keys','Lo-fi','Factory',1,'A worn piano: a little out, a little dark, some dust.'],
+ ['Spell Cast','FX','Cinematic','Factory',1,'The attack flashes near, a glowing dust after it.'],
+ ['Pluck Machine','Pluck','Electronic','Factory',0,'Any sample into short plucks in key.'],
+ ['Night Drift','Texture','Calm','Factory',0,'Hardly moving. For sleep and long scenes.'],
+ ['Under Ice','Drone','Ambient','Artists',1,'(Mira) Slow, cold, far away.'],
+ ['Paper Lantern','Pad','Ambient','Artists',0,'(Mira) Warm swell, soft attack.'],
+ ['Broken Radio','FX','Experimental','Artists',0,'(Kenji) Crush, zip and skips.'],
+ ['My Vocal Pad','Pad','Pop','Yours',1,''],['Sketch 3','Texture','Experimental','Yours',0,''],['Bass test','Bass','Color Bass','Yours',0,'']];
+const TYPES=['Pad','Bass','Keys','Lead','Pluck','Texture','Drone','Rhythm','FX'];
+const ic={
+ lib:'<svg width="13" height="13" viewBox="0 0 13 13"><rect x="1.5" y="3.5" width="7" height="8" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 1.5h6.2c.7 0 1.3.6 1.3 1.3V9.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>',
+ plus:'<svg width="11" height="11" viewBox="0 0 11 11"><path d="M5.5 1v9M1 5.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+ search:'<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="5" cy="5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 8l3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>',
+ gear:'<svg width="13" height="13" viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="6.5" cy="6.5" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 1.6"/></svg>'};
+const M=()=>S.marks?' hl':'';
+function topBar(){
+  return `<div class="top">`+
+   `<span class="name">TYNDALL<small>v0.6</small></span>`+
+   `<span class="pbox carved${M()}" style="margin-left:14px"><span class="arr" onclick="step(-1)">‹</span><span class="nm" onclick="toggleDrop()"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${S.cur}</span><i style="font-style:normal;color:var(--off);font-size:10px">▾</i></span><span class="arr" onclick="step(1)">›</span></span>`+
+   `<span class="key sq${M()}" title="New sound: a fresh start, the samples kept">${ic.plus}</span>`+
+   `<span class="key sq${S.view==='lib'?' lit':''}${M()}" title="The library: every preset, a page" onclick="setView('${S.view==='lib'?'drop':'lib'}')">${ic.lib}</span>`+
+   `<span class="box carved" style="width:58px;margin-left:10px">C<span class="sp"></span><i>▾</i></span><span class="box carved" style="width:84px">Major<span class="sp"></span><i>▾</i></span>`+
+   `<span class="sp"></span><span class="lbl">Out</span><span class="val">0.0 dB</span><span class="tog on" style="margin-left:10px">Limiter</span>`+
+   `<span class="lbl" style="margin-left:6px">Simple</span><span class="tog on">Pro</span><span class="key sq ghost" style="margin-left:2px">◐</span><span class="key sq ghost${M()}" title="Settings">${ic.gear}</span>`+
+   `<div class="tabs"><span class="tab on">Main</span><span class="tab">Space</span><span class="tab">FX</span><span class="tab">Mod</span></div></div>`;}
+function rows(list,drop){let h='';const by={};list.forEach(p=>{(by[p[1]]=by[p[1]]||[]).push(p)});
+  TYPES.forEach(t=>{if(!by[t])return;h+=`<div class="grp">${t}</div>`;by[t].forEach(p=>{h+=`<div class="row${p[0]===S.cur?' cur':''}${!drop&&p[0]===S.sel?' sel':''}" onclick="pick('${p[0]}',${drop})"><span class="d"></span><span>${p[0]}</span>${p[4]?'<span class="s">samples</span>':''}<span class="m">${drop?p[2]:p[1]+' · '+p[2]}</span></div>`;});});
+  return h||'<div class="grp" style="text-transform:none;letter-spacing:0">Nothing here yet</div>';}
+function counts(src){return P.filter(p=>p[3]===src).length;}
+function drop(){const list=P.filter(p=>p[3]===S.src);
+  return `<div class="drop${M()}" style="left:120px;top:48px"><div style="display:flex;gap:8px;align-items:center"><div class="search carved" style="flex:1">${ic.search}Search</div></div>`+
+   `<div style="margin-top:8px"><span class="seg carved">${['Factory','Artists','Yours'].map(s=>`<span class="${s===S.src?'on':''}" onclick="S.src='${s}';draw()">${s}<span class="n">${counts(s)}</span></span>`).join('')}</span></div>`+
+   `<div class="scroll">${rows(list,true)}</div>`+
+   `<div class="foot"><span class="key">Save…</span><span class="sp"></span><span class="key ghost" onclick="setView('lib')">${ic.lib}&nbsp;Open library</span></div></div>`;}
+function strips(){return `<div style="position:relative;height:94px;padding:0 24px"><div style="position:absolute;left:24px;top:2px;width:54px;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:12px"><span style="color:#FFC48C">A 100</span><span class="carved" style="flex:1;width:12px;margin:3px 0;border-radius:6px"></span><span style="color:var(--B)">B 0</span></div>`+
+  `<div class="carved" style="position:absolute;left:86px;top:2px;width:834px;height:41px;border-radius:9px"></div><div class="carved" style="position:absolute;left:86px;top:51px;width:834px;height:41px;border-radius:9px"></div>`+
+  `<div style="position:absolute;left:96px;top:13px;color:var(--label);font-size:12px">bass loop · 4.0 s</div><div style="position:absolute;left:96px;top:62px;color:var(--off);font-size:12px">B&nbsp;&nbsp; Drop a second sample here to blend with A, or click to load one</div></div>`;}
+function mainBelow(){return `<div style="height:520px;padding:14px 24px;color:var(--off)"><div class="capsS" style="color:var(--off)">Playhead · Shape · Tune noise · Grains · Envelope</div><div style="margin-top:8px">（MAIN 照旧，样张里不画；下拉窗是浮在它上面的。）</div>`+
+  `<div class="cmpg" style="margin-top:250px;padding:0;grid-template-columns:auto auto auto auto;justify-content:start;gap:14px"><span class="key">Split again</span><span class="key lit">Done</span><span class="key">Link</span><span class="key">Presets</span><span style="color:var(--off)">← 主页里的键换成这样</span></div></div>`;}
+function lib(){const srcList=S.src==='All'?P:P.filter(p=>p[3]===S.src);const list=S.type==='All'?srcList:srcList.filter(p=>p[1]===S.type);
+  const sel=P.find(p=>p[0]===S.sel)||P[0];const yours=sel[3]==='Yours';
+  const navSrc=[['Factory',counts('Factory')],['Artists',counts('Artists')],['Mira',2,1],['Kenji',1,1],['Yours',counts('Yours')]];
+  return `<div class="lib${M()}"><div class="lh"><span class="capsS">Presets</span><span class="seg carved">${['Whole','Space','FX','Macros'].map(t=>`<span class="${t===S.tab?'on':''}" onclick="S.tab='${t}';draw()">${t}</span>`).join('')}</span><span class="ln"></span>`+
+   `<div class="search carved" style="width:220px">${ic.search}Search</div><span class="key lit" onclick="setView('drop')">Done</span></div>`+
+   `<div class="cols"><div class="nav">`+
+     `<div class="h">Source</div>`+navSrc.map(([n,c,sub])=>`<div class="it${sub?' sub':''}${S.src===n?' on':''}" onclick="S.src='${sub?'Artists':n}';draw()">${n}<span class="n">${c}</span></div>`).join('')+
+     `<div class="h" style="margin-top:14px">Type</div>`+['All',...TYPES].map(t=>{const c=t==='All'?srcList.length:srcList.filter(p=>p[1]===t).length;return `<div class="it${S.type===t?' on':''}" onclick="S.type='${t}';draw()" style="${c||t==='All'?'':'opacity:.45'}">${t}<span class="n">${c}</span></div>`}).join('')+
+   `</div><div style="display:flex;flex-direction:column;min-height:0"><div style="display:flex;align-items:center;gap:10px;height:30px"><span class="box carved" style="width:130px">Any style<span class="sp"></span><i>▾</i></span><span class="sp"></span><span class="key ghost">Show the folder</span><span class="key ghost">Load a file…</span></div>`+
+     `<div class="listw carved" style="flex:1;margin-top:6px">${rows(list,false)}</div></div>`+
+   `<div class="detail carved"><div class="t">${sel[0]}</div><div class="chips"><span class="chip">${sel[3]}</span><span class="chip">${sel[1]}</span><span class="chip">${sel[2]}</span>${sel[4]?'<span class="chip">with samples</span>':''}</div>`+
+     `<div class="notesTxt">${sel[5]||'<span style="color:var(--off)">No notes.</span>'}</div>`+
+     `<div style="display:flex;gap:8px">${yours?'<span class="key ghost">Rename</span><span class="key ghost danger">Delete</span>':''}</div>`+
+     `<div class="sep"></div><div class="capsS" style="font-size:11px;color:var(--off)">Save this sound</div>`+
+     `<div class="field carved ph">Name it to keep it</div><div style="display:flex;gap:8px"><span class="box carved" style="flex:1">Pad<span class="sp"></span><i>▾</i></span><span class="box carved" style="flex:1">Ambient<span class="sp"></span><i>▾</i></span></div>`+
+     `<div class="ta carved">How to play it (shown with the preset)</div>`+
+     `<div style="display:flex;align-items:center;gap:12px"><span class="tog on">With its samples</span><span class="sp"></span><span class="key">Save</span></div></div>`+
+   `</div></div>`;}
+function cmp(){const row=(n,a,b)=>`<div class="lbl">${n}</div><div>${a}</div><div>${b}</div>`;
+  $('#cmp').dataset.theme=S.theme;
+  $('#cmp').innerHTML=`<div class="h"></div><div class="h">现在</div><div class="h">改后</div>`+
+   row('普通的键','<span class="pill">Split again</span>&nbsp;&nbsp;<span class="pill">Presets</span>','<span class="key">Split again</span>&nbsp;&nbsp;<span class="key">Presets</span>')+
+   row('正在进行的','<span class="pill">Done</span>&nbsp;&nbsp;<span class="pill">Link</span>','<span class="key lit">Done</span>&nbsp;&nbsp;<span class="key lit">Link</span>')+
+   row('只有图标的','<span class="pill">New sound</span>','<span class="key sq">'+ic.plus+'</span>&nbsp;&nbsp;<span class="key sq">'+ic.lib+'</span>')+
+   row('文字小动作','<span class="pill">Show the folder</span>','<span class="key ghost">Show the folder</span>&nbsp;<span class="key ghost danger">Delete</span>');}
+function draw(){const th=$('#th');th.dataset.theme=S.theme;
+  $('#ed').innerHTML=topBar()+strips()+(S.view==='lib'?lib():mainBelow()+(S.open?drop():''));
+  cmp();document.querySelectorAll('.ctl button').forEach(b=>b.classList.toggle('on',String(S[b.dataset.k])===b.dataset.v));}
+function toggleDrop(){if(S.view==='lib'){S.view='drop';S.open=true;}else S.open=!S.open;draw();}
+function setView(v){S.view=v;S.open=v==='drop'?false:S.open;draw();}
+function pick(n,drop){S.cur=n;S.sel=n;if(drop)S.open=false;draw();}
+function step(d){const i=P.findIndex(p=>p[0]===S.cur);S.cur=P[(i+d+P.length)%P.length][0];S.sel=S.cur;draw();}
+document.querySelectorAll('.ctl button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;S[b.dataset.k]=isNaN(+v)?v:+v;if(b.dataset.k==='view')S.open=v==='drop';draw();});
+if(location.hash==='#light')S.theme='light';if(location.hash==='#lib')S.view='lib';
+draw();
+</script>
+</body>
+</html>

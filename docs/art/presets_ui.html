@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · 预设的界面：顶栏的预设槽 + 一块预设面板，不再弹系统菜单和系统对话框（暗 + 亮，2026-11-18）</title>
+<style>
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#19191b;color:#b9b5ae;font:13px/1.5 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.page{width:1366px;margin:18px auto 60px}
+h1{font-size:17px;font-weight:600;color:#eeebe6;margin:0 0 6px}
+h2{font-size:15px;font-weight:600;color:#eeebe6;margin:26px 0 6px}
+.cap{margin:0 0 12px;max-width:1150px}
+.cap b,.legend b{color:#eeebe6;font-weight:600}
+.ctl{display:flex;gap:18px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.ctl .g{display:inline-flex;align-items:center;gap:8px}
+.ctl button{font:13px Inter,"Microsoft YaHei",system-ui;color:#b9b5ae;background:#26262a;border:1px solid #38383d;border-radius:7px;padding:5px 11px;cursor:pointer}
+.ctl button.on{color:#19191b;background:#eeebe6;border-color:#eeebe6}
+.screen{width:1366px;height:768px;background:#101012;border:1px solid #333338;border-radius:8px;position:relative}
+.screen .tag{position:absolute;left:10px;top:7px;font-size:12px;color:#77736d}
+.screen .host{position:absolute;left:83px;top:36px;width:1200px;height:24px;background:#2a2a2e;border-radius:6px 6px 0 0;color:#8d8983;font-size:12px;padding:3px 10px}
+.legend{margin:16px 0 0;padding-left:20px;max-width:1150px}
+.legend li{margin:6px 0}
+.was{display:flex;gap:10px;margin:0 0 14px}
+.was div{flex:1;background:#202023;border-radius:8px;padding:8px 12px}
+.was div b{display:block;color:#eeebe6;font-weight:600}
+
+/* ---------- the editor: every colour is a variable (the plug-in's own, Theme.h) ---------- */
+.ed{position:absolute;left:83px;top:60px;width:1200px;height:680px;overflow:hidden;background:var(--bg);color:var(--label);font-size:13px;user-select:none;transition:background .4s}
+.ed.simple{position:relative;left:0;top:0;width:900px;height:520px;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.ed[data-theme=dark]{--bg:#070708;--text:#E9E6E1;--label:#A9A59E;--off:#6E6A64;--acc:#FFD8B7;--ptr:#FFEBDA;
+  --c1:#050506;--c2:#08080A;--cin:#000;--cedge:rgba(0,0,0,.6);--lip:rgba(255,255,255,.05);
+  --k1:#202025;--k2:#151518;--k3:#0E0E10;--hi:rgba(255,255,255,.13);--hi2:rgba(255,255,255,.24);--sh:rgba(0,0,0,.6);
+  --kn1:#2a2a30;--kn2:#0d0d10;--kedge:rgba(255,255,255,.08);--well:#050506;--bead:rgba(233,230,225,.18);--ln1:rgba(0,0,0,.85);--glow:0 0 6px var(--acc);--A:#FFC894;--B:#CBDCFF;--rise:rgba(255,216,183,.10)}
+.ed[data-theme=light]{--bg:#E6E3DD;--text:#1D1B19;--label:#514C46;--off:#8E8982;--acc:#1D1B19;--ptr:#1D1B19;
+  --c1:#CCC8C1;--c2:#D5D2CB;--cin:rgba(60,50,40,.38);--cedge:rgba(60,50,40,.10);--lip:rgba(255,255,255,.85);
+  --k1:#FCFBF9;--k2:#F1EEE9;--k3:#E3DFD8;--hi:#fff;--hi2:#fff;--sh:rgba(70,60,50,.24);
+  --kn1:#FFFFFF;--kn2:#D9D5CE;--kedge:rgba(60,50,40,.16);--well:#CFCBC4;--bead:rgba(40,35,30,.24);--ln1:rgba(60,50,40,.20);--glow:none;--A:#6B3A14;--B:#22407F;--rise:rgba(29,27,25,.05)}
+.ed .carved{background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip)}
+.ed .cast{background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 2px 6px var(--sh)}
+.ed .lbl{color:var(--label);font-size:13px;white-space:nowrap}
+.ed .val{color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ed .capsS{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.top{position:absolute;left:0;top:0;right:0;height:56px;display:flex;align-items:center;gap:9px;padding:0 24px}
+.simple .top{height:48px;padding:0 16px}
+.name{color:var(--text);letter-spacing:5px;font-size:14px;font-weight:600;margin-right:2px}
+.name small{color:var(--off);letter-spacing:.5px;font-size:11.5px;font-weight:400;margin-left:4px}
+.btn{border:0;border-radius:9px;color:var(--text);font:13px Inter,system-ui;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{box-shadow:inset 0 1px 0 var(--hi2),0 2px 6px var(--sh)}
+.btn.lit{background:linear-gradient(var(--k1),var(--k2) 55%,var(--rise));box-shadow:inset 0 1px 0 var(--hi),inset 0 -1.5px 0 var(--acc),0 2px 6px var(--sh)}
+.box{height:26px;border-radius:8px;padding:0 9px;display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:13px;cursor:pointer;position:relative}
+.box i{font-style:normal;color:var(--off);font-size:10px}
+.sp{flex:1}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:10px}
+.seg span{font-size:12.5px;padding:4px 11px;border-radius:7px;color:var(--label);cursor:pointer;white-space:nowrap}
+.seg span.on{color:var(--text);background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 1px 4px var(--sh)}
+.tabs{display:flex;gap:16px;margin-left:6px}
+.tab{color:var(--off);padding:8px 0;position:relative}
+.tab.on{color:var(--text)}
+.tab.on:after{content:"";position:absolute;left:-5px;right:-5px;bottom:3px;height:1.5px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.theme{width:28px;height:28px;border-radius:50%;border:0;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.mf{position:relative;height:10px;border-radius:5px;flex:none}
+.mf:before{content:"";position:absolute;left:5px;right:5px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--bead) 0 1.5px,transparent 1.5px 3.5px)}
+.mf i{position:absolute;left:5px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--acc) 0 1.5px,transparent 1.5px 3.5px)}
+.mf b{position:absolute;top:-2px;width:7px;height:14px;border-radius:3px;background:linear-gradient(var(--kn1),var(--kn2));box-shadow:inset 0 1px 0 var(--hi),0 1px 3px var(--sh)}
+.bd{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--k1),var(--well));box-shadow:inset 0 1px 1px var(--cin),0 1px 0 var(--lip);flex:none;display:inline-block}
+.bd.on{background:radial-gradient(circle at 40% 35%,#fff,var(--acc) 55%);box-shadow:var(--glow)}
+.ed[data-theme=light] .bd.on{background:radial-gradient(circle at 38% 32%,#9a958f,var(--acc) 58%);box-shadow:0 0 0 1px rgba(60,50,40,.14),0 1px 2px rgba(60,50,40,.4)}
+.tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.abs{position:absolute}
+.strip{border-radius:9px;overflow:hidden}
+.wave{position:absolute;top:19px;bottom:6px;background:repeating-linear-gradient(90deg,var(--tc) 0 1.2px,transparent 1.2px 3px);opacity:.5;border-radius:3px}
+.tl{position:absolute;left:10px;top:2px;font-size:12px;color:var(--label)}
+.sh{display:flex;align-items:center;gap:10px;height:28px}
+.sh .n{color:var(--text)}
+.sh .ln{flex:1;height:2px;min-width:14px;border-top:1px solid var(--ln1);border-bottom:1px solid var(--lip)}
+.ph{border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--off);font-size:12px}
+
+/* ---------- the preset slot of the top bar ---------- */
+.slot{display:flex;align-items:center;height:28px;border-radius:9px;padding:0 4px;width:250px;flex:none}
+.slot.open{box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1.5px 0 var(--acc)}
+.slot i{font-style:normal;color:var(--off);cursor:pointer;padding:0 6px;font-size:14px;line-height:28px}
+.slot i:hover{color:var(--text)}
+.slot .nm{flex:1;color:var(--text);padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;display:flex;align-items:center;gap:7px}
+.slot .nm span{overflow:hidden;text-overflow:ellipsis}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--acc);box-shadow:var(--glow);flex:none}
+
+/* ---------- the panel: in the page's own place, no window, no frame ---------- */
+.panel{position:absolute;left:24px;right:24px;display:flex;gap:28px}
+.simple .panel{left:16px;right:16px;gap:20px}
+.pl{flex:1;min-width:0;display:flex;flex-direction:column}
+.pr-col{width:292px;flex:none}
+.simple .pr-col{width:262px}
+.find{height:26px;border-radius:8px;width:170px;padding:0 10px;border:0;color:var(--text);font:13px Inter,system-ui;outline:none}
+.find::placeholder,.field::placeholder{color:var(--off)}
+.about{color:var(--off);font-size:12px;height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list{columns:3;column-gap:18px;column-fill:auto;margin-top:4px;flex:1;min-height:0;overflow:hidden}
+.simple .list{columns:2}
+.gh{color:var(--off);font-size:11px;letter-spacing:1.6px;text-transform:uppercase;height:24px;line-height:28px;break-after:avoid;padding-left:9px}
+.prow{display:flex;align-items:center;gap:8px;height:28px;border-radius:8px;padding:0 6px 0 9px;cursor:pointer;break-inside:avoid;color:var(--label);position:relative}
+.prow .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow:hover{color:var(--text)}
+.prow.on{color:var(--text);background:linear-gradient(var(--k1),var(--k2) 55%,var(--rise));box-shadow:inset 0 1px 0 var(--hi),inset 0 -1.5px 0 var(--acc),0 2px 6px var(--sh)}
+.prow .acts{display:none;gap:1px}
+.prow:hover .acts{display:inline-flex}
+.prow .acts i{font-style:normal;width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--off);font-size:13px}
+.prow .acts i:hover{color:var(--text)}
+.prow.ask{cursor:default;color:var(--text);padding-right:3px}
+.prow.ask .btn{padding:2px 9px;font-size:12.5px;border-radius:7px}
+.prow input{flex:1;min-width:0;height:22px;border-radius:6px;border:0;padding:0 7px;color:var(--text);font:13px Inter,system-ui;outline:none}
+.gl{width:18px;height:18px;border-radius:5px;flex:none}
+.field{width:100%;height:30px;border-radius:9px;border:0;padding:0 11px;color:var(--text);font:13px Inter,system-ui;outline:none}
+.line{display:flex;align-items:center;gap:10px;min-height:30px;margin-top:8px}
+.quiet{color:var(--label);cursor:pointer}
+.quiet:hover{color:var(--text)}
+.msg{min-height:20px;margin-top:8px;color:var(--text);font-size:12.5px}
+.msg.bad{color:var(--text)}
+.msg.bad:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;border:1.5px solid var(--text);margin:0 7px 1px 0}
+.drop{position:absolute;left:0;top:30px;z-index:9;border-radius:10px;padding:4px;min-width:120px;background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 10px 26px var(--sh)}
+.drop div{height:26px;line-height:26px;border-radius:7px;padding:0 10px;color:var(--label);white-space:nowrap}
+.drop div:hover{color:var(--text)}
+.drop div.on{color:var(--text);box-shadow:inset 0 -1.5px 0 var(--acc);background:var(--rise)}
+.pick{position:absolute;display:flex;align-items:center;gap:6px;height:26px;border-radius:8px;padding:0 8px;width:204px}
+.pick .lbl{width:44px;flex:none}.pick .val{flex:1;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.pick i{font-style:normal;color:var(--off);padding:0 3px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Tyndall · 预设的界面（专业模式 1200 × 680 和简单模式 900 × 520，暗 + 亮）</h1>
+  <p class="cap">这份样张能动手：点顶栏的<b>预设名</b>打开 / 收起面板，<b>‹ ›</b> 换上一个 / 下一个；面板里点一行 = 载入（面板不关，可以一边弹一边换），<b>双击</b> = 载入并收起；右边起名字、点 <b>Save</b>；鼠标停在自己存的那一行上有改名和删除。四类预设在同一块面板里，用上面的四格切换。上面两个框是同一份数据，点哪边都行。</p>
+  <div class="was">
+    <div><b>现在是这样</b>点 Presets 弹出一张系统样子的菜单；保存、载入各弹一个 Windows 的文件对话框；出错弹一个系统的提示框；SPACE / FX / 宏的"自己存的"又各是一张菜单。</div>
+    <div><b>改成这样</b>顶栏一个预设槽（名字、上一个 / 下一个、改过没存的小亮点）；一块面板占用页面本来的位置，不弹窗口、不画外框；存、换、改名、删除、报错都在面板里。</div>
+    <div><b>不动的</b>SPACE / FX 页里带画面的出厂预设卡片（已经是这套设计）；简单模式的三个小选择器（点它的名字会打开这块面板的对应那一格）。</div>
+  </div>
+  <div class="ctl">
+    <span class="g">配色 <button id="bDark" onclick="setTheme('dark')">暗</button><button id="bLight" onclick="setTheme('light')">亮</button></span>
+    <span class="g">面板 <button id="bOpen" onclick="S.open=!S.open;all()">开着</button></span>
+    <span class="g">模拟 <button onclick="S.edited=true;S.msg='';all()">拧一下旋钮（声音被改过）</button><button onclick="S.msg='could not read Old Pad.gsspreset: it is not a preset of this plug-in';S.bad=1;all()">一次读取失败</button><button onclick="S.drop=!S.drop;all()">打开 Key 的下拉</button></span>
+  </div>
+  <div class="screen"><span class="tag">1366 × 768 的屏幕</span><div class="host">Tyndall — 宿主的插件窗口</div>
+    <div class="ed" id="pro" data-theme="dark"></div></div>
+
+  <h2>简单模式里的同一块面板（900 × 520）</h2>
+  <div class="ed simple" id="simple" data-theme="dark"></div>
+
+  <ul class="legend">
+    <li><b>预设槽</b>（顶栏，两种模式都有）：刻进去的一条槽，里面是总预设的名字；左右两个箭头按列表顺序换；名字前面一颗小亮点 = 载入或保存之后声音被改过。点名字或 ▾ 打开面板，槽的下沿亮起一条光线。原来的 Presets 键没有了。</li>
+    <li><b>面板占用页面本来的位置</b>（时间线下面那一整块），和 SPACE / FX 里出厂预设的卡片是同一个做法：不弹窗口、没有外框和投影，顶栏和两条时间线一直在，可以边弹边换。</li>
+    <li><b>四类预设一块面板</b>：Whole（全部内容，可带素材）· Space · FX · Macros。出厂的和自己存的分两组列在一起；带素材的那一行右边有一个小波形记号。现在正用着的那一行是"铸出来"的一格，底边一条光线（和界面里别的"选中"一样）。</li>
+    <li><b>保存不弹系统对话框</b>：右边一条刻进去的名字槽，旁边 Save。名字已经有了，键变成 Replace，要再点一次才覆盖。Whole 多一个"连素材一起存"的开关。存到的还是原来那几个文件夹，文件格式不变。</li>
+    <li><b>改名、删除</b>（现在没有，只能去文件夹里做）：鼠标停在自己存的行上出现 ✎ 和 ×；改名就在那一行里改；删除先在那一行里问一句，确认后<b>放进系统的回收站</b>，不是直接删掉。出厂的不能改、不能删。</li>
+    <li><b>报错</b>不再弹系统提示框：写在面板右边那一行（面板没开时写在预设槽里，几秒后恢复成名字）。</li>
+    <li><b>下拉菜单</b>（Key、音阶、LFO 的波形这些）：换成同一种"铸出来的小托盘"，圆角、选中的一行底边一条光线。点上面的"打开 Key 的下拉"看。</li>
+    <li><b>我定的、要你点头的</b>：
+      ① 面板占用页面的位置，而不是浮在上面的一块小窗；
+      ② 点一行就载入，不另设"载入"键（没有撤销，所以没存的改动会丢；预设槽上的小亮点就是提醒）；
+      ③ 删除进回收站；
+      ④ "把素材存进工程"和"清空分析缓存"这两项不是预设，挪到面板右下角的 Project 一栏；
+      ⑤ SPACE / FX 页标题上的 Saved 键、MOD 页宏的 Presets 键，改成打开这块面板的对应那一格；
+      ⑥ 从别的文件夹载入一个文件（Load a file…）仍然用系统的文件对话框，这是唯一留下的系统窗口。</li>
+    <li><b>没画的</b>：列表很长时的滚动（会有，样张里条目少）；出厂预设前面的小图只是示意；预设的名字、出厂内容都是随手写的。</li>
+  </ul>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const S={theme:'dark',tab:'whole',open:true,edited:false,ws:true,keep:true,confirm:null,rename:null,q:'',msg:'',bad:0,drop:false,
+  cur:{whole:'Cathedral Dust',space:'Tide',fx:'Shimmer',macros:'Starter'},name:{whole:'Cathedral Dust',space:'',fx:'',macros:''}};
+const TABS=[['whole','Whole'],['space','Space'],['fx','FX'],['macros','Macros']];
+const ABOUT={whole:'Everything: the sound, the space, the effects, the macros; with its samples if it carries them',space:'Where every layer stands and how it moves; nothing else changes',
+  fx:'Every layer\'s effects and the room\'s objects; nothing else changes',macros:'The eight macros: their names, what they hold, where they stand'};
+const WHAT={whole:'This sound',space:'This space',fx:'These effects',macros:'These macros'};
+const D={whole:[{t:'Yours',own:1,items:[['Broken Radio',1],['Cathedral Dust',1],['Frost Choir',0],['Glass Rain',1],['Night Bus',1],['Paper Wind',0],['Slow Tide',0]]},{t:'From Granular Spectral Synth',items:[['Old Pad',1]]}],
+  space:[{t:'Built in',items:['Still','Tide','Flock','Wind','Bloom','Fade','Rewind','Spectrum','Pendulum','Orbit'].map(n=>[n,0])},{t:'Yours',own:1,items:[['Left Drift',0],['Wide Hall',0]]}],
+  fx:[{t:'Built in',items:['Shimmer','Grit','Prism Veil','Zipper','Stutter','Frozen','Bell Air','Dust'].map(n=>[n,0])},{t:'Yours',own:1,items:[['My Crush',0]]}],
+  macros:[{t:'Built in',items:[['Starter',0]]},{t:'Yours',own:1,items:[['Glitch Set',0],['Pad Set',0]]}]};
+const own=t=>D[t].find(g=>g.own),flat=t=>D[t].flatMap(g=>g.items.map(i=>i[0])),has=(t,n)=>own(t).items.some(i=>i[0].toLowerCase()===n.toLowerCase());
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hsh=n=>{let h=7;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return h;};
+const smp=`<svg width="14" height="12" style="flex:none"><g style="fill:var(--label)"><rect x="0" y="5" width="1.6" height="3"/><rect x="3" y="2" width="1.6" height="9"/><rect x="6" y="4" width="1.6" height="5"/><rect x="9" y="1" width="1.6" height="11"/><rect x="12" y="5" width="1.6" height="3"/></g></svg>`;
+function glyph(n){const h=hsh(n);let d='';for(let i=0;i<4;i++){const x=3+((h>>(i*5))&7)*1.7,y=3+((h>>(i*5+3))&7)*1.7;d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.1" style="fill:var(--acc);opacity:${.45+i*.18}"/>`;}
+  return `<svg class="gl carved" width="18" height="18">${d}</svg>`;}
+
+function row(t,g,[n,s]){const cur=S.cur[t]===n,c=S.confirm;
+  if(c&&c.type==='delete'&&c.name===n&&g.own)return `<div class="prow ask carved"><span class="nm">Delete “${esc(n)}”?</span><button class="btn cast lit" data-yes="${esc(n)}">Delete</button><button class="btn cast" data-act="cancel">Keep</button></div>`;
+  if(S.rename===n&&g.own)return `<div class="prow"><input class="carved" data-rename="${esc(n)}" value="${esc(n)}" spellcheck="false"></div>`;
+  return `<div class="prow${cur?' on':''}" data-load="${esc(n)}">${g.own||t==='whole'?'':glyph(n)}<span class="nm">${esc(n)}</span>${s?smp:''}`+
+    (g.own?`<span class="acts"><i data-ren="${esc(n)}" title="Rename">✎</i><i data-del="${esc(n)}" title="Delete (to the recycle bin)">×</i></span>`:'')+`</div>`;}
+function list(){const t=S.tab,q=S.q.trim().toLowerCase();let h='';
+  for(const g of D[t]){const it=g.items.filter(i=>!q||i[0].toLowerCase().includes(q));if(!it.length)continue;h+=`<div class="gh">${g.t}</div>`+it.map(i=>row(t,g,i)).join('');}
+  return h||`<div class="gh">Nothing by that name</div>`;}
+function saveKey(){const t=S.tab,n=S.name[t].trim(),c=S.confirm;
+  if(c&&c.type==='replace')return `<button class="btn cast lit" data-act="save">Replace “${esc(c.name)}”</button><span class="quiet" data-act="cancel">Cancel</span>`;
+  return `<button class="btn cast" data-act="save">${n&&has(t,n)?'Replace':'Save'}</button>`;}
+function panel(simple){const t=S.tab;
+  return `<div class="panel" style="top:${simple?146:156}px;bottom:${simple?10:14}px"><div class="pl">
+    <div class="sh"><span class="n capsS">Presets</span><span class="seg carved">${TABS.map(([k,n])=>`<span class="${k===t?'on':''}" data-tab="${k}">${n}</span>`).join('')}</span><span class="ln"></span>
+      <input class="find carved" placeholder="Search" value="${esc(S.q)}" spellcheck="false"><button class="btn cast" data-act="open">Done</button></div>
+    <div class="about">${ABOUT[t]}</div><div class="list">${list()}</div></div>
+   <div class="pr-col"><div class="sh"><span class="n capsS">${WHAT[t]}</span><span class="ln"></span></div>
+    <div class="line" style="margin-top:2px"><span class="lbl" style="width:42px">Name</span><input class="field carved" data-name placeholder="Name it to keep it" value="${esc(S.name[t])}" spellcheck="false"></div>
+    ${t==='whole'?`<div class="line"><span class="tog" data-act="ws"><span class="bd ${S.ws?'on':''}"></span><span class="lbl" style="color:var(--text)">With its samples</span></span><span class="sp"></span><span class="lbl">${S.ws?'about 4.2 MB':'settings only'}</span></div>`:''}
+    <div class="line save">${saveKey()}</div>
+    <div class="msg${S.bad?' bad':''}">${esc(S.msg)}</div>
+    <div class="line" style="gap:18px"><span class="quiet">Show the folder</span><span class="quiet">Load a file…</span>${t==='macros'?'<span class="quiet">Clear the macros</span>':''}</div>
+    ${t==='whole'?`<div class="sh" style="margin-top:${simple?6:22}px"><span class="n capsS">Project</span><span class="ln"></span></div>
+    <div class="line" style="margin-top:0"><span class="tog" data-act="keep"><span class="bd ${S.keep?'on':''}"></span><span class="lbl" style="color:var(--text)">Keep the samples in the project</span></span></div>
+    <div class="line" style="margin-top:0"><span class="quiet">Clear the analysis cache</span></div>`:''}
+   </div></div>`;}
+function slot(w){const n=S.cur.whole,shown=!S.open&&S.msg?S.msg:n;
+  return `<span class="slot carved${S.open?' open':''}" style="width:${w}px"><i data-act="prev">‹</i><span class="nm" data-act="open">${S.edited?'<b class="dot" title="changed since it was loaded or saved"></b>':''}<span>${esc(shown)}</span></span><i data-act="next">›</i><i data-act="open" style="font-size:10px">${S.open?'▴':'▾'}</i></span>`;}
+const themeKey=`<button class="theme cast"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.2" style="fill:none;stroke:var(--text);stroke-width:1.2"/><path d="M7 1.8a5.2 5.2 0 0 1 0 10.4z" style="fill:var(--text)"/></svg></button>`;
+const strip=(t,x,y,w,a,ww,txt)=>`<div class="abs strip carved" style="left:${x}px;top:${y}px;width:${w}px;height:41px"><span class="wave" style="left:${a}%;width:${ww}%;--tc:var(--${t})"></span><span class="tl">${txt}</span></div>`;
+function pro(){
+  const drop=S.drop?`<span class="drop">${['C','C♯','D','E♭','E','F'].map((k,i)=>`<div class="${i===0?'on':''}">${k}</div>`).join('')}</span>`:'';
+  let h=`<div class="top"><span class="name">TYNDALL<small>0.4</small></span><button class="btn cast">Load sample…</button>${slot(250)}
+    <span class="lbl">Key</span><span class="box carved" data-act="drop">C <i>▾</i>${drop}</span><span class="box carved">Major <i>▾</i></span>
+    <span class="lbl">Out</span><span class="mf carved" style="width:74px"><i style="width:46px"></i><b style="left:47.5px"></b></span><span class="sp"></span>
+    <span class="seg carved"><span>Simple</span><span class="on">Pro</span></span>${themeKey}
+    <span class="tabs">${['MAIN','SPACE','FX','VOICE','MOD'].map((p,i)=>`<span class="tab capsS ${i===0?'on':''}">${p}</span>`).join('')}</span></div>`;
+  h+=strip('A',86,56,834,0,62,'partials · 6.00 s')+strip('B',86,105,834,18,34,'partials B · 2.50 s');
+  h+=S.open?panel(false):`<div class="abs ph carved" style="left:24px;top:160px;width:1152px;height:500px">MAIN 页本来的内容（面板收起时）</div>`;
+  return h;}
+function simple(){
+  let h=`<div class="top"><span class="name">TYNDALL</span>${slot(236)}<span class="box carved">C <i>▾</i></span><span class="box carved">Major <i>▾</i></span><span class="sp"></span>
+    <span class="lbl">Out</span><span class="mf carved" style="width:70px"><i style="width:42px"></i><b style="left:43.5px"></b></span><span class="seg carved"><span class="on">Simple</span><span>Pro</span></span>${themeKey}</div>`;
+  h+=strip('A',70,48,700,0,62,'partials · 6.00 s')+strip('B',70,95,700,18,34,'partials B · 2.50 s');
+  if(S.open)return h+panel(true);
+  const pk=(k,n,x)=>`<span class="pick carved" style="left:${x}px;top:150px"><span class="lbl">${n}</span><i>‹</i><span class="val" data-pick="${k}">${esc(S.cur[k]||'—')}</span><i>›</i></span>`;
+  return h+pk('space','Space',136)+pk('fx','FX',348)+pk('macros','Macros',560)+`<div class="abs ph carved" style="left:16px;top:190px;width:868px;height:318px">画面和 8 个宏旋钮（面板收起时；点上面三个选择器的名字 = 打开面板的那一格）</div>`;}
+function all(keep){const a=document.activeElement,was=a&&a.matches&&a.matches('.find,[data-name]')?{find:a.matches('.find'),root:a.closest('.ed').id,at:a.selectionStart}:null;
+  for(const [id,fn] of [['pro',pro],['simple',simple]]){const e=$('#'+id);e.dataset.theme=S.theme;e.innerHTML=fn();}
+  $('#bDark').classList.toggle('on',S.theme==='dark');$('#bLight').classList.toggle('on',S.theme==='light');$('#bOpen').textContent=S.open?'开着':'收起了';$('#bOpen').classList.toggle('on',S.open);
+  if(was&&keep){const f=$('#'+was.root+(was.find?' .find':' [data-name]'));if(f){f.focus();f.setSelectionRange(was.at,was.at);}}
+  const r=$('[data-rename]');if(r&&document.activeElement!==r){r.focus();r.select();}}
+function setTheme(t){S.theme=t;all();}
+function say(m,bad){S.msg=m;S.bad=bad?1:0;}
+function load(n){const t=S.tab;S.cur[t]=n;S.confirm=null;if(t==='whole')S.edited=false;else S.edited=true;if(own(t).items.some(i=>i[0]===n))S.name[t]=n;say('Loaded '+n);}
+function step(d){const f=flat('whole'),i=f.indexOf(S.cur.whole),n=f[(i+d+f.length)%f.length];const t=S.tab;S.tab='whole';load(n);S.tab=t;if(S.open)say('');}
+function save(){const t=S.tab,n=S.name[t].trim();if(!n)return say('Give it a name first',1);
+  if(has(t,n)&&!(S.confirm&&S.confirm.type==='replace'))return void(S.confirm={type:'replace',name:own(t).items.find(i=>i[0].toLowerCase()===n.toLowerCase())[0]});
+  if(!has(t,n)){own(t).items.push([n,t==='whole'&&S.ws?1:0]);own(t).items.sort((a,b)=>a[0].localeCompare(b[0]));}else own(t).items.find(i=>i[0].toLowerCase()===n.toLowerCase())[1]=t==='whole'&&S.ws?1:0;
+  S.confirm=null;S.cur[t]=n;if(t==='whole')S.edited=false;say('Saved as '+n);}
+document.addEventListener('click',e=>{const x=e.target.closest('.ed');if(!x)return;const q=s=>e.target.closest(s);let m;
+  if(m=q('[data-yes]')){const n=m.dataset.yes,o=own(S.tab);o.items=o.items.filter(i=>i[0]!==n);S.confirm=null;say(n+' is in the recycle bin');}
+  else if(m=q('[data-ren]')){S.rename=m.dataset.ren;S.confirm=null;}
+  else if(m=q('[data-del]')){S.confirm={type:'delete',name:m.dataset.del};S.rename=null;}
+  else if(m=q('[data-tab]')){S.tab=m.dataset.tab;S.confirm=null;S.rename=null;S.q='';say('');}
+  else if(m=q('[data-pick]')){S.tab=m.dataset.pick;S.open=true;}
+  else if(m=q('[data-act]')){const a=m.dataset.act;
+    if(a==='open'){S.open=!S.open;S.confirm=null;S.rename=null;if(S.open)S.tab='whole';}
+    else if(a==='prev')step(-1);else if(a==='next')step(1);else if(a==='save')save();else if(a==='cancel')S.confirm=null;
+    else if(a==='ws')S.ws=!S.ws;else if(a==='keep')S.keep=!S.keep;else if(a==='drop')S.drop=!S.drop;}
+  else if(m=q('[data-load]')){load(m.dataset.load);}
+  else return;
+  all();});
+document.addEventListener('dblclick',e=>{const m=e.target.closest('[data-load]');if(m&&!e.target.closest('.acts')){load(m.dataset.load);S.open=false;S.msg='';all();}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.matches('[data-name]')){S.name[S.tab]=t.value;S.confirm=null;all(true);}
+  else if(t.matches('.find')){S.q=t.value;all(true);}});
+function rename(inp){const old=inp.dataset.rename,n=inp.value.trim(),o=own(S.tab);S.rename=null;
+  if(n&&n!==old){if(has(S.tab,n))say('There is a “'+n+'” already',1);else{o.items.find(i=>i[0]===old)[0]=n;o.items.sort((a,b)=>a[0].localeCompare(b[0]));if(S.cur[S.tab]===old)S.cur[S.tab]=n;if(S.name[S.tab]===old)S.name[S.tab]=n;say('Renamed to '+n);}}
+  all();}
+document.addEventListener('keydown',e=>{const t=e.target;
+  if(t.matches&&t.matches('[data-rename]')){if(e.key==='Enter')rename(t);else if(e.key==='Escape'){S.rename=null;all();}}
+  else if(t.matches&&t.matches('[data-name]')&&e.key==='Enter'){save();all(true);}});
+document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('[data-rename]')&&S.rename)rename(e.target);});
+all();
+</script>
+</body>
+</html>

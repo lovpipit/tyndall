@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · 宏的关联状态和"被接管"的样子（暗 + 亮，2026-11-13）</title>
+<style>
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#19191b;color:#b9b5ae;font:13px/1.5 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.page{width:1366px;margin:18px auto 60px}
+h1{font-size:17px;font-weight:600;color:#eeebe6;margin:0 0 6px}
+.cap{margin:0 0 12px;max-width:1100px}
+.cap b,.legend b{color:#eeebe6;font-weight:600}
+.ctl{display:flex;gap:18px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.ctl .g{display:inline-flex;align-items:center;gap:8px}
+.ctl button{font:13px Inter,"Microsoft YaHei",system-ui;color:#b9b5ae;background:#26262a;border:1px solid #38383d;border-radius:7px;padding:5px 11px;cursor:pointer}
+.ctl button.on{color:#19191b;background:#eeebe6;border-color:#eeebe6}
+.screen{width:1366px;height:768px;background:#101012;border:1px solid #333338;border-radius:8px;position:relative}
+.screen .tag{position:absolute;left:10px;top:7px;font-size:12px;color:#77736d}
+.screen .host{position:absolute;left:83px;top:36px;width:1200px;height:24px;background:#2a2a2e;border-radius:6px 6px 0 0;color:#8d8983;font-size:12px;padding:3px 10px}
+.legend{margin:16px 0 0;padding-left:20px;max-width:1150px}
+.legend li{margin:5px 0}
+
+/* ---------- the editor: every colour is a variable ---------- */
+.ed{position:absolute;left:83px;top:60px;width:1200px;height:680px;overflow:hidden;background:var(--bg);color:var(--label);font-size:13px;user-select:none;transition:background .4s}
+.ed[data-theme=dark]{--bg:#070708;--text:#E9E6E1;--label:#A9A59E;--off:#6E6A64;--acc:#FFD8B7;--ptr:#FFEBDA;
+  --c1:#050506;--c2:#08080A;--cin:#000;--cedge:rgba(0,0,0,.6);--lip:rgba(255,255,255,.05);
+  --k1:#202025;--k2:#151518;--k3:#0E0E10;--hi:rgba(255,255,255,.13);--hi2:rgba(255,255,255,.24);--sh:rgba(0,0,0,.6);
+  --kn1:#2a2a30;--kn2:#0d0d10;--kedge:rgba(255,255,255,.08);--well:#050506;--bead:rgba(233,230,225,.18);--ln1:rgba(0,0,0,.85);
+  --win1:#131317;--win2:#0B0B0D;--winsh:inset 0 22px 22px -18px #000,0 6px 14px rgba(0,0,0,.6);--A:#FFC894;--B:#CBDCFF}
+.ed[data-theme=light]{--bg:#E6E3DD;--text:#1D1B19;--label:#514C46;--off:#8E8982;--acc:#1D1B19;--ptr:#1D1B19;
+  --c1:#CCC8C1;--c2:#D5D2CB;--cin:rgba(60,50,40,.38);--cedge:rgba(60,50,40,.10);--lip:rgba(255,255,255,.85);
+  --k1:#FCFBF9;--k2:#F1EEE9;--k3:#E3DFD8;--hi:#fff;--hi2:#fff;--sh:rgba(70,60,50,.24);
+  --kn1:#FFFFFF;--kn2:#D9D5CE;--kedge:rgba(60,50,40,.16);--well:#CFCBC4;--bead:rgba(40,35,30,.24);--ln1:rgba(60,50,40,.20);
+  --win1:#DEDBD5;--win2:#D1CDC6;--winsh:inset 0 14px 18px -14px rgba(60,50,40,.45),0 1px 0 rgba(255,255,255,.8);--A:#6B3A14;--B:#22407F}
+.ed[data-theme=light][data-accent=amber]{--acc:#B8621B;--ptr:#B8621B;--A:#B8621B;--B:#2F5FB8}
+.ed .carved{background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip)}
+.ed .cast{background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 2px 6px var(--sh)}
+.ed .lbl{color:var(--label);font-size:13px;white-space:nowrap}
+.ed[data-labels=caps] .lbl{font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+.ed .val{color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ed .capsS{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+
+/* top bar */
+.top{position:absolute;left:0;top:0;width:1200px;height:56px;display:flex;align-items:center;gap:9px;padding:0 24px}
+.name{color:var(--text);letter-spacing:5px;font-size:14px;font-weight:600;margin-right:2px}
+.name small{color:var(--off);letter-spacing:.5px;font-size:11.5px;font-weight:400;margin-left:4px}
+.btn{border:0;border-radius:9px;color:var(--text);font:13px Inter,system-ui;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.ed[data-labels=caps] .btn{font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+.btn:hover{box-shadow:inset 0 1px 0 var(--hi2),0 2px 6px var(--sh)}
+.box{height:26px;border-radius:8px;padding:0 9px;display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:13px}
+.box i{font-style:normal;color:var(--off);font-size:10px}
+.sp{flex:1}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:10px}
+.seg span{font-size:12.5px;padding:4px 9px;border-radius:7px;color:var(--label);cursor:pointer;white-space:nowrap}
+.ed[data-labels=caps] .seg span{font-size:11px;letter-spacing:1.3px;text-transform:uppercase}
+.seg span.on{color:var(--text);background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 1px 4px var(--sh)}
+.theme{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.tabs{display:flex;gap:16px;margin-left:6px}
+.tab{color:var(--off);cursor:pointer;padding:8px 0;position:relative}
+.tab.on{color:var(--text)}
+.tab.on:after{content:"";position:absolute;left:-5px;right:-5px;bottom:3px;height:1.5px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.tog{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.bd{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--k1),var(--well));box-shadow:inset 0 1px 1px var(--cin),0 1px 0 var(--lip)}
+.bd.on{background:radial-gradient(circle at 40% 35%,#fff,var(--lc,var(--acc)) 55%);box-shadow:0 0 7px var(--lc,var(--acc))}
+.ed[data-theme=light] .bd.on{background:radial-gradient(circle at 38% 32%,#9a958f,var(--lc,var(--acc)) 58%);box-shadow:0 0 0 1px rgba(60,50,40,.14),0 1px 2px rgba(60,50,40,.4)}
+
+/* tracks */
+.abs{position:absolute;transition:top .4s ease-in-out,height .4s ease-in-out,opacity .4s ease-in-out}
+.mix{left:24px;width:54px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2px 0}
+.mix .tr{flex:1;width:12px;margin:4px 0;border-radius:6px;position:relative}
+.mix .tr:before{content:"";position:absolute;top:6px;bottom:6px;left:5px;width:2px;background:repeating-linear-gradient(0deg,var(--bead) 0 1.5px,transparent 1.5px 3.5px)}
+.mix .cp{position:absolute;left:-3px;width:18px;height:9px;border-radius:3px;background:linear-gradient(var(--kn1),var(--kn2));box-shadow:inset 0 1px 0 var(--hi),0 1px 3px var(--sh)}
+.mix .cp:after{content:"";position:absolute;left:4px;right:4px;top:4px;height:1px;background:var(--acc)}
+.strip{left:86px;width:834px;border-radius:9px;cursor:pointer;overflow:hidden}
+.strip canvas,.win canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.strip.sel{box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip),0 0 0 1px var(--tc)}
+.tz{left:932px;width:176px;display:flex;align-items:center;gap:8px}
+.mf{position:relative;height:10px;border-radius:5px;flex:none}
+.mf:before{content:"";position:absolute;left:5px;right:5px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--bead) 0 1.5px,transparent 1.5px 3.5px)}
+.mf i{position:absolute;left:5px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--lc,var(--acc)) 0 1.5px,transparent 1.5px 3.5px)}
+.mf b{position:absolute;top:-2px;width:7px;height:14px;border-radius:3px;background:linear-gradient(var(--kn1),var(--kn2));box-shadow:inset 0 1px 0 var(--hi),0 1px 3px var(--sh)}
+.match{left:1112px;width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.win{left:24px;width:1152px;border-radius:12px;background:linear-gradient(var(--win1),var(--win2));box-shadow:var(--winsh);overflow:hidden}
+.win .t{position:absolute;left:14px;right:14px;top:7px;display:flex;align-items:center;gap:10px;z-index:1}
+.win .t b{color:var(--text);font-weight:600}
+
+/* sections */
+.sec{left:24px;width:1152px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:10px;height:24px}
+.sh .n{color:var(--text)}
+.sh .ln{flex:1;height:2px;min-width:14px;border-top:1px solid var(--ln1);border-bottom:1px solid var(--lip)}
+.fh{display:flex;align-items:center;gap:12px;height:28px;cursor:pointer}
+.fh .ch{color:var(--off);width:10px;display:inline-block;transition:transform .4s}
+.sec.open .fh .ch{transform:rotate(90deg)}
+.groups{display:flex;gap:12px}
+.row{display:flex;align-items:flex-start}
+.knob{text-align:center;flex:none}
+.knob svg{display:block;margin:0 auto 3px;overflow:visible}
+.knob .lbl,.knob .val{display:block;line-height:16px}
+.ends{display:flex;justify-content:space-between;color:var(--off);font-size:11px;margin-top:1px}
+.modes{width:104px;padding:8px 0 0 12px;line-height:21px}
+.modes div{color:var(--off);cursor:pointer}
+.modes div.on{color:var(--text)}
+.modes div.on:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin:0 6px 2px -11px}
+table.lay{border-collapse:collapse}
+table.lay td{padding:0;height:25px;vertical-align:middle}
+table.lay td.rl{width:76px}
+table.lay td.c{width:108px}
+.cell{display:flex;align-items:center;gap:6px}
+.cell .val{width:38px;text-align:right;font-size:12px}
+.hd{display:flex;align-items:center;gap:7px}
+.hd .num{color:var(--text);font-size:13px;width:10px}
+.ms{color:var(--off);font-size:11.5px;letter-spacing:1px;cursor:pointer}
+.dim{opacity:.32}
+.env{width:118px;height:52px;border-radius:9px;position:relative;flex:none}
+
+/* ---------- the simple mode: 900 x 520 ---------- */
+.frame{margin:0 0 26px}
+.frame h2{font-size:15px;font-weight:600;color:#eeebe6;margin:0 0 4px}
+.frame p{margin:0 0 10px;max-width:900px}
+.ed.simple{position:relative;left:0;top:0;width:900px;height:520px;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.simple .top{width:900px;height:48px;padding:0 16px}
+.preset{display:flex;align-items:center;gap:4px;height:28px;border-radius:9px;padding:0 6px;width:236px}
+.preset .nm{flex:1;color:var(--text);padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preset i,.pick i{font-style:normal;color:var(--off);cursor:pointer;padding:0 3px}
+.mk{position:absolute;width:104px}
+.mk .lbl{color:var(--text)}
+.mk .lbl,.mk .val{text-shadow:0 0 6px var(--bg),0 0 2px var(--bg)}
+.mkc{position:absolute;display:flex;align-items:center;gap:10px;width:200px}
+.mkc .tx{flex:1;line-height:16px}.mkc .tx .lbl{display:block;color:var(--text)}.mkc .tx .val{display:block;color:var(--label)}
+.pick{position:absolute;display:flex;align-items:center;gap:6px;height:26px;border-radius:8px;padding:0 8px;width:204px}
+.pick .lbl{width:44px;flex:none}.pick .val{flex:1;overflow:hidden;text-overflow:ellipsis}
+.hintS{position:absolute;color:var(--off);font-size:12px;line-height:17px}
+.bleed{position:absolute;left:0;top:0;width:900px;height:520px;display:block;pointer-events:none}
+
+/* ---------- macros: linking, and being driven ---------- */
+.ed.linking{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.ed.linking .no{opacity:.24;pointer-events:none}
+.ed.lg{position:relative;left:0;top:0;width:1200px;height:auto;padding:14px 24px 18px;border-radius:8px}
+.lg .no{opacity:.24}
+.lg td>.bd,.lg .no>.bd{display:inline-block}
+.kx{cursor:ns-resize;touch-action:none}
+.mf.kx{cursor:ew-resize}
+.knob{position:relative}
+.chip{display:inline-flex;align-items:center;justify-content:center;height:16px;min-width:26px;padding:0 5px;border-radius:8px;font-size:12px;line-height:16px;color:var(--label);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip.me{background:var(--acc);color:var(--bg);font-weight:600}
+.chipat{position:absolute;left:50%;top:-5px}
+.oth{opacity:.5}
+.mf u,.rb u{position:absolute;top:2px;width:6px;height:6px;border-radius:50%;background:var(--lc,var(--acc))}
+.ed[data-theme=dark] .mf u,.ed[data-theme=dark] .rb u{box-shadow:0 0 5px var(--lc,var(--acc))}
+.banner{flex:1;height:34px;border-radius:10px;display:flex;align-items:center;gap:9px;padding:0 5px 0 12px;background:var(--acc);color:var(--bg);font-size:13px;margin-left:8px;white-space:nowrap}
+.banner b{font-weight:600}
+.banner .hint{opacity:.75}
+.bchip{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:9px;background:var(--bg);color:var(--acc);font-size:12px;font-weight:600}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--bg);animation:pl 1.1s ease-in-out infinite}
+@keyframes pl{50%{opacity:.25}}
+.btn.done{background:var(--bg);color:var(--text);padding:5px 14px}
+.btn.lit{background:var(--acc);color:var(--bg);font-weight:600}
+.wave{position:absolute;top:19px;bottom:6px;background:repeating-linear-gradient(90deg,var(--tc) 0 1.2px,transparent 1.2px 3px);opacity:.5;border-radius:3px}
+.tl{position:absolute;left:10px;top:2px;font-size:12px;color:var(--label)}
+.num0{color:var(--text);font-size:13px;width:10px}
+.mcol{width:144px;text-align:center;padding:10px 0 10px;cursor:pointer;position:relative}
+.mcol svg{display:block;margin:0 auto 3px;overflow:visible}
+.mcol .lbl,.mcol .val{display:block;line-height:16px}
+.mcol .nmx{color:var(--text)}
+.mcol.on:after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:1.5px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.mrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:7px}
+.mrow .btn{padding:4px 11px}
+.cnt{display:inline-flex;gap:2px}
+.cnt i{width:4px;height:4px;border-radius:50%;background:var(--bead)}
+.cnt i.on{background:var(--acc)}
+.lr{display:flex;align-items:center;gap:10px;height:28px}
+.lr .w1{width:170px}
+.lr .w2{width:120px;color:var(--text)}
+.lr.lh{color:var(--off);font-size:12px;height:24px;margin-top:4px}
+.numb{width:92px;height:22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--text);font-size:12.5px;flex:none;font-variant-numeric:tabular-nums}
+.lh .numb{color:var(--off);font-size:12px}
+.rb{position:relative;width:380px;height:10px;border-radius:5px;flex:none}
+.rb:before{content:"";position:absolute;left:5px;right:5px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--bead) 0 1.5px,transparent 1.5px 3.5px)}
+.rb i{position:absolute;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--acc) 0 1.5px,transparent 1.5px 3.5px)}
+.ic{width:24px;height:22px;display:inline-flex;align-items:center;justify-content:center;color:var(--label);cursor:pointer;border-radius:6px;font-size:14px}
+.ic:hover{color:var(--text)}
+.bubble{position:absolute;z-index:9;padding:6px 11px;border-radius:9px;color:var(--text);font-size:12.5px;white-space:nowrap;pointer-events:none}
+.lgt{border-collapse:collapse;width:100%}
+.lgt th{font-weight:400;text-align:center;padding:0 0 8px;line-height:17px}
+.lgt td{text-align:center;padding:12px 0 8px;vertical-align:middle}
+.lgt td:first-child{text-align:left;width:120px}
+.lgt .knob{margin:0 auto}
+.top .preset{width:176px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Tyndall · 宏的关联状态和"被接管"的样子（专业模式 1200 × 680，暗 + 亮）</h1>
+  <p class="cap">这份样张能动手：<b>拖旋钮</b>（上下拖）和<b>小推子</b>（左右拖）。平时，被宏带着的控件跟着宏自己走，拧它没有用；到 MOD 页点某个宏的 <b>Link</b> 进入关联状态，再去任何一页拧控件，拧到的最低和最高位置就是范围，点 <b>Done</b> 退出。数值都只写成百分比，是示意。</p>
+  <div class="ctl">
+    <span class="g">配色 <button id="bDark" onclick="setTheme('dark')">暗</button><button id="bLight" onclick="setTheme('light')">亮</button></span>
+    <span class="g">直接看 <button id="bN" onclick="go('MAIN',null)">平时 · MAIN</button><button id="bL" onclick="go('MAIN',2)">关联中 · MAIN</button><button id="bM" onclick="go('MOD',null)">清单 · MOD</button></span>
+    <span class="g">宏自己动 <button id="bAuto" onclick="S.auto=!S.auto;marks()">开着</button></span>
+  </div>
+  <div class="screen"><span class="tag">1366 × 768 的屏幕</span><div class="host">Tyndall — 宿主的插件窗口</div>
+    <div class="ed" id="ed" data-theme="dark" data-labels="mixed" data-accent="ink"></div></div>
+
+  <h1 style="margin-top:26px">每种控件在每个状态下的样子</h1>
+  <div class="ed lg" id="lg" data-theme="dark" data-labels="mixed" data-accent="ink"></div>
+
+  <ul class="legend">
+    <li><b>被接管的样子</b>：旋钮的帽子和指针都没了，变成一个凹下去的槽（界面里"凹的 = 不能动、凸的 = 能动"，这是现有的规矩），槽里直接写着是第几个宏（M3）；珠圈只亮它的范围那一段；一颗亮珠是它现在的位置，跟着宏实时走；数值变成灰的。小推子同理：没有推子帽，只有范围那一段和一颗珠，数值的位置换成 M3。</li>
+    <li><b>拧被接管的控件</b>：不动，冒一句话告诉你是哪个宏在带着它。点那个 M3 直接跳到 MOD 页的那个宏。</li>
+    <li><b>关联状态</b>：顶栏中间变成一条亮带（写着正在给哪个宏关联、已经关联了几个、一根可以当场试的小推子、Done），换页它一直在；整个窗口多一圈细亮线；不许关联的东西（开关、选项、Shape 这类一动就重建乐器的、输出音量、A / B 比例）全部变淡、点不动。</li>
+    <li><b>定范围</b>：在关联状态里拧一个控件，珠圈上亮起来的那一段就是范围，两头各有一个小刻度。再拧一次同一个控件 = 重新定。</li>
+    <li><b>清单</b>（MOD 页，选中一个宏）：每行一个关联——哪一页哪个控件、宏在 0 % 时的值、宏在 100 % 时的值、中间一条能看到现在位置的带子；⇄ 把两头对调（宏往上走、参数往下走）；× 解除。</li>
+    <li><b>我定的、要你点头的</b>：① 一个参数只能属于一个宏（属于别的宏的，在关联状态里显示成半淡、拧不动）；② 手势只能定出"从低到高"，要反着走在清单里点 ⇄；③ 专业模式里宏还是在 MOD 页，不加常驻的宏条（680 高放不下）；④ 宏的名字在 MOD 页点一下就能改（样张里没做改名的动作）。</li>
+    <li><b>没画的</b>：SPACE / FX / VOICE 页的内容（只有占位；房间里的手柄在下面的对照表里）、MOD 页的 LFO 和调制表（不变）、清单里拖数值微调的动作。</li>
+  </ul>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const S={theme:'dark',page:'MAIN',link:null,sel:2,auto:true,flash:null};
+const PAL={dark:{layers:['#FFB474','#FFCFA0','#FFE6CF','#FFFBF4','#DCE6FF','#B9CEFF']},light:{layers:['#5A2E12','#5E4322','#4A4334','#33363B','#27395C','#1B2E5E']}};
+const pal=()=>PAL[S.theme];
+const NL=6;
+const MN=['Bloom','Drift','Shimmer','Depth','Grit','Freeze','Air','Motion'];
+const MV=[.62,.35,.80,.45,.15,0,.55,.70];
+const P={};
+const par=(id,label,v,where,o={})=>{P[id]={id,label,v,where,...o};};
+[['pos','Position',0],['speed','Speed',.5],['spray','Spray',.42],['protect','Protect',1]].forEach(a=>par(a[0],a[1],a[2],'MAIN · Playhead'));
+par('shape','',.3,'MAIN · Shape',{deny:1});par('follow','',0,'MAIN · Follow');
+[['density','Density',.3],['length','Length',.5],['snap','Snap',1]].forEach(a=>par(a[0],a[1],a[2],'MAIN · Grains'));
+[['attack','Attack',.18],['decay','Decay',0],['sustain','Sustain',1],['release','Release',.45],['velocity','Velocity',.5]].forEach(a=>par(a[0],a[1],a[2],'MAIN · Envelope'));
+[['skew','Skew',.5],['skewr','Skew rnd',0],['lenr','Length rnd',0],['volr','Volume rnd',0],['panr','Pan rnd',.3],['rev','Reverse',0],['oct','Octave',0]].forEach(a=>par(a[0],a[1],a[2],'MAIN · Each grain'));
+[['eoff','Offset',0],['espd','Speed',0],['espr','Spray',0]].forEach(a=>par(a[0],a[1],a[2],'MAIN · Each note apart'));
+const ROWS=[['off','Offset',k=>.5+(k-2.5)*.06],['spd','Speed',k=>.5],['spr','Spray',k=>.5+k*.04],['vol','Volume',k=>.78-k*.03],['ab','A / B',k=>.5]];
+for(let k=0;k<8;k++)ROWS.forEach(r=>par('l'+k+r[0],r[1],r[2](k),'MAIN · Layer '+(k+1)));
+par('gainA','Gain',.75,'MAIN · Track A');par('gainB','Gain',.75,'MAIN · Track B');
+let LINKS=[{m:2,p:'spray',lo:.30,hi:.78},{m:2,p:'density',lo:.20,hi:.62},{m:2,p:'l2vol',lo:.35,hi:.90},
+           {m:0,p:'release',lo:.30,hi:.85},{m:0,p:'length',lo:.40,hi:.70},{m:4,p:'snap',lo:1,hi:.30},{m:4,p:'panr',lo:.10,hi:.80}];
+let drag=null;
+const clamp=v=>Math.max(0,Math.min(1,v)),pc=v=>Math.round(v*100)+' %';
+const linkOf=id=>LINKS.find(l=>l.p===id);
+const count=m=>LINKS.filter(l=>l.m===m).length;
+function val(id){if(drag&&drag.id===id)return P[id].v;const l=linkOf(id);return l?l.lo+(l.hi-l.lo)*MV[l.m]:P[id].v;}
+function state(id){const l=linkOf(id);if(S.link===null)return l?'taken':'free';if(P[id].deny)return 'deny';return l?(l.m===S.link?'mine':'other'):'open';}
+
+/* ---------- widgets ---------- */
+function dial(s,v,o={}){const big=s>60,r=s/2-5,n=big?36:26,ri=s/2-11,c=s/2,A=u=>(-225+270*u)*Math.PI/180,pt=(u,rad)=>[(c+Math.cos(A(u))*rad).toFixed(1),(c+Math.sin(A(u))*rad).toFixed(1)];
+  const l=o.l,lo=l?Math.min(l.lo,l.hi):0,hi=l?Math.max(l.lo,l.hi):0;let b='';
+  for(let i=0;i<n;i++){const u=i/(n-1),[x,y]=pt(u,r);let f='var(--bead)',op=1;
+    if(l){if(u>=lo-.02&&u<=hi+.02){f='var(--acc)';op=o.mine?1:.45;}}else if(u<=v+1e-6)f='var(--acc)';
+    b+=`<circle cx="${x}" cy="${y}" r="${big?1.3:1.1}" style="fill:${f};opacity:${op}"/>`;}
+  if(l){const [x,y]=pt(v,r);b+=`<circle cx="${x}" cy="${y}" r="5.5" style="fill:var(--acc);opacity:.2"/><circle cx="${x}" cy="${y}" r="2.4" style="fill:var(--acc)"/>`;}
+  if(o.mine)for(const u of [lo,hi]){const [x1,y1]=pt(u,r+3.5),[x2,y2]=pt(u,r+8.5);b+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--acc);stroke-width:1.6;stroke-linecap:round"/>`;}
+  const [ax,ay]=pt(v,ri*.35),[bx,by]=pt(v,ri*.85);
+  const cap=o.held?`<circle cx="${c}" cy="${c}" r="${ri}" style="fill:var(--c1);stroke:var(--cedge)"/><circle cx="${c}" cy="${c+.9}" r="${ri-1.2}" style="fill:none;stroke:var(--cin);stroke-width:1.2;opacity:.45"/>`+
+      `<text x="${c}" y="${c+4.3}" text-anchor="middle" data-go="${l.m}" style="fill:var(--text);font:600 12px Inter,Segoe UI,sans-serif;cursor:pointer">M${l.m+1}</text>`
+    :`<circle cx="${c}" cy="${c+1.5}" r="${ri}" style="fill:var(--sh)"/><circle cx="${c}" cy="${c}" r="${ri}" style="fill:url(#kg);stroke:var(--kedge)"/>`;
+  return `<svg width="${s}" height="${s}"><circle cx="${c}" cy="${c}" r="${r+3.5}" style="fill:var(--well)"/>${b}${cap}`+
+    (o.held?'':`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" style="stroke:var(--ptr);stroke-width:1.6;stroke-linecap:round"/>`)+`</svg>`;}
+const chipOf=(l,mine)=>`<span class="chip ${mine?'me':'carved'}" data-go="${l.m}">M${l.m+1}</span>`;
+function K(id,o={}){const p=P[id]||{label:o.label||''},st=o.st||state(id),l=o.st?o.l:linkOf(id),v=o.v!==undefined?o.v:val(id),s=o.big?66:48,w=o.w||(o.big?104:66);
+  const held=st==='taken'||st==='other',mine=st==='mine';
+  return `<div class="knob kx${st==='deny'?' no':''}${st==='other'?' oth':''}" ${o.st?'':`data-k="${id}"`} style="width:${w}px">${dial(s,v,{l,held,mine})}`+
+    (l&&mine?`<span class="chipat" style="margin-left:${s/2-9}px">${chipOf(l,mine)}</span>`:'')+
+    (p.label?`<span class="lbl">${p.label}</span>`:'')+`<span class="val"${held?' style="color:var(--label)"':''}>${pc(v)}</span>`+
+    (o.ends?`<div class="ends" style="width:104px"><span>${o.ends[0]}</span><span>${o.ends[1]}</span></div>`:'')+`</div>`;}
+function B(id,w,c,o={}){const st=o.st||state(id),l=o.st?o.l:linkOf(id),v=o.v!==undefined?o.v:val(id),x=u=>5+u*(w-10),at=o.st?'':`data-k="${id}"`;
+  if(!l)return `<span class="mf carved kx${st==='deny'?' no':''}" ${at} style="width:${w}px;${c?'--lc:'+c:''}"><i style="width:${(v*(w-10)).toFixed(1)}px"></i><b style="left:${(x(v)-3.5).toFixed(1)}px"></b></span>`;
+  const lo=Math.min(l.lo,l.hi),hi=Math.max(l.lo,l.hi),mine=st==='mine';
+  return `<span class="mf carved kx${st==='other'?' oth':''}" ${at} style="width:${w}px;${c?'--lc:'+c:''}"><i style="left:${x(lo).toFixed(1)}px;width:${((hi-lo)*(w-10)).toFixed(1)}px;opacity:${mine?1:.55}"></i>`+
+    (mine?`<b style="left:${(x(v)-3.5).toFixed(1)}px"></b>`:`<u style="left:${(x(v)-3).toFixed(1)}px"></u>`)+`</span>`;}
+const vt=(id,o={})=>{const l=o.st?o.l:linkOf(id),st=o.st||state(id);return l?chipOf(l,st==='mine'):pc(o.v!==undefined?o.v:val(id));};
+function seg(items,on){return `<span class="seg carved">${items.map((x,i)=>`<span class="${i===on?'on':''}">${x}</span>`).join('')}</span>`;}
+function group(name,inner,w){return `<div style="width:${w}px"><div class="sh"><span class="n capsS">${name}</span><span class="ln"></span></div><div class="row" style="margin-top:6px">${inner}</div></div>`;}
+const defs=`<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="kg" cx=".4" cy=".3"><stop offset="0" style="stop-color:var(--kn1)"/><stop offset="1" style="stop-color:var(--kn2)"/></radialGradient></defs></svg>`;
+
+/* ---------- the top bar: in the linking state its middle becomes one lit band, on every page ---------- */
+function topBar(){const lk=S.link!==null,dark=S.theme==='dark';
+  const tabs=`<span class="tabs">${['MAIN','SPACE','FX','VOICE','MOD'].map(p=>`<span class="tab capsS ${S.page===p?'on':''}" data-act="page" data-arg="${p}">${p}</span>`).join('')}</span>`;
+  if(lk){const m=S.link,c=count(m);return `<div class="top"><span class="name">TYNDALL<small>0.3</small></span>${tabs}
+    <span class="banner"><span class="pulse"></span><b>Linking</b><span class="bchip">M${m+1}</span><b>${MN[m]}</b><span class="hint">Turn any control to set its range</span><span class="sp"></span>
+      <span class="hint">Try</span><span class="mf carved kx" data-m="${m}" style="width:86px"><i style="width:${(MV[m]*76).toFixed(1)}px"></i><b style="left:${(5+MV[m]*76-3.5).toFixed(1)}px"></b></span>
+      <b style="width:44px;text-align:right">${c} / 8</b><button class="btn done" data-act="link" data-arg="${m}">Done</button></span></div>`;}
+  return `<div class="top"><span class="name">TYNDALL<small>0.3</small></span>${tabs}<span class="sp"></span>
+    <span class="preset carved"><i>‹</i><span class="nm">Cathedral Dust</span><i>›</i><i>▾</i></span><span class="box carved">C <i>▾</i></span><span class="box carved">Major <i>▾</i></span>
+    <span class="lbl">Out</span><span class="mf carved" style="width:90px"><i style="width:60px"></i><b style="left:61.5px"></b></span><span class="val" style="width:48px">0.0 dB</span>
+    ${seg(['Simple','Pro'],1)}
+    <button class="theme cast" data-act="theme"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.2" style="fill:none;stroke:var(--text);stroke-width:1.2"/><path d="M7 1.8a5.2 5.2 0 0 1 0 10.4z" style="fill:var(--text)"/></svg></button></div>`;}
+
+/* ---------- MAIN ---------- */
+function pageMain(){const LC=pal().layers;
+  const strip=(t,y,a,w,txt)=>`<div class="abs strip carved" style="top:${y}px;height:41px"><span class="wave" style="left:${a}%;width:${w}%;--tc:var(--${t})"></span><span class="tl">${txt}</span></div>`;
+  let h=`<div class="abs mix no" style="top:56px;height:90px"><span class="val" style="color:var(--A)">A 50</span><span class="tr carved"><span class="cp" style="top:calc(50% - 4.5px)"></span></span><span class="val" style="color:var(--B)">B 50</span></div>`+
+    strip('A',56,0,60,'partials · 6.00 s')+strip('B',105,20,32,'partials B · 2.50 s')+
+    `<div class="abs tz" style="top:56px;height:41px"><span class="lbl">Gain</span>${B('gainA',70,'var(--A)')}<span class="val">${vt('gainA')}</span></div>`+
+    `<div class="abs tz" style="top:105px;height:41px"><span class="lbl">Gain</span>${B('gainB',70,'var(--B)')}<span class="val">${vt('gainB')}</span></div>`+
+    `<div class="abs match no" style="top:56px;height:90px"><span class="bd on"></span><span class="lbl" style="color:var(--text)">Match</span></div>`;
+  h+=`<div class="abs sec" style="top:160px;height:150px"><div class="groups">`+
+    group('Playhead',K('pos')+K('speed')+K('spray')+K('protect')+`<div class="modes lbl no"><div class="on">Retrigger</div><div>Global sync</div><div>Hold</div><div style="margin-top:6px;opacity:.5">Free run</div></div>`,368)+
+    group('Shape',K('shape',{big:1,ends:['Vertical','Horizontal']}),104)+group('Follow',K('follow',{big:1,ends:['Stay','Move']}),104)+
+    group('Grains',K('density')+K('length')+K('snap'),198)+group('Envelope',K('attack')+K('decay')+K('sustain')+K('release')+K('velocity'),330)+`</div></div>`;
+  const lamp=k=>`<span class="hd ${k>=NL?'dim':''}" style="--lc:${LC[Math.min(k,NL-1)]}"><span class="bd ${k<NL?'on':''}"></span><span class="num0">${k+1}</span><span class="ms">M</span><span class="ms">S</span></span>`;
+  let t=`<table class="lay"><tr><td class="rl"></td>${[...Array(8)].map((_,k)=>`<td class="c"><span class="no" style="display:inline-block">${lamp(k)}</span></td>`).join('')}</tr>`;
+  ROWS.forEach(r=>{t+=`<tr><td class="rl lbl">${r[1]}</td>`+[...Array(8)].map((_,k)=>{const id='l'+k+r[0];
+    return k<NL?`<td class="c"><span class="cell">${B(id,58,LC[k])}<span class="val">${vt(id)}</span></span></td>`
+               :`<td class="c"><span class="cell dim"><span class="mf carved" style="width:58px"><b style="left:25.5px"></b></span><span class="val">—</span></span></td>`;}).join('')+`</tr>`;});
+  t+=`<tr><td class="rl lbl">Freeze</td>${[...Array(8)].map((_,k)=>`<td class="c"><span class="hd no ${k>=NL?'dim':''}" style="--lc:${LC[Math.min(k,NL-1)]}"><span class="bd ${k===1?'on':''}"></span></span></td>`).join('')}</tr></table>`;
+  h+=`<div class="abs sec open" style="top:322px;height:206px"><div class="fh"><span class="ch">›</span><span class="n capsS" style="color:var(--text)">Layers</span>
+     <span class="no">${seg(['Modern','Classic'],0)}</span><span class="no"><span class="lbl">Layers</span> <span class="val">6</span></span></div>
+   <div style="display:flex;gap:16px;margin-top:2px">${t}<div style="width:196px"><div class="sh"><span class="n capsS">Each note apart</span><span class="ln"></span></div>
+     <div class="row" style="margin-top:8px">${K('eoff',{w:65})}${K('espd',{w:65})}${K('espr',{w:65})}</div></div></div></div>`;
+  h+=`<div class="abs sec open" style="top:540px;height:118px"><div class="fh"><span class="ch">›</span><span class="n capsS" style="color:var(--text)">Each grain</span>
+     <span class="no">${seg(['Smooth','Gaussian','Trapezoid','Percussive','Reversed'],0)}</span></div>
+   <div class="row" style="margin-top:4px;gap:10px"><div class="env carved no" style="margin:8px 14px 0 20px"><svg width="118" height="52"><path d="M10 44 C 34 44, 40 9, 59 9 S 84 44, 108 44" style="fill:none;stroke:var(--acc);stroke-width:1.6"/></svg></div>
+     ${['skew','skewr','lenr','volr','panr','rev','oct'].map(id=>K(id,{w:84})).join('')}</div></div>`;
+  return h;}
+
+/* ---------- MOD: the eight macros, and what the chosen one drives ---------- */
+function pageMod(){
+  const cols=MN.map((n,i)=>{const c=count(i),lk=S.link===i;
+    return `<div class="mcol ${S.sel===i?'on':''} ${S.link!==null&&!lk?'no':''}" data-m="${i}"><span class="kx" style="display:block">${dial(48,MV[i])}</span><span class="lbl nmx">${n}</span><span class="val">${pc(MV[i])}</span>
+      <div class="mrow"><button class="btn ${lk?'lit':'cast'}" data-act="link" data-arg="${i}">${lk?'Done':'Link'}</button><span class="cnt">${[...Array(8)].map((_,j)=>`<i class="${j<c?'on':''}"></i>`).join('')}</span></div></div>`;}).join('');
+  const m=S.sel,ls=LINKS.map((l,i)=>[l,i]).filter(a=>a[0].m===m),X=u=>5+u*370;
+  const rows=ls.map(([l,i])=>{const p=P[l.p],v=val(l.p),lo=Math.min(l.lo,l.hi),hi=Math.max(l.lo,l.hi);
+    return `<div class="lr"><span class="lbl w1">${p.where}</span><span class="val w2">${p.label||p.where.split(' · ')[1]}</span><span class="numb carved">${pc(l.lo)}</span>
+      <span class="rb carved"><i style="left:${X(lo).toFixed(1)}px;width:${((hi-lo)*370).toFixed(1)}px"></i><u style="left:${(X(v)-3).toFixed(1)}px"></u></span>
+      <span class="numb carved">${pc(l.hi)}</span><span class="ic" data-act="swap" data-arg="${i}" title="swap the two ends">⇄</span><span class="ic" data-act="del" data-arg="${i}" title="unlink">×</span></div>`;}).join('');
+  return `<div class="abs sec" style="top:56px;height:176px;overflow:visible"><div class="sh"><span class="n capsS">Macros</span><span class="ln"></span></div><div style="display:flex;margin-top:4px">${cols}</div></div>
+   <div class="abs sec" style="top:244px;height:300px"><div class="sh"><span class="chip me">M${m+1}</span><span class="n" style="color:var(--text);font-weight:600">${MN[m]}</span>
+       <span class="lbl">drives ${ls.length} of 8 controls</span><span class="ln"></span><button class="btn ${S.link===m?'lit':'cast'}" data-act="link" data-arg="${m}" style="padding:4px 12px">${S.link===m?'Done':'Link a control'}</button></div>
+     <div class="lr lh"><span class="w1">Where</span><span class="w2">Control</span><span class="numb">Macro at 0 %</span><span style="width:380px"></span><span class="numb">at 100 %</span></div>
+     ${rows||`<div class="lr lbl" style="color:var(--off)">Nothing yet. Press Link, then turn any control on any page.</div>`}</div>
+   <div class="abs sec" style="top:594px;height:28px"><div class="fh"><span class="ch">›</span><span class="n capsS">LFOs · Envelopes</span><span class="lbl" style="color:var(--off)">unchanged, not drawn here</span></div></div>
+   <div class="abs sec" style="top:634px;height:28px"><div class="fh"><span class="ch">›</span><span class="n capsS">Matrix</span><span class="lbl" style="color:var(--off)">unchanged, not drawn here</span></div></div>`;}
+const pageOther=()=>`<div class="abs sec" style="top:300px;height:60px;text-align:center"><span class="lbl" style="color:var(--off)">${S.page} — not drawn in this sample.${S.link!==null?' The band above stays while you change pages; every control here could be turned to link it.':''}</span></div>`;
+
+function draw(){const ed=$('#ed');ed.classList.toggle('linking',S.link!==null);
+  ed.innerHTML=defs+topBar()+(S.page==='MAIN'?pageMain():S.page==='MOD'?pageMod():pageOther());
+  if(S.flash){const el=ed.querySelector(`[data-k="${S.flash.id}"]`),l=linkOf(S.flash.id);if(el&&l){const r=el.getBoundingClientRect(),e=ed.getBoundingClientRect(),b=document.createElement('div');
+    b.className='bubble cast';b.textContent=S.link===null?`Macro ${l.m+1} · ${MN[l.m]} is driving this. Unlink it on the MOD page to turn it yourself.`:`This one belongs to Macro ${l.m+1} · ${MN[l.m]}.`;ed.appendChild(b);
+    b.style.left=Math.max(8,Math.min(1192-b.offsetWidth,r.left-e.left+r.width/2-b.offsetWidth/2))+'px';b.style.top=Math.max(4,r.top-e.top-36)+'px';}}}
+function flash(id){S.flash={id};draw();clearTimeout(flash.t);flash.t=setTimeout(()=>{S.flash=null;draw();},2200);}
+function finish(){const m=S.link;LINKS=LINKS.filter(l=>l.m!==m||Math.abs(l.hi-l.lo)>=.02);S.link=null;}
+function act(a,arg){if(a==='page')S.page=arg;else if(a==='theme'){setTheme(S.theme==='dark'?'light':'dark');return;}
+  else if(a==='link'){if(S.link===+arg)finish();else if(S.link===null){S.link=+arg;S.sel=+arg;}}
+  else if(a==='del'){const l=LINKS[+arg];P[l.p].v=val(l.p);LINKS.splice(+arg,1);}
+  else if(a==='swap'){const l=LINKS[+arg];[l.lo,l.hi]=[l.hi,l.lo];}
+  draw();marks();}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#ed'))return;
+  const a=e.target.closest('[data-act]');if(a){act(a.dataset.act,a.dataset.arg);e.preventDefault();return;}
+  const g=e.target.closest('[data-go]');if(g&&S.link===null){S.page='MOD';S.sel=+g.dataset.go;draw();return;}
+  const mm=e.target.closest('[data-m]');if(mm){const m=+mm.dataset.m;if(S.link===null)S.sel=m;const kx=e.target.closest('.kx');
+    if(kx){drag={m,y:e.clientY,x:e.clientX,v0:MV[m],bar:kx.classList.contains('mf'),w:kx.offsetWidth};S.auto=false;marks();}draw();e.preventDefault();return;}
+  const k=e.target.closest('[data-k]');if(!k)return;e.preventDefault();const id=k.dataset.k,st=state(id);
+  if(st==='deny')return;if(st==='taken'||st==='other'){flash(id);return;}
+  const v0=val(id);P[id].v=v0;drag={id,y:e.clientY,x:e.clientX,v0,bar:k.classList.contains('mf'),w:k.offsetWidth};
+  if(st==='mine'){const l=linkOf(id);l.lo=l.hi=v0;drag.l=l;}
+  else if(st==='open'&&count(S.link)<8)drag.fresh={m:S.link,p:id,lo:v0,hi:v0};
+  draw();});
+document.addEventListener('pointermove',e=>{if(!drag)return;const d=drag.bar?(e.clientX-drag.x)/(drag.w-10):(drag.y-e.clientY)/150,v=clamp(drag.v0+d);
+  if(drag.m!==undefined){MV[drag.m]=v;draw();return;}
+  P[drag.id].v=v;
+  if(S.link!==null){if(!drag.l&&drag.fresh&&Math.abs(v-drag.v0)>.01){LINKS.push(drag.fresh);drag.l=drag.fresh;}
+    if(drag.l){drag.l.lo=Math.min(drag.l.lo,v);drag.l.hi=Math.max(drag.l.hi,v);}}
+  draw();});
+document.addEventListener('pointerup',()=>{if(drag){drag=null;draw();}});
+
+/* ---------- every kind of control in every state ---------- */
+function handle(st){const acc='var(--acc)',dots=(op)=>[...Array(9)].map((_,i)=>`<circle cx="${12+i*5.8}" cy="${38-i*3.2}" r="1.1" style="fill:${acc};opacity:${op}"/>`).join('');
+  const cast=(x,y)=>`<circle cx="${x}" cy="${y+1.5}" r="7" style="fill:var(--sh)"/><circle cx="${x}" cy="${y}" r="7" style="fill:url(#kg);stroke:var(--kedge)"/><circle cx="${x}" cy="${y}" r="2" style="fill:${acc}"/>`;
+  const ring=(x,y)=>`<circle cx="${x}" cy="${y}" r="6.5" style="fill:var(--c1);stroke:var(--label);stroke-width:1.1"/><circle cx="${x}" cy="${y}" r="2.2" style="fill:${acc}"/>`;
+  let g='';
+  if(st==='free'||st==='open')g=cast(36,24);
+  else if(st==='mine')g=dots(1)+`<path d="M9 34l6 8M55 8l6 8" style="stroke:${acc};stroke-width:1.6;stroke-linecap:round"/>`+cast(41,22);
+  else g=dots(.45)+ring(41,22);
+  return `<span style="display:inline-flex;align-items:center;gap:6px;${st==='other'?'opacity:.5':''}"><svg width="70" height="48">${g}</svg>${st==='taken'||st==='other'?chipOf({m:st==='other'?4:2},false):st==='mine'?chipOf({m:2},true):''}</span>`;}
+function drawLegend(){const lk={m:2,lo:.3,hi:.78},lo={m:4,lo:.1,hi:.8},LC=pal().layers[2];
+  const cols=[['平时','没关联'],['平时','被宏带着'],['关联状态','可以关联'],['关联状态','这个宏的，正在定范围'],['关联状态','属于别的宏'],['关联状态','不许关联']];
+  const kn=(st,l,v)=>K('x',{st,l,v,label:'Spray'}),bar=(st,l,v)=>`<span class="cell" style="justify-content:center">${B('x',58,LC,{st,l,v})}<span class="val">${vt('x',{st,l,v})}</span></span>`;
+  const rows=[['旋钮',[kn('free',null,.42),kn('taken',lk,.62),kn('open',null,.42),kn('mine',lk,.62),kn('other',lo,.45),kn('deny',null,.3)]],
+    ['小推子',[bar('free',null,.6),bar('taken',lk,.62),bar('open',null,.6),bar('mine',lk,.62),bar('other',lo,.45),'<span class="lbl" style="color:var(--off)">—</span>']],
+    ['房间里的手柄',[handle('free'),handle('taken'),handle('open'),handle('mine'),handle('other'),'<span class="lbl" style="color:var(--off)">—</span>']],
+    ['开关 / 选项',[`<span class="bd on"></span>`,'<span class="lbl" style="color:var(--off)">不能关联</span>','<span class="lbl" style="color:var(--off)">—</span>','<span class="lbl" style="color:var(--off)">—</span>','<span class="lbl" style="color:var(--off)">—</span>',`<span class="no"><span class="bd on"></span></span>`]]];
+  $('#lg').innerHTML=defs+`<table class="lgt"><tr><th></th>${cols.map(c=>`<th><span class="lbl" style="color:var(--off)">${c[0]}</span><br><span class="val">${c[1]}</span></th>`).join('')}</tr>`+
+    rows.map(r=>`<tr><td class="lbl" style="color:var(--text)">${r[0]}</td>${r[1].map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')+`</table>`;}
+
+function setTheme(t){S.theme=t;document.querySelectorAll('.ed').forEach(e=>e.dataset.theme=t);draw();drawLegend();marks();}
+function go(page,link){if(S.link!==null)finish();S.page=page;S.link=link;if(link!==null)S.sel=link;draw();marks();}
+function marks(){$('#bDark').classList.toggle('on',S.theme==='dark');$('#bLight').classList.toggle('on',S.theme==='light');
+  $('#bN').classList.toggle('on',S.page==='MAIN'&&S.link===null);$('#bL').classList.toggle('on',S.link!==null);$('#bM').classList.toggle('on',S.page==='MOD'&&S.link===null);
+  $('#bAuto').classList.toggle('on',S.auto);$('#bAuto').textContent=S.auto?'开着':'关着';}
+let lastDraw=0;
+function frame(now){if(!window.__hold&&S.auto&&S.link===null&&!drag&&!S.flash){const t=now/1000;MV[2]=.5+.45*Math.sin(t*.8);MV[0]=.55+.3*Math.sin(t*.47+1);MV[4]=.5+.4*Math.sin(t*.33+2);
+    if(now-lastDraw>40){lastDraw=now;draw();}}requestAnimationFrame(frame);}
+draw();drawLegend();marks();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

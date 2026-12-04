@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · 时间条：现在的画法，精修（样张）</title>
+<style>
+  :root {
+    --bg: #09090b; --panel: #0e0e11; --edge: #19191d; --text: #e9e6e1; --dim: #a9a59e; --ash: #6e6a64; --quiet: #55524e;
+    --accent: #ffd8b7; --rule: #1e1e23; --key: #151518;
+  }
+  body.light {
+    --bg: #e6e3dd; --panel: #dedbd5; --edge: #c9c5be; --text: #1d1b19; --dim: #514c46; --ash: #8e8982; --quiet: #a5a099;
+    --accent: #1d1b19; --rule: #c4c0b9; --key: #f1eee9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 Inter, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 60px; }
+  h1 { font-size: 19px; font-weight: 600; letter-spacing: .02em; margin: 0 0 4px; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--dim); margin: 30px 0 10px; text-transform: uppercase; }
+  p { margin: 6px 0; color: var(--dim); }
+  p b, li b { color: var(--text); font-weight: 600; }
+  .quote { border-left: 2px solid var(--accent); padding: 2px 0 2px 12px; color: var(--text); margin: 10px 0 14px; }
+  canvas { display: block; width: 100%; border-radius: 10px; background: var(--bg); border: 1px solid var(--edge); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 12px 0 0; }
+  .seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
+  .seg button { background: transparent; color: var(--ash); border: 0; padding: 6px 13px; font: inherit; cursor: pointer; }
+  .seg button.on { color: var(--text); background: var(--key); box-shadow: inset 0 -2px 0 var(--accent); }
+  label.tg { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); cursor: pointer; user-select: none; }
+  label.tg input { accent-color: #c9a27e; }
+  .sl { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); white-space: nowrap; }
+  .sl input { width: 120px; accent-color: #c9a27e; }
+  .sl output { color: var(--text); min-width: 52px; font-variant-numeric: tabular-nums; }
+  button.key { background: var(--key); color: var(--text); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 14px; font: inherit; cursor: pointer; }
+  button.key.on { box-shadow: inset 0 -2px 0 var(--accent); }
+  .cap { color: var(--ash); font-size: 12.5px; margin-top: 6px; }
+  ol { padding-left: 22px; color: var(--dim); }
+  ol li { margin: 9px 0; }
+  .rec { color: var(--accent); }
+  table { border-collapse: collapse; margin-top: 6px; }
+  td, th { border-bottom: 1px solid var(--rule); padding: 6px 14px 6px 0; text-align: left; color: var(--dim); font-weight: 400; vertical-align: top; }
+  th { color: var(--ash); font-size: 12.5px; }
+  td b { color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>时间条：现在的画法，精修 · 样张</h1>
+  <p>2026-11-21。只演示画法，颗粒是页面里模拟出来的，不是引擎的真数据。</p>
+  <div class="quote">"那我觉得还是现在的比较好，但是可以做的更好看一些，可以有光效。"</div>
+  <p>排法和逻辑都和现在一样（一层一行、每层的播放头、颗粒在读到的位置），只改每样东西怎么画。用第一排按钮和现在的对比；"光的强弱"可以从很克制拖到明显。</p>
+
+  <canvas id="c" width="1200" height="236"></canvas>
+  <div class="cap">MAIN 页顶上那一块：左边 A / B 推子，中间 A、B 两条时间条，右边各自的增益。下面的各区省略了。</div>
+
+  <div class="row">
+    <span class="seg" id="look">
+      <button data-v="flat">现在的</button>
+      <button data-v="soft" class="on">精修 · 普通方式画</button>
+      <button data-v="gpu">精修 · 显卡画</button>
+    </span>
+    <span class="sl">光的强弱 <input type="range" id="glow" min="0" max="1" step="0.01" value="0.5"><output id="glowO"></output></span>
+    <button class="key on" id="hold">按住音符</button>
+    <span class="seg" id="height">
+      <button data-h="66" class="on">条高 66</button>
+      <button data-h="41">条高 41</button>
+    </span>
+    <span class="seg" id="theme">
+      <button data-t="dark" class="on">深色</button>
+      <button data-t="light">亮色</button>
+    </span>
+  </div>
+  <div class="row">
+    <span class="sl">Speed <input type="range" id="speed" min="0" max="2" step="0.01" value="0.3"><output id="speedO"></output></span>
+    <span class="sl">Spray <input type="range" id="spray" min="0" max="0.6" step="0.005" value="0.12"><output id="sprayO"></output></span>
+    <span class="sl">Density <input type="range" id="density" min="1" max="24" step="1" value="6"><output id="densityO"></output></span>
+    <span class="sl">Shape <input type="range" id="shape" min="0" max="1" step="0.01" value="0.25"><output id="shapeO"></output></span>
+    <span class="sl">A / B <input type="range" id="mix" min="0" max="1" step="0.01" value="0.35"><output id="mixO"></output></span>
+  </div>
+  <div class="row">
+    <span class="sl">层数 <input type="range" id="layers" min="2" max="16" step="1" value="6"><output id="layersO"></output></span>
+    <span class="sl">各层错开 <input type="range" id="offset" min="0" max="0.5" step="0.01" value="0.2"><output id="offsetO"></output></span>
+    <label class="tg"><input type="checkbox" id="lit" checked> 光落在波形上</label>
+    <label class="tg"><input type="checkbox" id="flare" checked> 音头让播放头闪一下（不再画单独的闪线）</label>
+  </div>
+
+  <h2>改了哪几样</h2>
+  <table>
+    <tr><th></th><th>现在的</th><th>精修</th></tr>
+    <tr><td><b>每层的播放头</b></td><td>一截硬边的细线，抖动范围是一块平的淡色</td><td>细线两头渐隐；抖动范围是一小束从中间向两边淡出的柔光</td></tr>
+    <tr><td><b>颗粒</b></td><td>实心圆点加一圈平的淡色；频谱块是硬边的短横线</td><td>还是圆点，更亮更小一点，外面那圈改成向外淡出的柔光；频谱块是两头圆的短横线，同样带一点柔光</td></tr>
+    <tr><td><b>音头</b></td><td>单独一条闪线，和播放头的线挤在一起</td><td>那一层的播放头亮一下、变高一下，不再多一条线</td></tr>
+    <tr><td><b>波形</b></td><td>发声时整块压到四成，显得脏</td><td>只退到六成；光经过的地方波形被照亮一点</td></tr>
+    <tr><td><b>亮色主题</b></td><td>墨色实心点</td><td>墨色，边缘是晕开的</td></tr>
+  </table>
+
+  <h2>"普通方式画"和"显卡画"差在哪</h2>
+  <table>
+    <tr><th></th><th>普通方式画</th><th>显卡画</th></tr>
+    <tr><td><b>看起来</b></td><td>柔光是一层层盖上去的</td><td>光会叠加（两团光重叠处更亮），外面多一层淡淡的光晕，和下面频谱窗的光是同一种</td></tr>
+    <tr><td><b>哪些电脑能看到</b></td><td>所有电脑都一样</td><td>显卡画面不可用的电脑上退回"普通方式画"那一种</td></tr>
+    <tr><td><b>改动</b></td><td>小：只换时间条自己的画法</td><td>大：时间条的井、波形、光都要交给显卡那边的渲染器画</td></tr>
+  </table>
+
+  <h2>要你定的</h2>
+  <ol>
+    <li><b>走哪条路？</b> <span class="rec">我建议先做"普通方式画"。</span>两种在深色下差别不大（切换着看），普通方式画改动小、所有电脑一样；以后想要更亮的叠加和光晕，再搬到显卡那边。</li>
+    <li><b>光的强弱</b>：拖到你觉得合适的位置，告诉我大概的数（滑条旁边有读数）。<span class="rec">我建议 0.5 左右。</span></li>
+    <li><b>音头</b>：让播放头闪一下代替单独的闪线，可以吗？<span class="rec">我建议这样</span>，画面会干净很多。取消勾选可以看回单独的闪线。</li>
+  </ol>
+</main>
+
+<script>
+(() => {
+  const cv = document.getElementById('c'), g = cv.getContext('2d');
+  const W = 1200;
+  let H = 236;
+  const S = { look: 'soft', glow: 0.5, hold: true, stripH: 66, light: false, speed: 0.3, spray: 0.12, density: 6, shape: 0.25, mix: 0.35, layers: 6, offset: 0.2, lit: true, flare: true };
+  const timeline = 4.0;
+  const clipB = { start: 0.5, end: 3.6 };
+  const stripX = 86, stripW = 834, top = 56, gap = 8;
+
+  const $ = id => document.getElementById(id);
+  const seg = (id, key, attr, map) => {
+    $(id).addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      [...$(id).children].forEach(c => c.classList.toggle('on', c === b));
+      S[key] = map ? map(b.dataset[attr]) : b.dataset[attr];
+      layout();
+    });
+  };
+  seg('look', 'look', 'v');
+  seg('height', 'stripH', 'h', Number);
+  seg('theme', 'light', 't', v => v === 'light');
+  const slider = (id, fmt) => {
+    const el = $(id), out = $(id + 'O');
+    const set = () => { S[id] = Number(el.value); out.textContent = fmt(S[id]); };
+    el.addEventListener('input', set); set();
+  };
+  slider('glow', v => v.toFixed(2));
+  slider('speed', v => v.toFixed(2) + ' x');
+  slider('spray', v => v.toFixed(3) + ' s');
+  slider('density', v => v + ' 颗');
+  slider('shape', v => v < 0.35 ? '竖 ' + v.toFixed(2) : v > 0.65 ? '横 ' + v.toFixed(2) : v.toFixed(2));
+  slider('mix', v => 'B ' + Math.round(v * 100));
+  slider('layers', v => v + ' 层');
+  slider('offset', v => v.toFixed(2) + ' s');
+  ['lit', 'flare'].forEach(id => $(id).addEventListener('change', () => { S[id] = $(id).checked; }));
+  $('hold').addEventListener('click', () => {
+    S.hold = !S.hold; $('hold').classList.toggle('on', S.hold);
+    $('hold').textContent = S.hold ? '按住音符' : '松开了（点一下再按）';
+    if (S.hold) noteAge = 0;
+  });
+
+  const glowCv = document.createElement('canvas'), gg = glowCv.getContext('2d');
+  function layout() {
+    document.body.classList.toggle('light', S.light);
+    H = top + 2 * S.stripH + gap + 24;
+    const dpr = Math.min(3, window.devicePixelRatio || 1), cssW = cv.clientWidth || W;
+    cv.width = Math.round(cssW * dpr);
+    cv.height = Math.round(cssW * H / W * dpr);
+    cv.style.aspectRatio = W + ' / ' + H;
+    glowCv.width = cv.width; glowCv.height = cv.height;
+  }
+  window.addEventListener('resize', layout);
+
+  // ---- colours
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const hex = (h, a = 1) => { const c = rgb(h); return `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a))})`; };
+  const mixc = (a, b, t) => { const x = rgb(a), y = rgb(b); t = Math.max(0, Math.min(1, t)); return '#' + [0, 1, 2].map(i => Math.round(x[i] + (y[i] - x[i]) * t).toString(16).padStart(2, '0')).join(''); };
+  const pal = () => S.light
+    ? { bg: '#e6e3dd', well: '#d6d2cb', wellEdge: '#c4c0b9', text: '#1d1b19', ash: '#8e8982', quiet: '#a5a099', a: '#6b3a14', b: '#22407f',
+        ramp: ['#7a3d10', '#4a3a2c', '#2b3040', '#22407f'], spark: '#141210', attack: '#3a2a10', accent: '#1d1b19', cap: '#f6f4f0' }
+    : { bg: '#09090b', well: '#060607', wellEdge: '#19191d', text: '#e9e6e1', ash: '#6e6a64', quiet: '#55524e', a: '#ffc48c', b: '#c4d6ff',
+        ramp: ['#ffc894', '#fff0e2', '#f4f7ff', '#c4d6ff'], spark: '#fffaf0', attack: '#fff3c4', accent: '#ffd8b7', cap: '#1b1b20' };
+  const layerColour = (k, n) => { const p = pal().ramp, u = n <= 1 ? 0 : k / (n - 1) * (p.length - 1), i = Math.min(p.length - 2, Math.floor(u)); return mixc(p[i], p[i + 1], u - i); };
+
+  // ---- the two samples' waveforms (made up)
+  const cols = 834;
+  const waveA = new Float32Array(cols), waveB = new Float32Array(cols);
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  for (let i = 0; i < cols; i++) {
+    const t = i / cols * timeline, hit = Math.exp(-((t % 0.25) / 0.03));
+    waveA[i] = Math.min(1, 0.22 + 0.06 * rnd() + 0.7 * hit * (0.7 + 0.3 * rnd()));
+    const u = (t - clipB.start) / (clipB.end - clipB.start);
+    waveB[i] = u < 0 || u > 1 ? 0 : (0.15 + 0.6 * Math.sin(Math.PI * u) ** 2) * (0.75 + 0.25 * Math.sin(t * 37) * Math.sin(t * 5.3)) + 0.04 * rnd();
+  }
+
+  // ---- the note and its grains
+  let noteAge = 0, wallT = 0, sounding = 0;
+  const grains = [];
+  const flash = new Float32Array(16);
+  const position = 0.15;
+  const wrap = x => ((x % timeline) + timeline) % timeline;
+  const layerAt = k => wrap(position + S.offset * k / Math.max(1, S.layers - 1) * 2.2 + S.speed * noteAge);
+  const mainAt = () => wrap(position + S.speed * noteAge);
+  function spawn(dt) {
+    const length = 0.09 + 0.5 * S.shape * S.shape, tiles = Math.min(1, Math.max(0, (S.shape - 0.35) / 0.3));
+    for (let k = 0; k < S.layers; k++) {
+      let n = dt * S.density / length * 0.6;
+      n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const at = layerAt(k) + (Math.random() * 2 - 1) * S.spray;
+        if (at < 0 || at > timeline) continue;
+        const track = Math.random() < S.mix && at >= clipB.start && at <= clipB.end ? 1 : 0;
+        const kind = Math.random() < tiles ? 'tile' : 'grain';
+        grains.push({ k, track, at, kind, born: wallT, life: length * (0.7 + 0.6 * Math.random()), span: kind === 'tile' ? 0.05 + 0.04 * Math.random() : length * S.speed,
+                      back: Math.random() < 0.06, y: Math.random(), gain: 0.55 + 0.45 * Math.random() });
+      }
+      const phase = (layerAt(k) % 0.25) / 0.25;
+      if (phase < 0.06 && flash[k] < 0.3) flash[k] = 1;   // (an attack: the waveform has a hit under this layer's playhead)
+    }
+    if (grains.length > 1400) grains.splice(0, grains.length - 1400);
+  }
+
+  const laneX = stripX + 8, laneW = stripW - 16;
+  const xOf = t => laneX + laneW * Math.min(1, Math.max(0, t / timeline));
+  const rowsOf = h => ({ y0: 5, rowH: (h - 10) / S.layers });
+  const inB = t => t >= clipB.start && t <= clipB.end;
+  const waveBox = h => ({ mid: h / 2 + (h >= 50 ? 5 : 3), amp: (h - (h >= 50 ? 26 : 16)) / 2 });
+
+  function well(y, h, p) {
+    g.fillStyle = p.well; g.strokeStyle = p.wellEdge; g.lineWidth = 1;
+    g.beginPath(); g.roundRect(stripX, y, stripW, h, 8); g.fill(); g.stroke();
+  }
+  function words(track, y, p) {
+    g.fillStyle = hex(p.text, 0.82); g.font = '12.5px Inter, "Segoe UI", sans-serif'; g.textBaseline = 'top';
+    g.fillText(track === 0 ? 'partials · 4.00 s · ×1.00' : 'pad · 3.10 s · ×1.00', (track === 0 ? xOf(0) : xOf(clipB.start)) + 8, y + 5);
+  }
+  function wavePath(c, track, y, h) {
+    const wave = track === 0 ? waveA : waveB, { mid, amp } = waveBox(h);
+    c.beginPath();
+    for (let i = 0; i < cols; i++) c.lineTo(laneX + i * laneW / cols, y + mid - (wave[i] > 0 ? Math.max(0.6, wave[i] * amp) : 0));
+    for (let i = cols - 1; i >= 0; i--) c.lineTo(laneX + i * laneW / cols, y + mid + (wave[i] > 0 ? Math.max(0.6, wave[i] * amp) : 0));
+    c.closePath();
+  }
+  function solidWave(track, y, h, p, alpha) {
+    g.fillStyle = hex(track === 0 ? p.a : p.b, alpha);
+    wavePath(g, track, y, h); g.fill();
+  }
+  function mainLine(y, h, p) {
+    if (!S.hold) return;
+    g.fillStyle = hex(p.text, 0.85); g.fillRect(Math.round(xOf(mainAt())) - 0.5, y + 1, 1, h - 2);
+  }
+
+  // ---- as it is now
+  function flat(track, y, h, p) {
+    well(y, h, p);
+    solidWave(track, y, h, p, (S.light ? 0.8 : 0.7) * (1 - 0.62 * sounding));
+    words(track, y, p);
+    const n = S.layers, { y0, rowH } = rowsOf(h), small = h < 50;
+    if (S.hold) for (let k = 0; k < n; k++) {
+      const at = layerAt(k); if (track === 1 && !inB(at)) continue;
+      const c = layerColour(k, n), ry = y + y0 + k * rowH;
+      if (S.spray > 0) { g.fillStyle = hex(c, S.light ? 0.09 : 0.055); g.fillRect(xOf(at - S.spray), ry + 0.5, xOf(at + S.spray) - xOf(at - S.spray), Math.max(1, rowH - 1.6)); }
+      g.fillStyle = hex(c, 0.95); g.fillRect(xOf(at) - 0.6, ry, 1.2, Math.max(1.5, rowH - 0.6));
+      if (flash[k] > 0.02) { g.fillStyle = hex(p.attack, 0.6 * flash[k]); g.fillRect(xOf(at) + 2 - 0.6, Math.max(y + 3, ry - rowH), 1.2, Math.min(h - 6, 3 * rowH)); }
+    }
+    for (const q of grains) {
+      if (q.track !== track) continue;
+      const u = (wallT - q.born) / q.life; if (u < 0 || u >= 1) continue;
+      const c = layerColour(q.k, n), env = Math.sin(Math.PI * u) ** 0.7 * q.gain;
+      const gy = y + y0 + (q.k + 0.5) * rowH + (q.y - 0.5) * Math.min(3, rowH * 0.5), x = xOf(q.at + (q.back ? 1 - u : u) * q.span);
+      if (q.kind === 'tile') { const w = Math.min(22, Math.max(5, laneW * q.span / timeline)); g.fillStyle = hex(c, 0.75 * env); g.fillRect(x - w / 2, gy - 0.7, w, 1.4); continue; }
+      const r = small ? 1.15 : 1.6;
+      g.fillStyle = hex(c, 0.22 * env); g.beginPath(); g.arc(x, gy, r * 2.6, 0, 6.2832); g.fill();
+      g.fillStyle = hex(S.light ? c : mixc(c, p.spark, 0.55), 0.95 * env); g.beginPath(); g.arc(x, gy, r, 0, 6.2832); g.fill();
+    }
+    mainLine(y, h, p);
+  }
+
+  // ---- polished: the same things, each drawn better. `add`: the GPU's way (light adds up, and blooms)
+  function polished(track, y, h, p, add) {
+    const dark = !S.light, n = S.layers, { y0, rowH } = rowsOf(h), small = h < 50, G = S.glow, sc = cv.width / W;
+    const adding = add && dark;
+    well(y, h, p);
+    solidWave(track, y, h, p, (dark ? 0.7 : 0.8) * (1 - 0.4 * sounding));
+    // the light falling on the waveform: each layer's beam, only where the waveform is
+    if (S.lit && S.hold && G > 0.01) {
+      g.save(); wavePath(g, track, y, h); g.clip();
+      g.globalCompositeOperation = adding ? 'lighter' : 'source-over';
+      for (let k = 0; k < n; k++) {
+        const at = layerAt(k); if (track === 1 && !inB(at)) continue;
+        const c = layerColour(k, n), x = xOf(at), cy = y + y0 + (k + 0.5) * rowH, half = Math.max(8, laneW * S.spray / timeline) * 0.9, fl = S.flare ? flash[k] : 0;
+        g.save(); g.translate(x, cy); g.scale(half, Math.max(6, rowH * 1.3));
+        const rg = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        rg.addColorStop(0, hex(c, (dark ? 0.34 : 0.3) * G * (1 + 0.8 * fl))); rg.addColorStop(1, hex(c, 0));
+        g.fillStyle = rg; g.fillRect(-1, -1, 2, 2); g.restore();
+      }
+      g.restore();
+    }
+    words(track, y, p);
+    // what shines, on the strip itself (the software way) or on a picture of its own that is added and blooms (the GPU's)
+    const c2 = adding ? gg : g;
+    if (adding) { gg.setTransform(sc, 0, 0, sc, 0, 0); gg.clearRect(stripX, y - 1, stripW, h + 2); gg.globalCompositeOperation = 'lighter'; }
+    c2.save(); c2.beginPath(); c2.roundRect(stripX + 1, y + 1, stripW - 2, h - 2, 7); c2.clip();
+    if (S.hold) for (let k = 0; k < n; k++) {
+      const at = layerAt(k); if (track === 1 && !inB(at)) continue;
+      const c = layerColour(k, n), x = xOf(at), cy = y + y0 + (k + 0.5) * rowH, fl = S.flare ? flash[k] : 0;
+      // its spray: a soft band in its row, fading out to both sides
+      if (S.spray > 0) {
+        const half = Math.max(6, laneW * S.spray / timeline), bh = Math.max(1.5, rowH - 1.6), lg = c2.createLinearGradient(x - half, 0, x + half, 0), a = (dark ? 0.10 + 0.22 * G : 0.10 + 0.16 * G) * (1 + 0.6 * fl);
+        lg.addColorStop(0, hex(c, 0)); lg.addColorStop(0.5, hex(c, a)); lg.addColorStop(1, hex(c, 0));
+        c2.fillStyle = lg; c2.fillRect(x - half, cy - bh / 2, 2 * half, bh);
+      }
+      // itself: a fine line, its ends fading; at an attack brighter and taller for a moment
+      const ch = Math.max(2.4, rowH * 0.5) * (1 + 1.1 * fl), core = dark ? mixc(c, '#ffffff', 0.25 + 0.6 * fl) : c;
+      if (G > 0.01) {
+        c2.save(); c2.translate(x, cy); c2.scale(3 + 3 * G + 2 * fl, ch + 2);
+        const rg = c2.createRadialGradient(0, 0, 0, 0, 0, 1);
+        rg.addColorStop(0, hex(c, (0.25 + 0.45 * G) * (0.7 + 0.6 * fl))); rg.addColorStop(1, hex(c, 0));
+        c2.fillStyle = rg; c2.fillRect(-1, -1, 2, 2); c2.restore();
+      }
+      const lg = c2.createLinearGradient(0, cy - ch, 0, cy + ch);
+      lg.addColorStop(0, hex(core, 0)); lg.addColorStop(0.28, hex(core, 0.98)); lg.addColorStop(0.72, hex(core, 0.98)); lg.addColorStop(1, hex(core, 0));
+      c2.fillStyle = lg; c2.fillRect(x - 0.65, cy - ch, 1.3, 2 * ch);
+      if (!S.flare && flash[k] > 0.02) { c2.fillStyle = hex(p.attack, 0.6 * flash[k]); c2.fillRect(x + 2 - 0.6, Math.max(y + 3, cy - 1.5 * rowH), 1.2, Math.min(h - 6, 3 * rowH)); }
+    }
+    // the grains: the dot they are now, a little smaller and brighter, a soft light round it; a tile a short dash with round ends
+    const r = small ? 1.05 : 1.4;
+    for (const q of grains) {
+      if (q.track !== track) continue;
+      const u = (wallT - q.born) / q.life; if (u < 0 || u >= 1) continue;
+      const c = layerColour(q.k, n), env = Math.sin(Math.PI * u) ** 0.7 * q.gain;
+      const gy = y + y0 + (q.k + 0.5) * rowH + (q.y - 0.5) * Math.min(3, rowH * 0.5), x = xOf(q.at + (q.back ? 1 - u : u) * q.span);
+      const tile = q.kind === 'tile', w = tile ? Math.min(22, Math.max(5, laneW * q.span / timeline)) : 2 * r, hh = tile ? 1.3 : 2 * r;
+      if (G > 0.01) {
+        const pad = (small ? 1.6 : 2.2) + (small ? 2.4 : 3.4) * G;
+        c2.save(); c2.translate(x, gy); c2.scale(w / 2 + pad, hh / 2 + pad);
+        const rg = c2.createRadialGradient(0, 0, 0, 0, 0, 1), a = (dark ? 0.2 + 0.6 * G : 0.16 + 0.5 * G) * env;
+        rg.addColorStop(0, hex(c, a)); rg.addColorStop(0.45, hex(c, a * 0.32)); rg.addColorStop(1, hex(c, 0));
+        c2.fillStyle = rg; c2.fillRect(-1, -1, 2, 2); c2.restore();
+      }
+      c2.fillStyle = dark ? hex(mixc(c, '#ffffff', 0.7), 0.95 * env) : hex(mixc(c, '#0c0b0a', 0.5), 0.95 * env);
+      if (tile) { c2.beginPath(); c2.roundRect(x - w / 2, gy - hh / 2, w, hh, hh / 2); c2.fill(); } else { c2.beginPath(); c2.arc(x, gy, r, 0, 6.2832); c2.fill(); }
+    }
+    c2.restore();
+    if (adding) {
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      const sx = Math.round(stripX * sc), sy = Math.round(y * sc), sw = Math.round(stripW * sc), sh = Math.round(h * sc);
+      g.beginPath(); g.rect(sx, sy, sw, sh); g.clip();
+      g.globalCompositeOperation = 'lighter';
+      if (G > 0.01) { g.filter = `blur(${(3 + 4 * G) * sc}px)`; g.globalAlpha = 0.3 + 0.6 * G; g.drawImage(glowCv, sx, sy, sw, sh, sx, sy, sw, sh); g.filter = 'none'; g.globalAlpha = 1; }
+      g.drawImage(glowCv, sx, sy, sw, sh, sx, sy, sw, sh);
+      g.restore();
+    }
+    mainLine(y, h, p);
+  }
+
+  function frame(now) {
+    const t = now / 1000, dt = Math.min(0.05, wallT ? t - wallT : 0.016);
+    wallT = t;
+    if (S.hold) { noteAge += dt; spawn(dt); }
+    for (let k = 0; k < 16; k++) flash[k] *= Math.exp(-dt / 0.12);
+    sounding += ((S.hold ? 1 : 0) - sounding) * Math.min(1, dt * 6);
+    for (let i = grains.length - 1; i >= 0; i--) if (wallT - grains[i].born > grains[i].life) grains.splice(i, 1);
+
+    const p = pal(), sc = cv.width / W;
+    g.setTransform(sc, 0, 0, sc, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = p.bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = hex(p.text, 0.9); g.font = '600 13px Inter, "Segoe UI", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+    g.fillText('T Y N D A L L', 36, 28);
+    g.font = '12px Inter, "Segoe UI", sans-serif';
+    ['MAIN', 'SPACE', 'FX', 'VOICE', 'MOD'].forEach((s, i) => { g.fillStyle = hex(i === 0 ? p.text : p.ash, 1); g.fillText(s, 948 + i * 50, 28); });
+    const h = S.stripH, yA = top, yB = top + h + gap;
+    g.textBaseline = 'top'; g.font = '12.5px Inter, "Segoe UI", sans-serif'; g.textAlign = 'center';
+    g.fillStyle = p.a; g.fillText('A ' + Math.round(100 - S.mix * 100), 46, yA);
+    g.fillStyle = p.b; g.fillText('B ' + Math.round(S.mix * 100), 46, yB + h - 14);
+    const t0 = yA + 24, th = 2 * h + gap - 48;
+    g.fillStyle = p.well; g.strokeStyle = p.wellEdge; g.beginPath(); g.roundRect(40, t0 - 5, 12, th + 10, 6); g.fill(); g.stroke();
+    g.fillStyle = hex(p.text, 0.18); for (let y = t0; y <= t0 + th; y += 3.5) g.fillRect(45.25, y - 0.75, 1.5, 1.5);
+    const cy = t0 + th * S.mix;
+    g.fillStyle = p.cap; g.strokeStyle = p.wellEdge; g.beginPath(); g.roundRect(37, cy - 4.5, 18, 9, 3); g.fill(); g.stroke();
+    g.fillStyle = p.accent; g.fillRect(41, cy - 0.5, 10, 1);
+    g.textAlign = 'left';
+    for (const [track, y] of [[0, yA], [1, yB]]) {
+      if (S.look === 'flat') flat(track, y, h, p); else polished(track, y, h, p, S.look === 'gpu');
+      g.setTransform(sc, 0, 0, sc, 0, 0); g.globalCompositeOperation = 'source-over';
+    }
+    g.fillStyle = hex(p.ash, 1); g.textBaseline = 'middle'; g.font = '12px Inter, "Segoe UI", sans-serif';
+    for (const y of [yA + h / 2, yB + h / 2]) { g.fillText('Gain', 945, y); g.fillText('0.0 dB', 1060, y); for (let x = 975; x < 1030; x += 3) g.fillRect(x, y - 0.5, 1.2, 1.2); }
+    g.fillStyle = hex(p.quiet, 1);
+    g.fillText('PLAYHEAD、SHAPE、LAYERS … 各区在这下面（省略）', stripX, yB + h + 16);
+    requestAnimationFrame(frame);
+  }
+  layout();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

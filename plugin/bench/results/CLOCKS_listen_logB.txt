@@ -1,0 +1,12 @@
+asset: 17.5 s of audio analysed in 0.44 s
+layers' share of the source power: -1.55 dB on average, -2.05 dB once the pitched shares moved
+scene1_pendulum_retrig.wav: rms -27.5 dBFS, peak 4.6 dBFS
+scene1_pendulum_free.wav: rms -27.7 dBFS, peak 5.4 dBFS
+scene2_vortex_retrig.wav: rms -31.0 dBFS, peak 0.2 dBFS
+scene2_vortex_free.wav: rms -31.0 dBFS, peak -2.3 dBFS
+scene3_tide_retrig.wav: rms -30.4 dBFS, peak 2.2 dBFS
+scene3_tide_free.wav: rms -30.5 dBFS, peak -0.8 dBFS
+scene4_flock_retrig.wav: rms -29.9 dBFS, peak 0.6 dBFS
+scene4_flock_free.wav: rms -29.4 dBFS, peak 0.4 dBFS
+scene6_wind_retrig.wav: rms -27.8 dBFS, peak 3.6 dBFS
+scene6_wind_free.wav: rms -27.7 dBFS, peak 3.6 dBFS

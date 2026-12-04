@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · LFO / Env 调宏，指派的操作照 Phase Plant（暗 + 亮，2026-11-18）</title>
+<style>
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#19191b;color:#b9b5ae;font:13px/1.5 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.page{width:1366px;margin:18px auto 60px}
+h1{font-size:17px;font-weight:600;color:#eeebe6;margin:0 0 6px}
+.cap{margin:0 0 12px;max-width:1150px}
+.cap b,.legend b{color:#eeebe6;font-weight:600}
+.ctl{display:flex;gap:18px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.ctl .g{display:inline-flex;align-items:center;gap:8px}
+.ctl button{font:13px Inter,"Microsoft YaHei",system-ui;color:#b9b5ae;background:#26262a;border:1px solid #38383d;border-radius:7px;padding:5px 11px;cursor:pointer}
+.ctl button.on{color:#19191b;background:#eeebe6;border-color:#eeebe6}
+.screen{width:1366px;height:768px;background:#101012;border:1px solid #333338;border-radius:8px;position:relative}
+.screen .tag{position:absolute;left:10px;top:7px;font-size:12px;color:#77736d}
+.screen .host{position:absolute;left:83px;top:36px;width:1200px;height:24px;background:#2a2a2e;border-radius:6px 6px 0 0;color:#8d8983;font-size:12px;padding:3px 10px}
+.legend{margin:16px 0 0;padding-left:20px;max-width:1150px}
+.legend li{margin:6px 0}
+.steps{display:flex;gap:10px;margin:0 0 14px}
+.steps div{flex:1;background:#202023;border-radius:8px;padding:8px 12px;color:#b9b5ae}
+.steps div b{display:block;color:#eeebe6;font-weight:600}
+
+/* ---------- the editor: every colour is a variable (the plug-in's own, Theme.h) ---------- */
+.ed{position:absolute;left:83px;top:60px;width:1200px;height:680px;overflow:hidden;background:var(--bg);color:var(--label);font-size:13px;user-select:none;transition:background .4s}
+.ed[data-theme=dark]{--bg:#070708;--text:#E9E6E1;--label:#A9A59E;--off:#6E6A64;--acc:#FFD8B7;--ptr:#FFEBDA;
+  --c1:#050506;--c2:#08080A;--cin:#000;--cedge:rgba(0,0,0,.6);--lip:rgba(255,255,255,.05);
+  --k1:#202025;--k2:#151518;--k3:#0E0E10;--hi:rgba(255,255,255,.13);--hi2:rgba(255,255,255,.24);--sh:rgba(0,0,0,.6);
+  --kn1:#2a2a30;--kn2:#0d0d10;--kedge:rgba(255,255,255,.08);--well:#050506;--bead:rgba(233,230,225,.18);--ln1:rgba(0,0,0,.85);--glow:0 0 6px var(--acc)}
+.ed[data-theme=light]{--bg:#E6E3DD;--text:#1D1B19;--label:#514C46;--off:#8E8982;--acc:#1D1B19;--ptr:#1D1B19;
+  --c1:#CCC8C1;--c2:#D5D2CB;--cin:rgba(60,50,40,.38);--cedge:rgba(60,50,40,.10);--lip:rgba(255,255,255,.85);
+  --k1:#FCFBF9;--k2:#F1EEE9;--k3:#E3DFD8;--hi:#fff;--hi2:#fff;--sh:rgba(70,60,50,.24);
+  --kn1:#FFFFFF;--kn2:#D9D5CE;--kedge:rgba(60,50,40,.16);--well:#CFCBC4;--bead:rgba(40,35,30,.24);--ln1:rgba(60,50,40,.20);--glow:none}
+.ed .carved{background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip)}
+.ed .cast{background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 2px 6px var(--sh)}
+.ed .lbl{color:var(--label);font-size:13px;white-space:nowrap}
+.ed .val{color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ed .capsS{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.ed.arming{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.ed .no{opacity:.24}
+.ed.arming .no{pointer-events:none}
+
+.top{position:absolute;left:0;top:0;width:1200px;height:56px;display:flex;align-items:center;gap:9px;padding:0 24px}
+.name{color:var(--text);letter-spacing:5px;font-size:14px;font-weight:600;margin-right:2px}
+.name small{color:var(--off);letter-spacing:.5px;font-size:11.5px;font-weight:400;margin-left:4px}
+.btn{border:0;border-radius:9px;color:var(--text);font:13px Inter,system-ui;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{box-shadow:inset 0 1px 0 var(--hi2),0 2px 6px var(--sh)}
+.box{height:26px;border-radius:8px;padding:0 9px;display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:13px}
+.box i{font-style:normal;color:var(--off);font-size:10px}
+.sp{flex:1}
+.tabs{display:flex;gap:16px;margin-left:6px}
+.tab{color:var(--off);cursor:pointer;padding:8px 0;position:relative}
+.tab.on{color:var(--text)}
+.tab.on:after{content:"";position:absolute;left:-5px;right:-5px;bottom:3px;height:1.5px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.tab.idle{cursor:default;opacity:.5}
+.banner{flex:1;height:34px;border-radius:10px;display:flex;align-items:center;gap:9px;padding:0 5px 0 12px;background:var(--acc);color:var(--bg);font-size:13px;margin-left:8px;white-space:nowrap}
+.banner b{font-weight:600}
+.banner .hint{opacity:.75}
+.bchip{display:inline-flex;align-items:center;height:18px;padding:0 8px;border-radius:9px;background:var(--bg);color:var(--acc);font-size:12px;font-weight:600}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--bg);animation:pl 1.1s ease-in-out infinite}
+@keyframes pl{50%{opacity:.25}}
+.btn.done{background:var(--bg);color:var(--text);padding:5px 14px}
+
+.abs{position:absolute}
+.sh{display:flex;align-items:center;gap:10px;height:24px}
+.sh .n{color:var(--text)}
+.sh .ln{flex:1;height:2px;min-width:14px;border-top:1px solid var(--ln1);border-bottom:1px solid var(--lip)}
+.knob{text-align:center;flex:none;position:relative}
+.knob svg.d{display:block;margin:0 auto 3px;overflow:visible}
+.knob .lbl,.knob .val{display:block;line-height:16px}
+.kx{cursor:ns-resize;touch-action:none}
+.row{display:flex;align-items:flex-start}
+.groups{display:flex;gap:14px}
+
+/* a source: its name, its plus, what it does now, its small knobs */
+.src{width:172px;flex:none;position:relative}
+.src .h{display:flex;align-items:center;gap:8px;height:24px}
+.src .h b{color:var(--text);font-weight:600;white-space:nowrap}
+.plus{width:22px;height:22px;border-radius:50%;border:0;display:inline-flex;align-items:center;justify-content:center;color:var(--text);font:600 15px/1 Inter,system-ui;cursor:pointer;padding:0 0 1px;flex:none}
+.plus.on{background:var(--acc);color:var(--bg);box-shadow:var(--glow)}
+.scope{height:38px;border-radius:8px;margin-top:4px;position:relative;overflow:hidden}
+.scope svg{position:absolute;left:0;top:0}
+.rts{margin-top:5px;min-height:66px}
+.rt{display:flex;align-items:center;gap:6px;height:22px}
+.rt .lbl{flex:1;overflow:hidden;text-overflow:ellipsis}
+.rt .val{width:46px;text-align:right}
+.rt.off{opacity:.4}
+.none{color:var(--off);font-size:12px;line-height:22px}
+.mk{cursor:ns-resize;touch-action:none;flex:none;display:inline-block;line-height:0}
+.mk svg{display:block;overflow:visible}
+.mkat{position:absolute;right:2px;top:-6px;z-index:3}
+.mdot{position:absolute;right:9px;top:-1px;width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:var(--glow)}
+.tray{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);border-radius:10px;padding:4px 9px;z-index:8;white-space:nowrap;background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 6px 18px var(--sh)}
+.play{display:flex;align-items:center;gap:8px;height:28px;border-radius:14px;padding:0 4px 0 12px;flex:none}
+.play .lvl{width:34px;height:3px;border-radius:2px;background:var(--bead);position:relative;overflow:hidden}
+.play .lvl i{position:absolute;left:0;top:0;bottom:0;background:var(--acc)}
+.mcol{width:144px;text-align:center;padding:8px 0 4px;position:relative;flex:none}
+.mcol .lbl,.mcol .val{display:block;line-height:16px}
+.mcol .nmx{color:var(--text)}
+.mrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.mrow .btn{padding:3px 11px}
+.cnt{display:inline-flex;gap:2px}
+.cnt i{width:4px;height:4px;border-radius:50%;background:var(--bead)}
+.cnt i.on{background:var(--acc)}
+.lr{display:flex;align-items:center;gap:12px;height:26px;break-inside:avoid}
+.lr.off .w1,.lr.off .w2,.lr.off .rb,.lr.off .val{opacity:.4}
+.lr .w1{width:110px;color:var(--text);white-space:nowrap}
+.lr .w2{width:200px}
+.lr .arrow{color:var(--off)}
+.bd{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--k1),var(--well));box-shadow:inset 0 1px 1px var(--cin),0 1px 0 var(--lip);cursor:pointer;flex:none;display:inline-block}
+.bd.on{background:radial-gradient(circle at 40% 35%,#fff,var(--acc) 55%);box-shadow:var(--glow)}
+.ed[data-theme=light] .bd.on{background:radial-gradient(circle at 38% 32%,#9a958f,var(--acc) 58%);box-shadow:0 0 0 1px rgba(60,50,40,.14),0 1px 2px rgba(60,50,40,.4)}
+.rb{position:relative;width:300px;height:10px;border-radius:5px;flex:none;cursor:ew-resize;touch-action:none}
+.rb:before{content:"";position:absolute;left:5px;right:5px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--bead) 0 1.5px,transparent 1.5px 3.5px)}
+.rb i{position:absolute;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--acc) 0 1.5px,transparent 1.5px 3.5px)}
+.rb u{position:absolute;top:1px;width:1.5px;height:8px;background:var(--off);left:149px}
+.rb b{position:absolute;top:-2px;width:7px;height:14px;border-radius:3px;background:linear-gradient(var(--kn1),var(--kn2));box-shadow:inset 0 1px 0 var(--hi),0 1px 3px var(--sh)}
+.ic{width:24px;height:22px;display:inline-flex;align-items:center;justify-content:center;color:var(--label);cursor:pointer;border-radius:6px;font-size:14px}
+.ic:hover{color:var(--text)}
+.menu{position:absolute;z-index:20;border-radius:12px;padding:8px 10px 6px;min-width:250px;background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 10px 28px var(--sh)}
+.menu .mt{color:var(--text);font-weight:600;margin:0 2px 4px}
+.menu .rt{height:26px}
+.menu .ft{color:var(--off);font-size:12px;margin:4px 2px 0;border-top:1px solid var(--ln1);padding-top:5px}
+.holdcap{display:inline-flex;align-items:center;justify-content:center;height:16px;min-width:26px;padding:0 5px;border-radius:8px;font-size:12px;color:var(--label)}
+.mkc{display:flex;align-items:center;gap:10px;width:140px;flex:none;position:relative}
+.mkc .tx{flex:1;line-height:16px;text-align:left}.mkc .tx .lbl{display:block;color:var(--text)}.mkc .tx .val{display:block;color:var(--label)}
+.ph{border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--off);font-size:12px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Tyndall · LFO / Env 调宏；指派的操作照 Phase Plant（专业模式 1200 × 680，暗 + 亮）</h1>
+  <p class="cap">这份样张能动手。LFO 和包络自己在走（自动弹音开着时包络每 3 秒起一次）。<b>点某个源上的 +</b>，每个能被调制的控件右上角会冒出一个小旋钮；<b>上下拖小旋钮</b>就连上了，拖多远就是调多深（往上是加，往下是减）；点 <b>Done</b> 或再点一次 + 退出。连好的小旋钮留在源的名下，随时再拖；<b>双击小旋钮</b>断开；<b>右键点任何一个控件</b>看是谁在调它。</p>
+  <div class="steps">
+    <div><b>① 点源上的 +</b>LFO 1–4、Env 1–2、力度、调制轮、触后、键位、弯音，各有一个。</div>
+    <div><b>② 拖目标旁的小旋钮</b>连上并定量，一步完成；8 个宏都是目标。</div>
+    <div><b>③ 看它动</b>外圈亮的一段 = 会被带到哪，亮珠 = 现在；宏带着的控件一起走。</div>
+    <div><b>④ 改 / 断开</b>在源名下再拖；双击断开；右键控件列出全部来源，可单独关掉。</div>
+  </div>
+  <div class="ctl">
+    <span class="g">配色 <button id="bDark" onclick="setTheme('dark')">暗</button><button id="bLight" onclick="setTheme('light')">亮</button></span>
+    <span class="g">直接看 <button id="b1" onclick="go('MOD',null)">平时 · MOD</button><button id="b2" onclick="go('MOD','lfo2')">指派 LFO 2 · MOD</button><button id="b3" onclick="go('MAIN','lfo2')">指派 LFO 2 · MAIN</button><button id="b4" onclick="go('MAIN',null)">平时 · MAIN</button></span>
+    <span class="g">自动弹音 <button id="bRun" onclick="S.notes=!S.notes;marks()">开着</button></span>
+  </div>
+  <div class="screen"><span class="tag">1366 × 768 的屏幕</span><div class="host">Tyndall — 宿主的插件窗口</div>
+    <div class="ed" id="ed" data-theme="dark"></div></div>
+
+  <ul class="legend">
+    <li><b>和 Phase Plant 一样的地方</b>：源上点 + 进入"选目标"的状态；每个能被调的控件旁出现一个小旋钮，拖它 = 连上 + 定量；连好之后小旋钮留在源那里，鼠标停在目标上也能看到并拖它；双击小旋钮断开；右键控件列出所有调它的来源（可以临时关掉一条、删掉一条）。</li>
+    <li><b>和它不一样的地方</b>：它用橙色表示"被调制"。这里不加新的颜色（界面的规矩是"光是唯一的颜色"）：<b>指针和内圈 = 你自己拧到的位置；外面多出来的一圈 = 调制</b>，亮的一段是会被带到的范围，一颗亮珠是现在的位置。选目标的状态用的是关联宏时已有的那条亮带和窗口一圈亮线，换页它一直在。</li>
+    <li><b>宏被调制时</b>：宏的旋钮本身不转（指针还是你拧的位置、也是宿主自动化写的位置），外圈的亮珠在动；它用 Link 带着的控件（样张里 M3 带着 Spray 和 Filter cutoff）、以及简单模式里的 8 个大旋钮，都跟着亮珠走。</li>
+    <li><b>我定的、要你点头的</b>：
+      ① 宏不能调别的宏（LFO、包络、力度、调制轮、触后、键位、弯音可以调宏），免得转圈；
+      ② 宏自己"带控件"还是现在的 Link（从多少走到多少、完全接管），不给宏加 +，两套并存；
+      ③ 第一版能被调的 = 现在调制表里已有的那 49 个目标 + 8 个宏，别的控件在选目标时变淡。想调其余的控件，走"LFO → 宏 → Link"，宏能带任何连续的控件；
+      ④ 总数还是 16 条（它们是宿主能看到的参数，数目是固定的）；
+      ⑤ MOD 页下面原来那张用下拉框选源和目标的调制表，换成样张里这张清单（开关、深度、删除）；新的连接都用 + 来建。</li>
+    <li><b>没画的</b>：LFO 的 Rate / Sync / Retrigger、包络的四个旋钮、弯音范围（都不变，为了腾地方省了）；SPACE / FX / VOICE 页；简单模式（那里只看得到宏的外圈在动，不能指派）。数值都写成百分比，是示意。</li>
+  </ul>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const S={theme:'dark',page:'MOD',arm:null,hover:null,menu:null,notes:true};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),pc=v=>Math.round(v*100)+' %',sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v*100))+' %';
+const SRC=[{id:'lfo1',n:'LFO 1',k:'lfo',shape:'Sine',hz:.35},{id:'lfo2',n:'LFO 2',k:'lfo',shape:'Triangle',hz:.8},{id:'lfo3',n:'LFO 3',k:'lfo',shape:'Smooth random',hz:.6},{id:'lfo4',n:'LFO 4',k:'lfo',shape:'Square',hz:.25},
+  {id:'env1',n:'Env 1',k:'env',a:.12,d:.5,s:.55,r:.8},{id:'env2',n:'Env 2',k:'env',a:.7,d:.3,s:.9,r:.4},
+  {id:'vel',n:'Velocity',k:'play',v:.8},{id:'wheel',n:'Mod wheel',k:'play',v:.3},{id:'at',n:'Aftertouch',k:'play',v:0},{id:'key',n:'Key',k:'play',v:.25,bi:1},{id:'bend',n:'Pitch bend',k:'play',v:0,bi:1}];
+const src=id=>SRC.find(s=>s.id===id);
+const MN=['Bloom','Drift','Shimmer','Depth','Grit','Freeze','Air','Motion'];
+const MV=[.20,.35,.50,.45,.15,0,.55,.70];
+const P={};
+const par=(id,label,v,where,target)=>{P[id]={id,label,v,where,target};};
+[['pos','Position',.2],['speed','Speed',.5],['spray','Spray',.42]].forEach(a=>par(a[0],a[1],a[2],'Playhead',1));
+[['density','Density',.3],['length','Length',.5],['snap','Snap',1]].forEach(a=>par(a[0],a[1],a[2],'Grains',1));
+[['cutoff','Filter cutoff',.7],['reso','Resonance',.2],['width','Width',.5]].forEach(a=>par(a[0],a[1],a[2],'Voice',1));
+[['attack','Attack',.18],['decay','Decay',0],['release','Release',.45]].forEach(a=>par(a[0],a[1],a[2],'Envelope',0));
+for(let m=0;m<8;m++)par('m'+m,MN[m],0,'Macro',1);
+const HOLD=[{m:2,p:'spray',lo:.25,hi:.85},{m:2,p:'cutoff',lo:.2,hi:.95},{m:0,p:'length',lo:.35,hi:.75}];
+let R=[{s:'lfo1',t:'m2',d:.3,on:1},{s:'env1',t:'m0',d:.6,on:1},{s:'lfo3',t:'pos',d:.14,on:1},{s:'wheel',t:'m4',d:.9,on:1}];
+let drag=null,T=0;
+const route=(s,t)=>R.find(r=>r.s===s&&r.t===t),into=t=>R.filter(r=>r.t===t),from=s=>R.filter(r=>r.s===s);
+const holdOf=id=>HOLD.find(h=>h.p===id);
+const tname=t=>t[0]==='m'&&P[t].where==='Macro'?'M'+(+t.slice(1)+1)+' · '+P[t].label:P[t].label;
+const hash=n=>{const x=Math.sin(n*127.1)*43758.5453;return (x-Math.floor(x))*2-1;};
+function sv(s,t){ // a source's value at time t: an LFO −1..1, the others 0..1 (key and bend −1..1)
+  if(s.k==='lfo'){const ph=t*s.hz,f=ph-Math.floor(ph);
+    if(s.shape==='Sine')return Math.sin(2*Math.PI*f);
+    if(s.shape==='Triangle')return f<.25?4*f:f<.75?2-4*f:4*f-4;
+    if(s.shape==='Square')return f<.5?1:-1;
+    const i=Math.floor(ph),u=.5-.5*Math.cos(Math.PI*f);return hash(i)+(hash(i+1)-hash(i))*u;}
+  if(s.k==='env'){if(!S.notes)return 0;const x=t%3,hold=1.5;
+    if(x<hold){if(x<s.a)return x/s.a;if(x<s.a+s.d)return 1-(1-s.s)*(x-s.a)/s.d;return s.s;}
+    return Math.max(0,s.s*(1-(x-hold)/s.r));}
+  return s.v;}
+const span=s=>s.k==='lfo'||s.bi?[-1,1]:[0,1];
+const sum=id=>into(id).reduce((a,r)=>a+(r.on?r.d*sv(src(r.s),T):0),0);
+const macroBase=m=>MV[m],macroNow=m=>clamp(MV[m]+sum('m'+m));
+function base(id){if(id[0]==='m'&&P[id].where==='Macro')return MV[+id.slice(1)];const h=holdOf(id);return h?h.lo+(h.hi-h.lo)*macroNow(h.m):P[id].v;}
+const now=id=>clamp(base(id)+sum(id));
+function reach(id){let lo=0,hi=0;for(const r of into(id)){if(!r.on)continue;const [a,b]=span(src(r.s));lo+=Math.min(r.d*a,r.d*b);hi+=Math.max(r.d*a,r.d*b);}return [clamp(base(id)+lo),clamp(base(id)+hi)];}
+
+/* ---------- widgets ---------- */
+function dial(s,id,o={}){const c=s/2,r=s/2-5,ri=s/2-11,n=s>60?36:26,A=u=>(-225+270*u)*Math.PI/180,pt=(u,rad)=>[(c+Math.cos(A(u))*rad).toFixed(1),(c+Math.sin(A(u))*rad).toFixed(1)];
+  const h=holdOf(id),b0=base(id),v=now(id),moved=into(id).some(r=>r.on);let b='';
+  for(let i=0;i<n;i++){const u=i/(n-1),[x,y]=pt(u,r);let f='var(--bead)',op=1;
+    if(h){if(u>=Math.min(h.lo,h.hi)-.02&&u<=Math.max(h.lo,h.hi)+.02){f='var(--acc)';op=.45;}}else if(u<=b0+1e-6)f='var(--acc)';
+    b+=`<circle cx="${x}" cy="${y}" r="1.1" style="fill:${f};opacity:${op}"/>`;}
+  if(h){const [x,y]=pt(b0,r);b+=`<circle cx="${x}" cy="${y}" r="2.2" style="fill:var(--acc)"/>`;}
+  if(moved){const [lo,hi]=reach(id),ro=r+5.5,k=44;                       // the outer ring: where modulation takes it, and where it is now
+    for(let i=0;i<k;i++){const u=i/(k-1);if(u<lo-.012||u>hi+.012)continue;const [x,y]=pt(u,ro);b+=`<circle cx="${x}" cy="${y}" r=".9" style="fill:var(--acc);opacity:.55"/>`;}
+    const [x,y]=pt(v,ro);b+=`<circle cx="${x}" cy="${y}" r="5" style="fill:var(--acc);opacity:.18"/><circle cx="${x}" cy="${y}" r="2.3" style="fill:var(--acc)"/>`;}
+  const [ax,ay]=pt(b0,ri*.35),[bx,by]=pt(b0,ri*.85);
+  const cap=h?`<circle cx="${c}" cy="${c}" r="${ri}" style="fill:var(--c1);stroke:var(--cedge)"/><text x="${c}" y="${c+4.3}" text-anchor="middle" style="fill:var(--text);font:600 12px Inter,Segoe UI,sans-serif">M${h.m+1}</text>`
+    :`<circle cx="${c}" cy="${c+1.5}" r="${ri}" style="fill:var(--sh)"/><circle cx="${c}" cy="${c}" r="${ri}" style="fill:url(#kg);stroke:var(--kedge)"/><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" style="stroke:var(--ptr);stroke-width:1.6;stroke-linecap:round"/>`;
+  return `<svg class="d" width="${s}" height="${s}"><circle cx="${c}" cy="${c}" r="${r+3.5}" style="fill:var(--well)"/>${b}${cap}</svg>`;}
+function mini(s,t,o={}){const r=route(s,t),d=r?r.d:0,z=o.z||20,c=z/2,ra=c-1.6,a0=-Math.PI/2,a1=a0+d*135*Math.PI/180,X=a=>(c+Math.cos(a)*ra).toFixed(1),Y=a=>(c+Math.sin(a)*ra).toFixed(1);
+  const arc=Math.abs(d)>.005?`<path d="M${X(a0)} ${Y(a0)} A${ra} ${ra} 0 0 ${d>0?1:0} ${X(a1)} ${Y(a1)}" style="fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round"/>`:'';
+  const px=(c+Math.cos(a1)*(c-5.2)).toFixed(1),py=(c+Math.sin(a1)*(c-5.2)).toFixed(1);
+  return `<span class="mk" data-mk="${s}|${t}" title="${r?'拖：改深度　双击：断开':'往上或往下拖：连上'}" style="opacity:${r?(r.on?1:.45):.8}"><svg width="${z}" height="${z}"><circle cx="${c}" cy="${c}" r="${c}" style="fill:var(--well)"/>`+
+    `<circle cx="${c}" cy="${c}" r="${ra}" style="fill:none;stroke:var(--bead);stroke-width:1.2"/>${arc}<circle cx="${c}" cy="${c}" r="${c-3.6}" style="fill:url(#kg);stroke:var(--kedge)"/>`+
+    `<circle cx="${px}" cy="${py}" r="1.2" style="fill:${r?'var(--ptr)':'var(--off)'}"/></svg></span>`;}
+// what a target wears: armed, the armed source's small knob; else a dot if anything moves it, and on hover a tray of its small knobs
+function wear(id){if(!P[id].target)return '';
+  if(S.arm)return `<span class="mkat">${mini(S.arm,id)}</span>`;
+  const rs=into(id);if(!rs.length)return '';
+  if(S.hover===id&&!drag||drag&&drag.tray===id)return `<span class="mdot"></span><span class="tray">${rs.map(r=>`<span class="rt${r.on?'':' off'}">${mini(r.s,id)}<span class="lbl" style="color:var(--text)">${src(r.s).n}</span><span class="val">${sg(r.d)}</span></span>`).join('')}</span>`;
+  return `<span class="mdot"></span>`;}
+function K(id,o={}){const p=P[id],s=o.s||48,w=o.w||76,h=holdOf(id),dim=S.arm&&!p.target;
+  return `<div class="knob${dim?' no':''}" data-k="${id}" style="width:${w}px"><span class="kx" style="display:block">${dial(s,id)}</span>${wear(id)}`+
+    `<span class="lbl">${p.label}</span><span class="val"${h?' style="color:var(--label)"':''}>${pc(now(id))}</span></div>`;}
+const group=(name,inner,w)=>`<div style="width:${w}px"><div class="sh"><span class="n capsS">${name}</span><span class="ln"></span></div><div class="row" style="margin-top:14px">${inner}</div></div>`;
+const defs=`<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="kg" cx=".4" cy=".3"><stop offset="0" style="stop-color:var(--kn1)"/><stop offset="1" style="stop-color:var(--kn2)"/></radialGradient></defs></svg>`;
+const plus=s=>`<button class="plus ${S.arm===s.id?'on':'cast'}" data-act="arm" data-arg="${s.id}" title="${S.arm===s.id?'Done':'Route '+s.n+' to a control'}">${S.arm===s.id?'✓':'+'}</button>`;
+
+function topBar(){const tabs=`<span class="tabs">${['MAIN','SPACE','FX','VOICE','MOD'].map(p=>`<span class="tab capsS ${S.page===p?'on':''} ${p==='MAIN'||p==='MOD'?'':'idle'}" data-act="page" data-arg="${p}">${p}</span>`).join('')}</span>`;
+  if(S.arm){const s=src(S.arm);return `<div class="top"><span class="name">TYNDALL<small>0.4</small></span>
+    <span class="banner"><span class="pulse"></span><b>Routing</b><span class="bchip">${s.n}</span><span class="hint">Drag the small knob beside a control: up adds, down takes away</span><span class="sp"></span>
+      <b style="width:54px;text-align:right">${R.length} / 16</b><button class="btn done" data-act="arm" data-arg="${s.id}">Done</button></span>${tabs}</div>`;}
+  return `<div class="top"><span class="name">TYNDALL<small>0.4</small></span><button class="btn cast">Load sample…</button><button class="btn cast">Presets</button>
+    <span class="lbl">Key</span><span class="box carved">C <i>▾</i></span><span class="box carved">Major <i>▾</i></span><span class="sp"></span>${tabs}</div>`;}
+
+function scope(s){const w=172,h=38,n=60,win=s.k==='env'?3:2.5/s.hz;let d='';const [a,b]=span(s);
+  for(let i=0;i<=n;i++){const t=T-win+win*i/n,v=(sv(s,t)-a)/(b-a);d+=(i?'L':'M')+(w*i/n).toFixed(1)+' '+(h-5-v*(h-10)).toFixed(1);}
+  const v=(sv(s,T)-a)/(b-a),y=(h-5-v*(h-10)).toFixed(1);
+  return `<div class="scope carved"><svg width="${w}" height="${h}"><path d="${d}" style="fill:none;stroke:var(--acc);stroke-width:1.3;opacity:.55"/><circle cx="${w-3}" cy="${y}" r="2.6" style="fill:var(--acc)"/></svg></div>`;}
+const routesOf=s=>{const rs=from(s.id);return `<div class="rts">${rs.length?rs.map(r=>`<div class="rt${r.on?'':' off'}">${mini(r.s,r.t)}<span class="lbl">${tname(r.t)}</span><span class="val">${sg(r.d)}</span></div>`).join(''):`<div class="none">nothing yet: press +</div>`}</div>`;};
+function source(s){return `<div class="src"><div class="h"><b>${s.n}</b><span class="lbl">${s.k==='lfo'?s.shape:'A D S R'}</span><span class="sp"></span>${plus(s)}</div>${scope(s)}${routesOf(s)}</div>`;}
+
+function pageMod(){const lf=SRC.filter(s=>s.k==='lfo'),en=SRC.filter(s=>s.k==='env'),pl=SRC.filter(s=>s.k==='play');
+  let h=`<div class="abs" style="left:24px;top:60px;width:1152px"><div style="display:flex;gap:18px">
+    <div style="width:754px"><div class="sh"><span class="n capsS">LFOs</span><span class="ln"></span></div><div style="display:flex;gap:22px;margin-top:6px">${lf.map(source).join('')}</div></div>
+    <div style="width:380px"><div class="sh"><span class="n capsS">Mod envelopes</span><span class="ln"></span></div><div style="display:flex;gap:22px;margin-top:6px">${en.map(source).join('')}</div></div></div></div>`;
+  h+=`<div class="abs" style="left:24px;top:232px;width:1152px"><div class="sh"><span class="n capsS">From playing</span><span class="ln"></span></div><div style="display:flex;gap:12px;margin-top:6px">`+
+    pl.map(s=>{const rs=from(s.id),[a,b]=span(s);return `<span class="play carved"><span class="lbl" style="color:var(--text)">${s.n}</span><span class="lvl"><i style="width:${((s.v-a)/(b-a)*100).toFixed(0)}%"></i></span>`+
+      rs.map(r=>`<span class="rt" style="gap:4px">${mini(r.s,r.t)}<span class="lbl">${tname(r.t)}</span></span>`).join('')+plus(s)+`</span>`;}).join('')+`</div></div>`;
+  const cols=MN.map((n,i)=>{const id='m'+i,c=HOLD.filter(x=>x.m===i).length;
+    return `<div class="mcol" data-k="${id}"><span class="kx" style="display:block">${dial(48,id)}</span>${wear(id).replace('mkat"','mkat" style="right:36px"').replace('mdot"','mdot" style="right:43px"')}<span class="lbl nmx">${n}</span><span class="val">${pc(MV[i])}${into(id).some(r=>r.on)?` <span style="color:var(--label)">→ ${pc(macroNow(i))}</span>`:''}</span>
+      <div class="mrow${S.arm?' no':''}"><button class="btn cast">Link</button><span class="cnt">${[...Array(8)].map((_,j)=>`<i class="${j<c?'on':''}"></i>`).join('')}</span></div></div>`;}).join('');
+  h+=`<div class="abs" style="left:24px;top:308px;width:1152px"><div class="sh"><span class="n capsS">Macros</span><span class="ln"></span></div><div style="display:flex;margin-top:10px">${cols}</div></div>`;
+  const rows=R.map((r,i)=>{const x=150+r.d*145;return `<div class="lr${r.on?'':' off'}"><span class="bd ${r.on?'on':''}" data-act="tog" data-arg="${i}" title="on / off"></span><span class="w1">${src(r.s).n}</span><span class="arrow">→</span><span class="lbl w2">${P[r.t].where==='Macro'?'':'MAIN · '}${tname(r.t)}</span>
+      <span class="rb carved" data-bar="${i}"><u></u><i style="left:${Math.min(150,x).toFixed(1)}px;width:${Math.abs(x-150).toFixed(1)}px"></i><b style="left:${(x-3.5).toFixed(1)}px"></b></span><span class="val" style="width:54px;text-align:right">${sg(r.d)}</span><span class="ic" data-act="del" data-arg="${i}" title="remove">×</span></div>`;}).join('');
+  h+=`<div class="abs" style="left:24px;top:476px;width:1152px;height:196px;overflow:hidden"><div class="sh"><span class="n capsS">Modulation</span><span class="val" style="color:var(--label)">${R.length} / 16</span><span class="ln"></span></div>
+    <div style="columns:2;column-gap:36px;margin-top:4px">${rows||'<div class="none">Nothing is routed: press + on a source above</div>'}</div></div>`;
+  return h;}
+
+function pageMain(){
+  let h=`<div class="abs ph carved" style="left:24px;top:60px;width:1152px;height:150px">两条时间线和频谱窗（不变，样张里省了）</div>`;
+  h+=`<div class="abs" style="left:24px;top:236px;width:1152px"><div class="groups">`+
+    group('Playhead',K('pos')+K('speed')+K('spray'),250)+group('Grains',K('density')+K('length')+K('snap'),250)+group('Voice',K('cutoff',{w:84})+K('reso',{w:84})+K('width'),270)+group('Envelope',K('attack')+K('decay')+K('release'),250)+`</div></div>`;
+  h+=`<div class="abs ph carved" style="left:24px;top:400px;width:1152px;height:150px">LAYERS · EACH GRAIN（不变，样张里省了）</div>`;
+  h+=`<div class="abs" style="left:24px;top:574px;width:1152px"><div class="sh"><span class="n capsS">Macros</span><span class="ln"></span></div><div style="display:flex;gap:4px;margin-top:14px">`+
+    MN.map((n,i)=>{const id='m'+i;return `<div class="mkc knob" data-k="${id}"><span class="kx">${dial(40,id)}</span>${wear(id).replace('mkat"','mkat" style="left:30px;right:auto"').replace('mdot"','mdot" style="left:36px;right:auto"').replace('class="tray"','class="tray" style="left:20px"')}<span class="tx"><span class="lbl">${n}</span><span class="val">${pc(macroNow(i))}</span></span></div>`;}).join('')+`</div></div>`;
+  return h;}
+
+function menu(){if(!S.menu)return '';const id=S.menu.id,rs=into(id);
+  return `<div class="menu" style="left:${S.menu.x}px;top:${S.menu.y}px"><div class="mt">${tname(id)}</div>`+
+    (rs.length?rs.map(r=>{const i=R.indexOf(r);return `<div class="rt${r.on?'':' off'}"><span class="bd ${r.on?'on':''}" data-act="tog" data-arg="${i}"></span>${mini(r.s,id)}<span class="lbl" style="color:var(--text)">${src(r.s).n}</span><span class="val">${sg(r.d)}</span><span class="ic" data-act="del" data-arg="${i}">×</span></div>`;}).join(''):`<div class="none">Nothing moves it${P[id].target?'':': it cannot be routed to'}</div>`)+
+    `<div class="ft">${holdOf(id)?'Held by M'+(holdOf(id).m+1)+': it follows that macro. ':''}Press + on a source to route it here</div></div>`;}
+
+function render(){const ed=$('#ed');ed.dataset.theme=S.theme;ed.classList.toggle('arming',!!S.arm);
+  ed.innerHTML=defs+topBar()+(S.page==='MOD'?pageMod():pageMain())+menu();}
+function marks(){$('#bDark').classList.toggle('on',S.theme==='dark');$('#bLight').classList.toggle('on',S.theme==='light');
+  $('#b1').classList.toggle('on',S.page==='MOD'&&!S.arm);$('#b2').classList.toggle('on',S.page==='MOD'&&!!S.arm);$('#b3').classList.toggle('on',S.page==='MAIN'&&!!S.arm);$('#b4').classList.toggle('on',S.page==='MAIN'&&!S.arm);
+  $('#bRun').textContent=S.notes?'开着':'关着';$('#bRun').classList.toggle('on',S.notes);}
+function setTheme(t){S.theme=t;marks();render();}
+function go(p,a){S.page=p;S.arm=a;S.menu=null;marks();render();}
+
+/* ---------- hands ---------- */
+const ed=$('#ed');
+ed.addEventListener('pointerdown',e=>{if(e.button!==0)return;
+  const mk=e.target.closest('[data-mk]');
+  if(mk){const [s,t]=mk.dataset.mk.split('|'),r=route(s,t),tray=mk.closest('.tray')?t:null;drag={type:'mk',s,t,y:e.clientY,d:r?r.d:0,tray};e.preventDefault();return;}
+  const bar=e.target.closest('[data-bar]');
+  if(bar){drag={type:'bar',i:+bar.dataset.bar,x:e.clientX,d:R[+bar.dataset.bar].d};e.preventDefault();return;}
+  const act=e.target.closest('[data-act]');
+  if(act){const a=act.dataset.act,g=act.dataset.arg;
+    if(a==='arm'){S.arm=S.arm===g?null:g;S.menu=null;}
+    else if(a==='page'){if(g==='MAIN'||g==='MOD')S.page=g;S.menu=null;}
+    else if(a==='tog')R[+g].on=R[+g].on?0:1;
+    else if(a==='del'){R.splice(+g,1);}
+    marks();render();return;}
+  if(S.menu&&!e.target.closest('.menu')){S.menu=null;}
+  const k=e.target.closest('[data-k]');
+  if(k&&e.target.closest('.kx')){const id=k.dataset.k;if(holdOf(id))return;const m=P[id].where==='Macro';drag={type:'k',id,y:e.clientY,v:m?MV[+id.slice(1)]:P[id].v};e.preventDefault();}});
+window.addEventListener('pointermove',e=>{
+  if(!drag){const k=e.target.closest&&e.target.closest('[data-k]');S.hover=k?k.dataset.k:null;return;}
+  if(drag.type==='mk'){const d=clamp(drag.d+(drag.y-e.clientY)/110,-1,1);let r=route(drag.s,drag.t);
+    if(!r&&Math.abs(d)>.02&&R.length<16){r={s:drag.s,t:drag.t,d:0,on:1};R.push(r);}
+    if(r)r.d=Math.abs(d)<.02?0:d;}
+  else if(drag.type==='bar'){R[drag.i].d=clamp(drag.d+(e.clientX-drag.x)/145,-1,1);}
+  else{const v=clamp(drag.v+(drag.y-e.clientY)/160);if(P[drag.id].where==='Macro')MV[+drag.id.slice(1)]=v;else P[drag.id].v=v;}});
+window.addEventListener('pointerup',()=>{if(drag&&drag.type==='mk'){const r=route(drag.s,drag.t);if(r&&r.d===0)R.splice(R.indexOf(r),1);}drag=null;});
+ed.addEventListener('dblclick',e=>{const mk=e.target.closest('[data-mk]');if(!mk)return;const [s,t]=mk.dataset.mk.split('|'),r=route(s,t);if(r)R.splice(R.indexOf(r),1);});
+ed.addEventListener('contextmenu',e=>{const k=e.target.closest('[data-k]');if(!k)return;e.preventDefault();const b=ed.getBoundingClientRect();
+  S.menu={id:k.dataset.k,x:Math.min(930,e.clientX-b.left+8),y:Math.min(520,e.clientY-b.top+8)};});
+const t0=performance.now();
+function frame(){T=(performance.now()-t0)/1000;render();requestAnimationFrame(frame);}
+marks();frame();
+</script>
+</body>
+</html>

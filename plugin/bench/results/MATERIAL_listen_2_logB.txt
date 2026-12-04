@@ -1,0 +1,18 @@
+asset: 17.5 s of audio analysed in 0.40 s
+layers' share of the source power: -1.55 dB on average, -2.05 dB once the pitched shares moved
+material00_dry.wav: rms -24.5 dBFS, peak 5.9 dBFS
+material01_stretch_apart_40.wav: rms -24.5 dBFS, peak 5.9 dBFS
+material02_stretch_apart_100.wav: rms -24.5 dBFS, peak 6.0 dBFS
+material03_stretch_together_60.wav: rms -24.5 dBFS, peak 6.0 dBFS
+material04_skeleton_50.wav: rms -24.5 dBFS, peak 5.9 dBFS
+material05_skeleton_100.wav: rms -24.6 dBFS, peak 6.0 dBFS
+material06_shadow_30.wav: rms -24.8 dBFS, peak 6.0 dBFS
+material07_shadow_70.wav: rms -24.9 dBFS, peak 6.0 dBFS
+material08_excite_40.wav: rms -24.4 dBFS, peak 5.9 dBFS
+material09_excite_100.wav: rms -24.3 dBFS, peak 5.8 dBFS
+material10_skeleton_excite.wav: rms -24.5 dBFS, peak 5.9 dBFS
+material11_stretch_excite.wav: rms -24.5 dBFS, peak 5.9 dBFS
+material12_stretch_free_apart_60.wav: rms -24.6 dBFS, peak 6.0 dBFS
+material13_stretch_free_apart_100.wav: rms -24.6 dBFS, peak 6.0 dBFS
+material14_stretch_free_together_60.wav: rms -24.5 dBFS, peak 5.9 dBFS
+material15_free_skeleton_excite.wav: rms -24.6 dBFS, peak 6.0 dBFS

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · SPACE / FX 左右并排样张（暗 + 亮，2026-11-13）</title>
+<style>
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#19191b;color:#b9b5ae;font:13px/1.5 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.page{width:1366px;margin:18px auto 60px}
+h1{font-size:17px;font-weight:600;color:#eeebe6;margin:0 0 6px}
+.cap{margin:0 0 12px;max-width:1100px}
+.cap b,.legend b{color:#eeebe6;font-weight:600}
+.ctl{display:flex;gap:18px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.ctl .g{display:inline-flex;align-items:center;gap:8px}
+.ctl button{font:13px Inter,"Microsoft YaHei",system-ui;color:#b9b5ae;background:#26262a;border:1px solid #38383d;border-radius:7px;padding:5px 11px;cursor:pointer}
+.ctl button.on{color:#19191b;background:#eeebe6;border-color:#eeebe6}
+.screen{width:1366px;height:768px;background:#101012;border:1px solid #333338;border-radius:8px;position:relative}
+.screen .tag{position:absolute;left:10px;top:7px;font-size:12px;color:#77736d}
+.screen .host{position:absolute;left:83px;top:36px;width:1200px;height:24px;background:#2a2a2e;border-radius:6px 6px 0 0;color:#8d8983;font-size:12px;padding:3px 10px}
+.legend{margin:16px 0 0;padding-left:20px;max-width:1150px}
+.legend li{margin:5px 0}
+
+/* ---------- the editor: every colour is a variable ---------- */
+.ed{position:absolute;left:83px;top:60px;width:1200px;height:680px;overflow:hidden;background:var(--bg);color:var(--label);font-size:13px;user-select:none;transition:background .4s}
+.ed[data-theme=dark]{--bg:#070708;--text:#E9E6E1;--label:#A9A59E;--off:#6E6A64;--acc:#FFD8B7;--ptr:#FFEBDA;
+  --c1:#050506;--c2:#08080A;--cin:#000;--cedge:rgba(0,0,0,.6);--lip:rgba(255,255,255,.05);
+  --k1:#202025;--k2:#151518;--k3:#0E0E10;--hi:rgba(255,255,255,.13);--hi2:rgba(255,255,255,.24);--sh:rgba(0,0,0,.6);
+  --kn1:#2a2a30;--kn2:#0d0d10;--kedge:rgba(255,255,255,.08);--well:#050506;--bead:rgba(233,230,225,.18);--ln1:rgba(0,0,0,.85);
+  --win1:#131317;--win2:#0B0B0D;--winsh:inset 0 22px 22px -18px #000,0 6px 14px rgba(0,0,0,.6);--A:#FFC894;--B:#CBDCFF}
+.ed[data-theme=light]{--bg:#E6E3DD;--text:#1D1B19;--label:#514C46;--off:#8E8982;--acc:#1D1B19;--ptr:#1D1B19;
+  --c1:#CCC8C1;--c2:#D5D2CB;--cin:rgba(60,50,40,.38);--cedge:rgba(60,50,40,.10);--lip:rgba(255,255,255,.85);
+  --k1:#FCFBF9;--k2:#F1EEE9;--k3:#E3DFD8;--hi:#fff;--hi2:#fff;--sh:rgba(70,60,50,.24);
+  --kn1:#FFFFFF;--kn2:#D9D5CE;--kedge:rgba(60,50,40,.16);--well:#CFCBC4;--bead:rgba(40,35,30,.24);--ln1:rgba(60,50,40,.20);
+  --win1:#DEDBD5;--win2:#D1CDC6;--winsh:inset 0 14px 18px -14px rgba(60,50,40,.45),0 1px 0 rgba(255,255,255,.8);--A:#6B3A14;--B:#22407F}
+.ed[data-theme=light][data-accent=amber]{--acc:#B8621B;--ptr:#B8621B;--A:#B8621B;--B:#2F5FB8}
+.ed .carved{background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip)}
+.ed .cast{background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 2px 6px var(--sh)}
+.ed .lbl{color:var(--label);font-size:13px;white-space:nowrap}
+.ed[data-labels=caps] .lbl{font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+.ed .val{color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ed .capsS{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+
+/* top bar */
+.top{position:absolute;left:0;top:0;width:1200px;height:56px;display:flex;align-items:center;gap:9px;padding:0 24px}
+.name{color:var(--text);letter-spacing:5px;font-size:14px;font-weight:600;margin-right:2px}
+.name small{color:var(--off);letter-spacing:.5px;font-size:11.5px;font-weight:400;margin-left:4px}
+.btn{border:0;border-radius:9px;color:var(--text);font:13px Inter,system-ui;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.ed[data-labels=caps] .btn{font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+.btn:hover{box-shadow:inset 0 1px 0 var(--hi2),0 2px 6px var(--sh)}
+.box{height:26px;border-radius:8px;padding:0 9px;display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:13px}
+.box i{font-style:normal;color:var(--off);font-size:10px}
+.sp{flex:1}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:10px}
+.seg span{font-size:12.5px;padding:4px 9px;border-radius:7px;color:var(--label);cursor:pointer;white-space:nowrap}
+.ed[data-labels=caps] .seg span{font-size:11px;letter-spacing:1.3px;text-transform:uppercase}
+.seg span.on{color:var(--text);background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 1px 4px var(--sh)}
+.theme{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.tabs{display:flex;gap:16px;margin-left:6px}
+.tab{color:var(--off);cursor:pointer;padding:8px 0;position:relative}
+.tab.on{color:var(--text)}
+.tab.on:after{content:"";position:absolute;left:-5px;right:-5px;bottom:3px;height:1.5px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.tog{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.bd{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--k1),var(--well));box-shadow:inset 0 1px 1px var(--cin),0 1px 0 var(--lip)}
+.bd.on{background:radial-gradient(circle at 40% 35%,#fff,var(--lc,var(--acc)) 55%);box-shadow:0 0 7px var(--lc,var(--acc))}
+.ed[data-theme=light] .bd.on{background:radial-gradient(circle at 38% 32%,#9a958f,var(--lc,var(--acc)) 58%);box-shadow:0 0 0 1px rgba(60,50,40,.14),0 1px 2px rgba(60,50,40,.4)}
+
+/* tracks */
+.abs{position:absolute;transition:top .4s ease-in-out,height .4s ease-in-out,opacity .4s ease-in-out}
+.mix{left:24px;width:54px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2px 0}
+.mix .tr{flex:1;width:12px;margin:4px 0;border-radius:6px;position:relative}
+.mix .tr:before{content:"";position:absolute;top:6px;bottom:6px;left:5px;width:2px;background:repeating-linear-gradient(0deg,var(--bead) 0 1.5px,transparent 1.5px 3.5px)}
+.mix .cp{position:absolute;left:-3px;width:18px;height:9px;border-radius:3px;background:linear-gradient(var(--kn1),var(--kn2));box-shadow:inset 0 1px 0 var(--hi),0 1px 3px var(--sh)}
+.mix .cp:after{content:"";position:absolute;left:4px;right:4px;top:4px;height:1px;background:var(--acc)}
+.strip{left:86px;width:834px;border-radius:9px;cursor:pointer;overflow:hidden}
+.strip canvas,.win canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.strip.sel{box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip),0 0 0 1px var(--tc)}
+.tz{left:932px;width:176px;display:flex;align-items:center;gap:8px}
+.mf{position:relative;height:10px;border-radius:5px;flex:none}
+.mf:before{content:"";position:absolute;left:5px;right:5px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--bead) 0 1.5px,transparent 1.5px 3.5px)}
+.mf i{position:absolute;left:5px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--lc,var(--acc)) 0 1.5px,transparent 1.5px 3.5px)}
+.mf b{position:absolute;top:-2px;width:7px;height:14px;border-radius:3px;background:linear-gradient(var(--kn1),var(--kn2));box-shadow:inset 0 1px 0 var(--hi),0 1px 3px var(--sh)}
+.match{left:1112px;width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.win{left:24px;width:1152px;border-radius:12px;background:linear-gradient(var(--win1),var(--win2));box-shadow:var(--winsh);overflow:hidden}
+.win .t{position:absolute;left:14px;right:14px;top:7px;display:flex;align-items:center;gap:10px;z-index:1}
+.win .t b{color:var(--text);font-weight:600}
+
+/* sections */
+.sec{left:24px;width:1152px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:10px;height:24px}
+.sh .n{color:var(--text)}
+.sh .ln{flex:1;height:2px;min-width:14px;border-top:1px solid var(--ln1);border-bottom:1px solid var(--lip)}
+.fh{display:flex;align-items:center;gap:12px;height:28px;cursor:pointer}
+.fh .ch{color:var(--off);width:10px;display:inline-block;transition:transform .4s}
+.sec.open .fh .ch{transform:rotate(90deg)}
+.groups{display:flex;gap:12px}
+.row{display:flex;align-items:flex-start}
+.knob{text-align:center;flex:none}
+.knob svg{display:block;margin:0 auto 3px;overflow:visible}
+.knob .lbl,.knob .val{display:block;line-height:16px}
+.ends{display:flex;justify-content:space-between;color:var(--off);font-size:11px;margin-top:1px}
+.modes{width:104px;padding:8px 0 0 12px;line-height:21px}
+.modes div{color:var(--off);cursor:pointer}
+.modes div.on{color:var(--text)}
+.modes div.on:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin:0 6px 2px -11px}
+table.lay{border-collapse:collapse}
+table.lay td{padding:0;height:25px;vertical-align:middle}
+table.lay td.rl{width:76px}
+table.lay td.c{width:108px}
+.cell{display:flex;align-items:center;gap:6px}
+.cell .val{width:38px;text-align:right;font-size:12px}
+.hd{display:flex;align-items:center;gap:7px}
+.hd .num{color:var(--text);font-size:13px;width:10px}
+.ms{color:var(--off);font-size:11.5px;letter-spacing:1px;cursor:pointer}
+.dim{opacity:.32}
+.env{width:118px;height:52px;border-radius:9px;position:relative;flex:none}
+
+/* ---------- SPACE / FX: the room on the left, the controls on the right ---------- */
+.ed[data-theme=dark]{--room:linear-gradient(#060607,#040405)}
+.ed[data-theme=light]{--room:linear-gradient(#E3E0DA,#D2CEC7)}
+.room{position:absolute;left:24px;top:56px;width:560px;height:606px;border-radius:12px;background:var(--room);box-shadow:var(--winsh);overflow:hidden}
+.room canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.room .t{position:absolute;left:14px;top:9px;right:14px;display:flex;gap:10px;align-items:center;z-index:1}
+.room .t b{color:var(--text);font-weight:600;letter-spacing:2px;font-size:12px}
+.room .hint{position:absolute;left:14px;right:14px;bottom:8px;text-align:center;z-index:1}
+.panel{position:absolute;left:600px;top:56px;width:576px;height:606px}
+.rail{border-radius:12px;padding:4px;display:flex;flex-direction:column;gap:2px;height:62px}
+.rr{display:flex;gap:4px;height:26px}
+.chip{height:26px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;padding:0 9px;cursor:pointer;flex:none;overflow:hidden}
+.chip.on .lbl{color:var(--text)}
+.note{color:var(--off);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl{display:flex;align-items:center;gap:8px;height:34px;margin:8px 0 6px}
+.ttl .btn,.sb .btn{padding:5px 10px}
+.tn{color:var(--text);font-size:13px;letter-spacing:2.5px;font-weight:600;white-space:nowrap}
+.dimb{opacity:.45}
+.subs{display:flex;flex-direction:column;gap:8px}
+.sub{overflow:hidden;transition:height .3s ease-in-out}
+.shd{display:flex;align-items:center;gap:10px;height:24px;cursor:pointer}
+.shd .ch{color:var(--off);width:8px;display:inline-block;transition:transform .3s}
+.sub.open .shd .ch{transform:rotate(90deg)}
+.shd .n{color:var(--text)}
+.shd .ln{flex:1;height:2px;min-width:14px;border-top:1px solid var(--ln1);border-bottom:1px solid var(--lip)}
+.sb{overflow:hidden;padding-top:4px}
+.fr{display:flex;align-items:center;gap:10px;height:30px}
+.fr .lbl{width:72px;flex:none}.fr .val{width:58px;text-align:right;flex:none}.fr .note{flex:1}
+.mr{display:flex;align-items:center;gap:8px;height:26px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tile{height:46px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--off);font-size:12px;line-height:14px}
+.tile svg{display:block}
+.tile.on{color:var(--text);box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1.5px var(--lc,var(--text))}
+.cards{display:flex;gap:8px}
+.card{border-radius:12px;padding:7px 10px;flex:1;min-width:0;height:192px;position:relative;overflow:hidden}
+.card.on:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(transparent,var(--lc));opacity:.13;pointer-events:none}
+.card .hd2{display:flex;align-items:center;gap:7px;height:22px}
+.card .hd2 .n{color:var(--text);font-size:12px;letter-spacing:1.6px;text-transform:uppercase}
+.card.off .hd2 .n,.card.off .knob,.card.off .note,.card.off svg.pic{opacity:.5}
+.card svg.pic{display:block;margin:2px 0 4px}
+.key{font-size:10.5px;letter-spacing:1px;padding:2px 6px;border-radius:6px;color:var(--label);flex:none}
+.fxr{display:flex;align-items:center;height:24px;gap:8px}
+.fxr .lbl{width:64px;flex:none}.fxr .val{width:46px;text-align:right;flex:none}
+.fxr .cellb{width:30px;display:flex;justify-content:center;flex:none}
+.obj{flex:1;border-radius:12px;padding:6px 8px;height:116px;min-width:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Tyndall · SPACE / FX 左右并排样张（专业模式，1200 × 680，暗 + 亮）</h1>
+  <p class="cap">房间在左、控件在右，两个一直都看得见。<b>点页签</b>在 SPACE 和 FX 之间换；<b>点右上那条里的 All layers / 1–6 / 物件</b>换范围；<b>点小节的标题</b>折叠或展开——放不下时，展开一个会自动收起最早打开的那个。</p>
+  <div class="ctl">
+    <span class="g">配色 <button id="bDark" onclick="setTheme('dark')">暗</button><button id="bLight" onclick="setTheme('light')">亮</button></span>
+    <span class="g">声音 <button id="bSound" onclick="toggleSound()">按住音符</button></span>
+    <span class="g">直接看 <button onclick="go('SPACE');sel('all')">SPACE · 全部</button><button onclick="go('SPACE');sel(2)">SPACE · 第 3 层</button><button onclick="go('FX');sel('all')">FX · 全部</button><button onclick="go('FX');sel(2)">FX · 第 3 层</button></span>
+  </div>
+  <div class="screen">
+    <span class="tag">1366 × 768 屏幕</span>
+    <div class="host">Tyndall — 宿主的插件窗口标题栏</div>
+    <div class="ed" id="ed" data-theme="dark" data-labels="mixed" data-accent="ink">
+      <svg width="0" height="0" style="position:absolute"><defs>
+        <radialGradient id="kg" cx=".4" cy=".3"><stop offset="0" style="stop-color:var(--kn1)"/><stop offset="1" style="stop-color:var(--kn2)"/></radialGradient>
+      </defs></svg>
+      <div class="top" id="top"></div>
+      <div class="room"><div class="t" id="roomT"></div><canvas id="cR"></canvas><div class="hint note" id="roomH"></div></div>
+      <div class="panel" id="panel"></div>
+    </div>
+  </div>
+  <ul class="legend">
+    <li><b>尺寸</b>：房间 560 × 606（原来是 1152 × 约 390 的横条），控件 576 × 606（原来是 1152 × 496 的一整块）。房间从横向变成接近方形，所以地面往纵深拉开，层的光按音高一层层往上浮。</li>
+    <li><b>范围条</b>：原来房间下面那一排大格子，变成右上两行小格：第一行 All layers 和各层，第二行是 SPACE 的 Attacks 或 FX 的四个物件。每层格子上的 M / S 收进了那一层自己的标题行（Solo、Mute），房间里 Alt + 点仍然是独奏。16 层时第一行的层格子变窄，仍是一行。</li>
+    <li><b>小节</b>：SPACE 的两个范围都能全部展开；FX · 某一层放不下三个小节同时展开，默认开 MATERIAL 和 GLITCHES，点开 PARTICLES 时最早打开的那个收起。收起的小节在标题上写着哪几个开着。</li>
+    <li><b>每层的运动</b>（SPACE · 全部）：原来一排 6 个小窗，改成一张清单——每层一行：运动的名字、Amount 推子、数值、是否持续。16 层时这个小节会比较长，THE ROOM 会收起。</li>
+    <li><b>亮色</b>：按上一份样张定的"墨"来画——地面和路线是墨点，层的光是带赭 / 靛晕的墨点，物件是墨线。</li>
+    <li><b>没画的</b>：Attacks 和四个物件各自的细节面板只放了占位（做法相同：标题行 + 小节）；房间里拖动光和物件；预设的弹出卡片。房间的画面是示意，正式的仍然用 GPU 的微珠、光膜和雾来画。</li>
+  </ul>
+</div>
+<script>
+const $=s=>document.querySelector(s), ed=$('#ed');
+const S={theme:'dark',page:'SPACE',scope:'all',sound:true,open:{}};
+const PAL={
+ dark:{layers:['#FFB474','#FFCFA0','#FFE6CF','#FFFBF4','#DCE6FF','#B9CEFF'],text:'#E9E6E1',label:'#A9A59E',off:'#6E6A64',obj:{well:'#FFCFA0',fog:'#DCE6FF',strings:'#FFD8B7',glass:'#E9E6E1'}},
+ light:{layers:['#5A2E12','#5E4322','#4A4334','#33363B','#27395C','#1B2E5E'],text:'#1D1B19',label:'#514C46',off:'#8E8982',obj:{well:'#5A2E12',fog:'#27395C',strings:'#1D1B19',glass:'#33363B'}}};
+const pal=()=>PAL[S.theme], NL=6, AVAIL=496;
+const LAY=[{m:'Swing',a:40,pan:-.42,dist:.62,run:1},{m:'Still',a:0,pan:.02,dist:.40},{m:'Orbit',a:45,pan:.34,dist:.34,run:1},{m:'Breathe',a:60,pan:-.22,dist:.22,run:1},{m:'Still',a:0,pan:.52,dist:.16},{m:'Drift',a:60,pan:.12,dist:.06,run:1}];
+const FX=[['Stretch',[0,2]],['Strip',[3]],['Excite',[4]],['Disperse',[1]],['Prism',[2]],['Ratchet',[0]],['Crush',[1],1],['Zip',[2],1],['Jump',[3]]];
+/* ---------- widgets ---------- */
+function knob(label,val,p,o={}){const s=o.big?66:48,r=s/2-5,n=o.big?36:26,c=o.c||'var(--acc)';let b='';
+  for(let i=0;i<n;i++){const a=(-225+270*i/(n-1))*Math.PI/180,on=i/(n-1)<=p+1e-6;
+    b+=`<circle cx="${(s/2+Math.cos(a)*r).toFixed(1)}" cy="${(s/2+Math.sin(a)*r).toFixed(1)}" r="${o.big?1.3:1.1}" style="fill:${on?c:'var(--bead)'}"/>`;}
+  const ang=(-225+270*p)*Math.PI/180,ri=s/2-11;
+  return `<div class="knob" style="width:${o.w||(o.big?104:66)}px"><svg width="${s}" height="${s}"><circle cx="${s/2}" cy="${s/2}" r="${r+3.5}" style="fill:var(--well)"/>${b}`+
+   `<circle cx="${s/2}" cy="${s/2+1.5}" r="${ri}" style="fill:var(--sh)"/><circle cx="${s/2}" cy="${s/2}" r="${ri}" style="fill:url(#kg);stroke:var(--kedge)"/>`+
+   `<line x1="${s/2+Math.cos(ang)*ri*.35}" y1="${s/2+Math.sin(ang)*ri*.35}" x2="${s/2+Math.cos(ang)*ri*.85}" y2="${s/2+Math.sin(ang)*ri*.85}" style="stroke:var(--ptr);stroke-width:1.6;stroke-linecap:round"/></svg>`+
+   (label?`<span class="lbl">${label}</span>`:'')+`<span class="val">${val}</span>${o.ends?`<div class="ends" style="width:${o.big?104:66}px"><span>${o.ends[0]}</span><span>${o.ends[1]}</span></div>`:''}</div>`;}
+function mf(p,w,c){return `<span class="mf carved" style="width:${w}px;${c?'--lc:'+c:''}"><i style="width:${(p*(w-10)).toFixed(1)}px"></i><b style="left:${(5+p*(w-10)-3.5).toFixed(1)}px"></b></span>`;}
+function seg(items,on){return `<span class="seg carved">${items.map((x,i)=>`<span class="${i===on?'on':''}">${x}</span>`).join('')}</span>`;}
+function group(name,inner,w){return `<div style="width:${w}px"><div class="sh"><span class="n capsS">${name}</span><span class="ln"></span></div><div class="row" style="margin-top:6px">${inner}</div></div>`;}
+
+
+/* ---------- the top bar ---------- */
+function drawTop(){const dark=S.theme==='dark';
+  $('#top').innerHTML=`<span class="name">TYNDALL<small>0.3</small></span>
+   <button class="btn cast">Load sample…</button><button class="btn cast">Presets</button>
+   <span class="lbl" style="margin-left:6px">Key</span><span class="box carved">C <i>▾</i></span><span class="box carved">Major <i>▾</i></span>
+   <span class="lbl" style="margin-left:6px">Out</span><span class="val" style="font-size:13.5px">0.0 dB</span>
+   <span class="tog"><span class="bd on"></span><span class="lbl" style="color:var(--text)">Limiter</span></span>
+   <span class="sp"></span>
+   ${seg(['Simple','Pro'],1)}
+   <button class="theme cast" title="暗 / 亮" onclick="setTheme('${dark?'light':'dark'}')"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.2" style="fill:none;stroke:var(--text);stroke-width:1.2"/><path d="M7 1.8a5.2 5.2 0 0 1 0 10.4z" style="fill:var(--text)"/></svg></button>
+   <span class="tabs capsS">${['MAIN','SPACE','FX','VOICE','MOD'].map((t,i)=>`<span class="tab ${t===S.page?'on':''}" onclick="go('${t}')">${t}</span>`).join('')}</span>`;}
+
+
+const fr=(label,val,p,note,c,w)=>`<div class="fr"><span class="lbl">${label}</span>${mf(p,w||220,c)}<span class="val">${val}</span><span class="note">${note||''}</span></div>`;
+const bead=(on,c)=>`<span class="bd ${on?'on':''}" style="--lc:${c}"></span>`;
+const ICON={None:'<circle cx="24" cy="10" r="1.6"/>',Orbit:'<ellipse cx="24" cy="10" rx="13" ry="5" class="st"/><circle cx="33" cy="6.5" r="1.8"/>',Swing:'<path d="M8 8q16 9 32 0" class="st"/><circle cx="34" cy="10.5" r="1.8"/>',Drift:'<path d="M10 10h26" class="st"/><circle cx="22" cy="10" r="1.8"/>',Breathe:'<path d="M24 3v14" class="st"/><circle cx="24" cy="6" r="1.8"/>',
+ Bloom:'<circle cx="20" cy="11" r="1.4"/><circle cx="24" cy="8" r="1.8"/><circle cx="29" cy="11" r="1.4"/>',Recede:'<circle cx="18" cy="13" r="2"/><circle cx="24" cy="9" r="1.5"/><circle cx="29" cy="6" r="1"/>',Approach:'<circle cx="18" cy="6" r="1"/><circle cx="24" cy="9" r="1.5"/><circle cx="30" cy="13" r="2"/>',Swarm:'<circle cx="19" cy="9" r="1.2"/><circle cx="23" cy="12" r="1.2"/><circle cx="26" cy="7" r="1.2"/><circle cx="30" cy="11" r="1.2"/>',Spectral:'<circle cx="12" cy="10" r="1.2"/><circle cx="18" cy="10" r="1.2"/><circle cx="24" cy="10" r="1.2"/><circle cx="30" cy="10" r="1.2"/><circle cx="36" cy="10" r="1.2"/>'};
+const icon=n=>`<svg width="48" height="20" style="fill:currentColor"><style>.st{fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:1 2.2;stroke-linecap:round}</style>${ICON[n]}</svg>`;
+const bars=(hs,c)=>`<svg class="pic" width="100%" height="38" viewBox="0 0 150 38" preserveAspectRatio="none">${hs.map((h,i)=>`<rect x="${6+i*(138/hs.length)}" y="${36-h}" width="1.6" height="${h}" style="fill:${c}"/>`).join('')}</svg>`;
+
+/* ---------- the scope rail ---------- */
+function rail(){const P=pal(),chip=(id,inner,w)=>`<span class="chip ${String(S.scope)===String(id)?'on cast':''}" style="width:${w}px" onclick="sel('${id}')">${inner}</span>`;
+  const r1=chip('all',`<span class="lbl">All layers</span>`,92)+LAY.map((l,k)=>chip(k,bead(1,P.layers[k])+`<span class="val">${k+1}</span>`,46)).join('');
+  const r2=S.page==='SPACE'?chip('attacks',`<span class="lbl">Attacks</span><span class="note">with the layers</span>`,190)
+    :[['well','Well','Pull 80 %'],['fog','Fog','Density 55 %'],['strings','Strings','Key · 70 %'],['glass','Glass','3 of 3 on']].map(([id,n,s])=>chip(id,bead(1,P.obj[id])+`<span class="lbl">${n}</span><span class="note">${s}</span>`,138)).join('');
+  return `<div class="rail carved"><div class="rr">${r1}</div><div class="rr">${r2}</div></div>`;}
+
+/* ---------- the views: a title row and sub-sections ---------- */
+function view(){const P=pal(),k=typeof S.scope==='number'?S.scope:-1,c=k>=0?P.layers[k]:'var(--acc)',L=k>=0?LAY[k]:null;
+  const layT=extra=>bead(1,c)+`<span class="tn">LAYER ${k+1}</span>${extra}<span class="sp"></span><button class="btn cast">Solo</button><button class="btn cast">Mute</button><button class="btn cast">Copy to all</button>`;
+  if(S.page==='SPACE'&&S.scope==='all')return {key:'S:all',def:['room','motion'],
+    title:`<span class="tn">ALL LAYERS</span><button class="btn cast">Presets ▾</button><span class="lbl">6 layers · 4 moving</span><span class="sp"></span><button class="btn cast dimb">Clear solo</button><button class="btn cast dimb">Clear mute</button>`,
+    subs:[{id:'room',name:'The room',note:'every layer',h:118,sum:'Width 100 % · Depth 0 % · Spread 100 %',
+       body:`<div class="row">${knob('Width','100 %',1,{w:120})}${knob('Depth','0 %',0,{w:120})}${knob('Spread','100 %',1,{w:120})}</div><div class="note" style="margin-top:6px">On top of each layer's own place: every layer keeps where it is</div>`},
+     {id:'motion',name:'Motion',note:'every layer',h:200,sum:'Amount 100 % · Stagger 30 %',
+       body:`<div style="display:flex;gap:18px"><div style="width:84px">${knob('Amount','100 %',1,{w:84})}<div style="height:8px"></div>${knob('Stagger','30 %',.3,{w:84})}</div><div style="flex:1;padding-top:6px">`+
+        LAY.map((l,i)=>`<div class="mr">${bead(1,P.layers[i])}<span class="val" style="width:12px">${i+1}</span><span class="box carved" style="width:112px;justify-content:space-between">${l.m} <i>▾</i></span>${mf(l.a/100,160,P.layers[i])}<span class="val" style="width:42px;text-align:right">${l.a?l.a+' %':'—'}</span><span class="note">${l.run?'runs on':''}</span></div>`).join('')+`</div></div>`}]};
+  if(S.page==='SPACE'&&k>=0)return {key:'S:layer',def:['place','motion','options'],title:layT(`<span class="lbl">${L.m}${L.a?' '+L.a+' %':''}${L.run?' · runs on':''}</span>`),
+    subs:[{id:'place',name:'Place',note:'or drag its light in the room',h:100,sum:'Pan R 30 % · Distance 30 % · Spread 26 %',
+       body:fr('Pan','R 30 %',.65,'',c)+fr('Distance','30 %',.3,'−2.7 dB · 51 % darker · 8 ms later',c)+fr('Spread','26 %',.26,"its grains over 13 % of the room's width",c)},
+     {id:'motion',name:'Motion',note:'',h:196,sum:L.m,
+       body:`<div class="tiles" style="--lc:${c}">${Object.keys(ICON).map(n=>`<div class="tile carved ${n===(L.m==='Still'?'None':L.m)?'on':''}">${icon(n)}${n}</div>`).join('')}</div><div style="height:6px"></div>`+
+        fr('Amount',(L.a||45)+' %',(L.a||45)/100,'a circle 52 % of the room wide, once every 2.9 s',c)+`<div class="note"><b style="color:var(--text);font-weight:600">Orbit.</b> Circles round behind its place; it runs on between notes.</div>`},
+     {id:'options',name:'Options',note:'',h:80,sum:'Flow none · Clock free · Doppler off',
+       body:`<div class="fr"><span class="lbl">Flow</span>${seg(['None','Fall','Rise'],0)}<span style="width:22px"></span><span class="lbl" style="width:auto">Clock</span>${seg(['Auto','Retrig','Free'],2)}</div>
+             <div class="fr" style="margin-top:6px"><span class="lbl">Doppler</span>${seg(['Off','On'],0)}<span style="width:40px"></span><span class="lbl" style="width:auto">Stagger</span>${mf(.3,150,c)}<span class="val" style="width:42px">30 %</span></div>`}]};
+  if(S.page==='FX'&&S.scope==='all')return {key:'F:all',def:['effects','objects'],
+    title:`<span class="tn">ALL LAYERS</span><button class="btn cast">Sounds ▾</button><button class="btn cast">Rooms ▾</button><span class="lbl">10 effects on</span><span class="sp"></span><button class="btn cast dimb">Clear solo</button><button class="btn cast dimb">Clear mute</button>`,
+    subs:[{id:'effects',name:'Effects',note:'on each layer',h:280,sum:'10 on across the layers',
+       body:`<div class="fxr" style="height:20px"><span class="lbl"></span><span style="width:44px"></span><span style="width:120px"></span><span class="val"></span>${LAY.map((_,i)=>`<span class="cellb val" style="color:var(--label)">${i+1}</span>`).join('')}</div>`+
+        FX.map(([n,on,key],i)=>`${i===5?'<div style="height:8px"></div>':''}<div class="fxr"><span class="lbl">${n}</span><span style="width:44px">${key?'<span class="key carved">KEY</span>':''}</span>${mf(1,120)}<span class="val">100 %</span>${LAY.map((_,j)=>`<span class="cellb">${bead(on.includes(j),P.layers[j])}</span>`).join('')}</div>`).join('')+
+        `<div class="fxr" style="margin-top:6px">${bead(0,'var(--acc)')}<span class="lbl" style="width:auto">Attacks too</span><span class="note">A bead: an effect on or off in a layer (drag across to switch several). The bars scale every layer's own.</span></div>`},
+     {id:'objects',name:'The room',note:'shared by every layer',h:124,sum:'Well · Fog · Strings · Glass',
+       body:`<div class="cards">${[['well','Well','Pull','80 %',.8],['fog','Fog','Density','55 %',.55],['strings','Strings','Resonance','70 %',.7],['glass','Glass','Tint','80 %',.8]].map(([id,n,l,v,p])=>`<div class="obj carved"><div class="hd" style="height:20px">${bead(1,P.obj[id])}<span class="lbl" style="color:var(--text)">${n}</span></div><div style="display:flex;justify-content:center">${knob(l,v,p,{w:110,c:P.obj[id]})}</div></div>`).join('')}</div>`}]};
+  if(S.page==='FX'&&k>=0){const card=(n,on,inner)=>`<div class="card carved ${on?'on':'off'}" style="--lc:${c}"><div class="hd2">${bead(on,c)}<span class="n">${n}</span></div>${inner}</div>`,ink=S.theme==='dark'?'#E9E6E1':'#1D1B19';
+    return {key:'F:layer',def:['material','glitches'],title:layT(`<button class="btn cast">Sounds ▾</button><span class="lbl">Stretch · Prism · Zip</span>`),
+    subs:[{id:'material',name:'Material',note:'its partials',h:200,sum:'Stretch on',
+       body:`<div class="cards">`+card('Stretch',1,bars([34,22,28,14,18,10,12,7,9,5],ink)+`<div style="display:flex;justify-content:center">${knob('Stretch','+40 %',.7,{w:120,c})}</div><div style="display:flex;justify-content:center;margin-top:4px">${seg(['In key','Free'],0)}</div>`)+
+        card('Strip',0,bars([34,0,26,0,18,10,0,6,0,4],ink)+`<div style="display:flex;justify-content:center">${knob('Amount','50 %',.5,{w:120,c})}</div><div style="display:flex;justify-content:center;margin-top:4px">${seg(['Skeleton','Shadow'],0)}</div>`)+
+        card('Excite',0,bars([30,0,22,0,0,16,0,12,0,8],ink)+`<div style="display:flex;justify-content:center">${knob('Excite','40 %',.4,{w:120,c})}</div><div class="note" style="text-align:center;margin-top:8px">in-key harmonics above it</div>`)+`</div>`},
+     {id:'particles',name:'Particles',note:'its grains',h:200,sum:'Prism on',
+       body:`<div class="cards">`+card('Disperse',0,bars([8,8,8,8,8,8,8,8,8,8,8,8],ink)+`<div style="display:flex;justify-content:center">${knob('Time','120 ms',.4,{w:120,c})}</div><div style="display:flex;justify-content:center;margin-top:4px">${seg(['Random','Low first','High first'],0)}</div>`)+
+        card('Prism',1,`<div style="margin:6px 0 8px">${seg(['3 · 5','5 · 8','3 · 8','8↓ · 5','3 · 5 · 8'],0)}</div><div style="display:flex;justify-content:center">${knob('Width','50 %',.5,{w:110,c})}${knob('Amount','50 %',.5,{w:110,c})}</div><div class="note" style="text-align:center;margin-top:6px">from the next note, as loud as the layer alone</div>`)+`</div>`},
+     {id:'glitches',name:'Glitches',note:'by chance',h:128,sum:'Zip on',
+       body:[['Ratchet',0,30],['Crush',0,40,1],['Zip',1,45,1],['Jump',0,35]].map(([n,on,v,key])=>`<div class="fr">${bead(on,c)}<span class="lbl" style="${on?'color:var(--text)':''}">${n}</span><span style="width:44px;flex:none">${key?'<span class="key carved">KEY</span>':''}</span>${mf(v/100,280,c)}<span class="val" style="${on?'':'color:var(--off)'}">${v} %</span></div>`).join('')}]};}
+  const names={attacks:'ATTACKS',well:'WELL',fog:'FOG',strings:'STRINGS',glass:'GLASS'},n=names[S.scope]||'';
+  return {key:'obj',def:['main'],title:bead(1,P.obj[S.scope]||'var(--acc)')+`<span class="tn">${n}</span><span class="sp"></span>`,
+    subs:[{id:'main',name:n==='ATTACKS'?'Place':'Its controls',note:'',h:120,sum:'',body:`<div class="note" style="white-space:normal;line-height:18px;margin-top:8px">这个范围的细节面板这份样张没画：做法和层一样——一行标题，下面分小节，放不下就折叠。${n==='ATTACKS'?'起音：自己的位置（开 / 关）、Pan、Distance、Spread。':'物件：它的开关、主旋钮、模式或种类、位置和大小（也可以在房间里拖）。'}</div>`}]};}
+function drawPanel(){const v=view();if(!S.open[v.key])S.open[v.key]=[...v.def];const o=S.open[v.key];
+  $('#panel').innerHTML=rail()+`<div class="ttl">${v.title}</div><div class="subs">`+v.subs.map(s=>{const open=o.includes(s.id);
+    return `<div class="sub ${open?'open':''}" style="height:${24+(open?s.h:0)}px"><div class="shd" onclick="tog('${s.id}')"><span class="ch">›</span><span class="n capsS">${s.name}</span>${!open&&s.sum?`<span class="lbl">${s.sum}</span>`:''}<span class="ln"></span><span class="note">${s.note||''}</span></div><div class="sb" style="height:${s.h}px">${s.body}</div></div>`;}).join('')+`</div>`;
+  const P=S.page==='SPACE';$('#roomT').innerHTML=`<b>ROOM</b><span class="lbl">${P?'6 layers · attacks with the layers':'fog · strings (key) · 3 panes of glass · gravity well'}</span>`;
+  $('#roomH').textContent=P?'drag a light to move it · its ring to spread it · click to select · alt-click to solo':'drag an object to move it · its ring to size it · click a light to select its layer';}
+function tog(id){const v=view(),o=S.open[v.key],i=o.indexOf(id);if(i>=0)o.splice(i,1);else{o.push(id);const h=x=>v.subs.find(s=>s.id===x).h,tot=()=>v.subs.length*24+(v.subs.length-1)*8+o.reduce((a,x)=>a+h(x)+4,0);while(tot()>AVAIL&&o.length>1)o.shift();}drawPanel();}
+function sel(id){S.scope=/^\d+$/.test(String(id))?+id:id;if(S.page==='SPACE'&&['well','fog','strings','glass'].includes(S.scope))S.scope='all';if(S.page==='FX'&&S.scope==='attacks')S.scope='all';drawPanel();}
+function go(p){if(p!=='SPACE'&&p!=='FX')return;S.page=p;drawTop();sel(S.scope);}
+function setTheme(t){S.theme=t;ed.dataset.theme=t;drawTop();drawPanel();marks();}
+function toggleSound(){S.sound=!S.sound;marks();}
+function marks(){$('#bDark').classList.toggle('on',S.theme==='dark');$('#bLight').classList.toggle('on',S.theme==='light');$('#bSound').classList.toggle('on',S.sound);}
+
+/* ---------- the room ---------- */
+const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;};
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+let dust=[],last=0,sounding=0;
+function drawRoom(t,dt){const [g,W,H]=fit($('#cR'));if(H<10)return;const P=pal(),dark=S.theme==='dark',selK=typeof S.scope==='number'?S.scope:-1;g.clearRect(0,0,W,H);
+  const yN=H*.88,yF=H*.50,proj=(pan,d)=>[W/2+pan*(W*.47)*(1-.5*d),yN+(yF-yN)*Math.pow(d,.8)];
+  const dot=(x,y,r,col,a)=>{g.fillStyle=rgba(col,a);g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+  // the floor's beads, the back wall
+  for(let j=0;j<=14;j++){const d=j/14,[x0,y]=proj(-1,d),[x1]=proj(1,d),n=46;for(let i=0;i<=n;i++)dot(x0+(x1-x0)*i/n,y,1-.45*d,P.text,(dark?.20:.30)*(1-.6*d));}
+  {const [xa,ya]=proj(-1,1),[xb]=proj(1,1);for(let y=ya;y>H*.13;y-=7){dot(xa,y,.7,P.text,dark?.10:.16);dot(xb,y,.7,P.text,dark?.10:.16);}for(let x=xa;x<=xb;x+=7)dot(x,H*.13,.7,P.text,dark?.10:.16);}
+  g.font='11px Inter,Segoe UI,sans-serif';g.textBaseline='middle';g.textAlign='center';g.fillStyle=P.off;g.fillText('LISTENER',W/2,H*.935);g.fillText('L',26,H*.935);g.fillText('R',W-26,H*.935);dot(W/2,H*.905,2,P.text,.6);
+  const ell=(x,y,rx,ry,col,a,step)=>{const n=Math.max(12,Math.round((rx+ry)*3.14/(step||5)));for(let i=0;i<n;i++){const u=i/n*6.283;dot(x+Math.cos(u)*rx,y+Math.sin(u)*ry,.9,col,a);}};
+  if(S.page==='FX'){const o=P.obj,a=dark?.55:.7,lab=(s,x,y)=>{g.fillStyle=P.label;g.textAlign='left';g.fillText(s,x,y);};
+    // strings at the back; three panes of glass; the fog and the well on the floor
+    const [sa,sy]=proj(-.55,1),[sb]=proj(.55,1);for(let i=0;i<16;i++){const y=H*.19+i*(sy-H*.19-8)/16;g.fillStyle=rgba(o.strings,(dark?.20:.28)*(S.scope==='strings'?1.8:1));g.fillRect(sa,y,sb-sa,.8);}g.fillStyle=rgba(o.strings,a);g.fillRect(sa,H*.17,1.2,sy-H*.17);g.fillRect(sb,H*.17,1.2,sy-H*.17);lab('STRINGS · KEY',sa+6,H*.165-8);
+    [[-.34,.62,'GLASS 1 · A'],[.08,.66,'GLASS 2 · E'],[.46,.6,'GLASS 3 · I']].forEach(([pn,d,s])=>{const [x,y]=proj(pn,d),rx=58*(1-.4*d),ry=13*(1-.4*d),h=112,aa=a*(S.scope==='glass'?1:.6);ell(x,y,rx,ry,o.glass,aa*.8,6);ell(x,y-h,rx,ry,o.glass,aa*.8,6);g.fillStyle=rgba(o.glass,aa*.4);g.fillRect(x-rx,y-h,.8,h);g.fillRect(x+rx,y-h,.8,h);lab(s,x-rx+4,y-h-12);});
+    {const [x,y]=proj(.2,.36);ell(x,y,150,34,o.fog,a*(S.scope==='fog'?1:.55),6);lab('FOG',x+154,y);}
+    {const [x,y]=proj(-.12,.3);[1,.62,.3].forEach((s,i)=>ell(x,y,92*s,21*s,o.well,a*(S.scope==='well'?1:.6)*(1-.2*i),5));dot(x,y,2.2,o.well,.9);lab('WELL',x-92-36,y);}
+    g.textAlign='center';}
+  // each layer: its route, the line down to the floor, its light, its grains
+  LAY.forEach((L,k)=>{const c=P.layers[k],dim=selK>=0&&selK!==k?.3:1,am=L.a/100,hgt=34+k*30;
+    const at=u=>{let pan=L.pan,d=L.dist,up=0;if(L.m==='Orbit'){pan+=.30*am*Math.cos(u);d+=.22*am*Math.sin(u);}else if(L.m==='Swing')pan+=.36*am*Math.sin(u);else if(L.m==='Drift')pan+=.42*am*((u/6.283)%1-.5);else if(L.m==='Breathe')up=46*am*Math.sin(u);const [x,y]=proj(pan,d);return [x,y-hgt-up,y];};
+    if(L.a&&S.page==='SPACE')for(let i=0;i<54;i++){const [x,y]=at(i/54*6.283);dot(x,y,.8,c,(dark?.5:.6)*dim*(selK===k?1:.6));}
+    const u=t*(.5+k*.07)*(sounding>.3?1:.15)+k,[x,y,fy]=at(u);
+    for(let yy=y+6;yy<fy;yy+=5)dot(x,yy,.6,c,(dark?.3:.4)*dim);dot(x,fy,1.6,c,(dark?.45:.5)*dim);
+    const lit=(.35+.65*sounding)*dim;
+    if(dark){g.globalCompositeOperation='lighter';const r=g.createRadialGradient(x,y,0,x,y,22);r.addColorStop(0,rgba(c,.6*lit));r.addColorStop(1,rgba(c,0));g.fillStyle=r;g.fillRect(x-22,y-22,44,44);g.globalCompositeOperation='source-over';dot(x,y,2.6,'#FFFFFF',.95*lit);}
+    else{const r=g.createRadialGradient(x,y,0,x,y,18);r.addColorStop(0,rgba(c,.5*lit));r.addColorStop(1,rgba(c,0));g.fillStyle=r;g.fillRect(x-18,y-18,36,36);dot(x,y,3,'#141210',.95*Math.max(lit,.5*dim));}
+    if(selK===k)ell(x,y,13,13,c,.9,4);
+    g.fillStyle=rgba(P.text,.85*dim);g.font='12px Inter,Segoe UI,sans-serif';g.fillText(String(k+1),x+15,y-10);
+    if(S.sound&&Math.random()<dt*14)dust.push({x:x+(Math.random()-.5)*46,y:y+(Math.random()-.5)*30,k,born:t,life:.3+Math.random()*.5});});
+  dust=dust.filter(o=>t-o.born<o.life);
+  for(const o of dust){const e=Math.sin(Math.PI*(t-o.born)/o.life)*(selK>=0&&selK!==o.k?.3:1),c=P.layers[o.k];
+    if(dark){g.globalCompositeOperation='lighter';dot(o.x,o.y,3.4,c,.28*e);dot(o.x,o.y,1.2,'#FFFFFF',.9*e);g.globalCompositeOperation='source-over';}else{dot(o.x,o.y,3.6,c,.30*e);dot(o.x,o.y,1.3,'#141210',.9*e);}}
+  g.textAlign='left';}
+function frame(now){if(window.__hold){requestAnimationFrame(frame);return;}const t=now/1000,dt=Math.min(.05,t-last);last=t;sounding+=((S.sound?1:0)-sounding)*Math.min(1,dt*(S.sound?12:3));drawRoom(t,dt);requestAnimationFrame(frame);}
+drawTop();drawPanel();marks();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

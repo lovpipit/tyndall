@@ -1,0 +1,147 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>样张：A / B 两条轨道</title>
+<style>
+body{margin:0;background:#070708;color:#8E8A84;font:12px Inter,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:18px auto 40px;padding:0 20px}
+.review{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;border-radius:10px;background:#111114;color:#b8b4ae;font-size:13px}
+.review button{background:transparent;color:#b8b4ae;border:0.5px solid #4A4845;border-radius:8px;padding:5px 12px;font-size:13px;cursor:pointer}
+.review button:hover{color:#E9E6E1;border-color:#8E8A84}
+.review button.on{color:#E9E6E1;border-color:#FFD8B7}
+#cv{display:block;width:100%;user-select:none}
+.ctl{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:12px 4px 0;font-size:12px}
+.ctl label{color:#8E8A84;letter-spacing:1px;text-transform:uppercase;font-size:11px}
+.ctl input[type=range]{width:200px;accent-color:#FFD8B7}
+.ctl b{color:#E9E6E1;font-weight:400;font-variant-numeric:tabular-nums}
+.notes{margin-top:18px;color:#8E8A84;font-size:13px;line-height:1.8;max-width:1000px}
+.notes b{color:#E9E6E1;font-weight:500}
+.notes td{padding:3px 14px 3px 0;vertical-align:top}
+.notes td:first-child{color:#E9E6E1;white-space:nowrap}
+</style></head><body><div class="wrap">
+<div class="review"><span>样张：A / B 两条轨道，每条可放多段素材。</span>
+<button id="play" class="on">播放</button><button id="addA">A 轨加一段</button><button id="addB">B 轨加一段</button><button id="reset">回到初始</button>
+<span style="margin-left:auto;color:#77736d">拖片段移动 · 拖边缘伸缩 · Alt+拖边缘裁剪 · 双击复原 · 右键删除 · 点空白处移动播放头</span></div>
+<canvas id="mini" style="display:block;width:100%;height:46px;margin-bottom:10px;cursor:pointer"></canvas>
+<canvas id="cv"></canvas>
+<div class="ctl">
+<label>Position</label><input id="pos" type="range" min="0" max="100" step="0.1" value="10"><b id="posOut"></b>
+<label style="margin-left:14px">A / B</label><input id="mix" type="range" min="0" max="100" step="1" value="50"><b id="mixOut"></b>
+</div>
+<div class="ctl"><span id="now" style="color:#E9E6E1"></span></div>
+<div class="notes"><table>
+<tr><td>最上方的预览条（新）</td><td>一条 46 px 高的小条，横轴是整条时间线：上半是 A 轨、下半是 B 轨，每段素材画成它自己的波形（A 暖光、B 冷光），片段之间的空白一眼就看得出；交叉淡化的地方两段波形叠在一起。一道细光标出播放头。点一下就把 Position 放到那里。轨道以后能放大、滚动时，预览条上再框出窗口正看着的那一段。</td></tr>
+<tr><td>两条轨道，共用一条时间线</td><td>上面是 A 轨，下面是 B 轨，时间线从 0 秒到最晚结束的片段。Position 的 0–100 % 就是这一整段，播放头（那道光）同时扫过两条轨道。</td></tr>
+<tr><td>放进来</td><td>把素材拖到哪条轨道、哪个时间，就从那里放下，保持原长（1.00×）。拖到已有片段上面也可以，重叠的部分自动交叉淡化。</td></tr>
+<tr><td>同一轨道里重叠</td><td>前一段淡出、后一段淡入，等功率，整个重叠区就是淡化的长度（片段上画出交叉的两条曲线）。重叠拉得越长，过渡越慢。</td></tr>
+<tr><td>两条轨道之间</td><td>两条都有声音的地方按 A / B 比例混合；只有一条有声音时全部由它出，音量不掉；都没有就没有声音、也没有光。下面一行显示此刻每段实际出多少。</td></tr>
+<tr><td>拖动 / 伸缩 / 裁剪</td><td>拖中间移动（靠近开头和其他片段头尾时轻轻吸住）；拖边缘伸缩，变长读得慢、变短读得快，音高不变；按住 Alt 拖边缘只用素材的一部分。双击复原，右键删除。</td></tr>
+<tr><td>不变的</td><td>每层播放头的偏移、速度、冻结、Global sync 都在共用时间线上走；颗粒、光束、微珠、色温和现在一样。这里只演示逻辑和操作，正式视觉沿用现在的树脂窗口。</td></tr>
+</table></div>
+</div>
+<script>
+const cv=document.getElementById('cv'),c=cv.getContext('2d');
+let W=1080,H=430,dpr=1;
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgba=(col,a)=>'rgba('+col.map(v=>Math.round(v)).join(',')+','+Math.max(0,Math.min(1,a)).toFixed(3)+')';
+const PAPER=hx('#E9E6E1'),SMOKE=hx('#8E8A84'),ASH=hx('#4A4845'),TUNG=hx('#FFD8B7'),WARM=hx('#FFC48C'),COOL=hx('#C4D6FF');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const LIB=[{name:'partials',len:4.0},{name:'pad texture',len:6.5},{name:'vox breath',len:3.2},{name:'bell cloud',len:5.0},{name:'strings',len:7.0}];
+let tracks,nextSrc=2,seedN=1;
+function clipOf(src,start){return{src,start,len:src.len,from:0,to:src.len,seed:seedN++}}
+function initial(){tracks={A:[clipOf(LIB[0],0),clipOf(LIB[2],3.0)],B:[clipOf(LIB[1],0.5)]};nextSrc=3}
+initial();
+const texCache={};
+function tex(cl){if(texCache[cl.seed])return texCache[cl.seed];let s=cl.seed*7919+13;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};const rows=[];for(let i=0;i<60;i++)rows.push({y:r(),t0:r()*cl.src.len,l:0.2+r()*1.5,a:0.2+r()*0.6});return texCache[cl.seed]=rows}
+function span(){let e=1;for(const k of['A','B'])for(const cl of tracks[k])e=Math.max(e,cl.start+cl.len);return e}
+let playing=true,pos=0.05,t0=performance.now(),drag=null,hover=null;
+function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=Math.round(W*0.42);cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0)}
+window.addEventListener('resize',resize);
+const lane={x:70,w:0,top:[0,0],h:0};
+function layout(){lane.w=W-90;lane.h=(H-60)/2-8;lane.top=[40,40+lane.h+16]}
+let shownSpan=span();
+const tx=t=>lane.x+t/shownSpan*lane.w, xt=x=>(x-lane.x)/lane.w*shownSpan;
+// Each clip's gain at time t within its track: equal-power crossfades over overlaps with the clips before / after it.
+function gainsAt(k,t){const list=tracks[k].slice().sort((a,b)=>a.start-b.start);const out=new Map();
+list.forEach((cl,i)=>{if(t<cl.start||t>cl.start+cl.len)return;let g=1;
+for(let j=0;j<list.length;j++){if(j===i)continue;const o=list[j];const a=Math.max(cl.start,o.start),b=Math.min(cl.start+cl.len,o.start+o.len);if(b<=a||t<a||t>b)continue;
+const u=(t-a)/(b-a);const later=cl.start>o.start||(cl.start===o.start&&j<i);g*=later?Math.sin(u*Math.PI/2):Math.cos(u*Math.PI/2)}
+out.set(cl,g)});return out}
+function readAt(cl,t){const u=(t-cl.start)/cl.len;return cl.from+u*(cl.to-cl.from)}
+function draw(now){layout();shownSpan+=(span()-shownSpan)*0.2;c.clearRect(0,0,W,H);
+c.font='11px Inter,"Segoe UI",system-ui,sans-serif';
+const sp=shownSpan,step=sp>12?2:sp>5?1:0.5;
+for(let t=0;t<=sp+1e-6;t+=step){const x=tx(t);c.fillStyle=rgba(SMOKE,0.8);c.fillText(t.toFixed(step<1?1:0)+' s',x-8,24);c.fillStyle=rgba(ASH,0.5);c.fillRect(x,30,1,H-40)}
+const tNow=pos*span();
+const g={A:gainsAt('A',tNow),B:gainsAt('B',tNow)};
+['A','B'].forEach((k,i)=>{const y=lane.top[i],h=lane.h,tint=k==='A'?WARM:COOL;
+c.fillStyle='#0b0b0d';c.beginPath();c.roundRect(lane.x,y,lane.w,h,8);c.fill();
+c.fillStyle=rgba(SMOKE,0.9);c.fillText(k,lane.x-26,y+h/2+4);
+const list=tracks[k].slice().sort((a,b)=>a.start-b.start);
+list.forEach(cl=>{const x0=tx(cl.start),x1=tx(cl.start+cl.len);
+c.save();c.beginPath();c.roundRect(x0,y+4,x1-x0,h-8,6);c.clip();
+c.fillStyle='rgba(22,22,26,0.92)';c.fillRect(x0,y+4,x1-x0,h-8);
+for(const r of tex(cl)){const s0=Math.max(cl.from,r.t0),s1=Math.min(cl.to,r.t0+r.l);if(s1<=s0)continue;
+const ax=x0+(s0-cl.from)/(cl.to-cl.from)*(x1-x0),bx=x0+(s1-cl.from)/(cl.to-cl.from)*(x1-x0);c.fillStyle=rgba(tint,0.1+0.22*r.a);c.fillRect(ax,y+22+r.y*(h-30),bx-ax,1.2)}
+const gain=g[k].get(cl);
+if(gain!==undefined&&gain>0.001){const px=tx(tNow);const gr=c.createLinearGradient(px-26,0,px+26,0);gr.addColorStop(0,rgba(tint,0));gr.addColorStop(0.5,rgba(tint,0.4*gain));gr.addColorStop(1,rgba(tint,0));c.fillStyle=gr;c.fillRect(px-26,y+4,52,h-8);
+for(let j=0;j<Math.round(16*gain);j++){const gx=px+(Math.random()-0.5)*40,gy=y+22+Math.random()*(h-30);c.fillStyle=rgba(PAPER,(0.5+0.5*Math.random())*gain);c.fillRect(gx-3,gy,6,1)}}
+c.restore();
+const hot=hover&&hover.cl===cl;
+c.strokeStyle=rgba(hot?TUNG:ASH,hot?0.8:0.9);c.lineWidth=hot?1:0.7;c.beginPath();c.roundRect(x0+0.5,y+4.5,x1-x0-1,h-9,6);c.stroke();
+for(const side of['l','r']){const ex=side==='l'?x0:x1;const on=hover&&hover.cl===cl&&hover.part===side;c.fillStyle=rgba(on?TUNG:SMOKE,on?0.95:0.35);c.fillRect(ex-(side==='l'?0:3),y+h/2-14,3,28)}
+const speed=(cl.to-cl.from)/cl.len,trim=cl.from>0.001||cl.to<cl.src.len-0.001;
+c.fillStyle=rgba(PAPER,0.95);c.save();c.beginPath();c.rect(x0,y,x1-x0,h);c.clip();c.fillText(cl.src.name+'  '+cl.len.toFixed(2)+' s  ×'+speed.toFixed(2)+(trim?'  裁剪':''),x0+8,y+18);c.restore()});
+// the crossfades: an X over each overlap
+for(let a=0;a<list.length;a++)for(let b=a+1;b<list.length;b++){const p=list[a],q=list[b];const s=Math.max(p.start,q.start),e=Math.min(p.start+p.len,q.start+q.len);if(e<=s)continue;
+const xs=tx(s),xe=tx(e),top=y+26,bot=y+h-8;c.fillStyle=rgba(TUNG,0.05);c.fillRect(xs,y+4,xe-xs,h-8);c.strokeStyle=rgba(TUNG,0.7);c.lineWidth=1;
+c.beginPath();for(let i2=0;i2<=24;i2++){const u=i2/24,xx=xs+(xe-xs)*u;const yy=bot-(bot-top)*Math.cos(u*Math.PI/2);i2?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke();
+c.beginPath();for(let i2=0;i2<=24;i2++){const u=i2/24,xx=xs+(xe-xs)*u;const yy=bot-(bot-top)*Math.sin(u*Math.PI/2);i2?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke();
+c.fillStyle=rgba(TUNG,0.9);c.fillText('交叉 '+(e-s).toFixed(2)+' s',xs+4,bot-4)}});
+const px=tx(tNow);const anyA=[...g.A.values()].some(v=>v>0.001),anyB=[...g.B.values()].some(v=>v>0.001);
+c.fillStyle=rgba(PAPER,anyA||anyB?0.85:0);c.fillRect(px-0.5,lane.top[0],1,lane.top[1]+lane.h-lane.top[0]);
+const m=+document.getElementById('mix').value/100,eff=anyA&&anyB?m:anyB?1:anyA?0:null;
+const parts=[];for(const k of['A','B'])for(const [cl,gg] of g[k])if(gg>0.001)parts.push(k+' '+cl.src.name+' '+Math.round(100*gg*gg*(k==='A'?1-eff:eff))+' %');
+document.getElementById('now').textContent=eff===null?'此刻：两条轨道都空，没有声音':'此刻各段出声（功率）：'+parts.join('  ·  ')+(anyA&&anyB?'':'   （只有 '+(anyA?'A':'B')+' 轨有声音，全部由它出）');
+document.getElementById('posOut').textContent=(pos*100).toFixed(1)+' %  ('+tNow.toFixed(2)+' s)';
+document.getElementById('mixOut').textContent=Math.round(m*100)+' % B';
+if(playing&&!drag){pos+=(now-t0)/1000/span()*0.6;if(pos>1)pos-=1;document.getElementById('pos').value=(pos*100).toFixed(1)}
+t0=now;requestAnimationFrame(draw)}
+function hit(x,y){for(const [i,k] of[[0,'A'],[1,'B']]){const yt=lane.top[i];if(y<yt||y>yt+lane.h)continue;const list=tracks[k].slice().sort((a,b)=>b.start-a.start);
+for(const cl of list){const x0=tx(cl.start),x1=tx(cl.start+cl.len);if(Math.abs(x-x1)<6&&y>yt)return{k,cl,part:'r'};if(Math.abs(x-x0)<6)return{k,cl,part:'l'}}
+for(const cl of list){const x0=tx(cl.start),x1=tx(cl.start+cl.len);if(x>x0&&x<x1)return{k,cl,part:'body'}}return{k,cl:null,part:'lane'}}return null}
+function snapPts(cl){const p=[0];for(const k of['A','B'])for(const o of tracks[k])if(o!==cl)p.push(o.start,o.start+o.len);return p}
+cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+if(!drag){hover=hit(x,y);if(hover&&!hover.cl)hover=null;cv.style.cursor=hover?(hover.part==='body'?'grab':'ew-resize'):'default';return}
+const cl=drag.cl,dt=(x-drag.x0)/lane.w*drag.span;
+if(drag.mode==='move'){let s=Math.max(0,drag.c.start+dt);for(const p of snapPts(cl)){if(Math.abs(tx(s)-tx(p))<6)s=p;else if(Math.abs(tx(s+cl.len)-tx(p))<6)s=p-cl.len}cl.start=Math.max(0,s)}
+else if(drag.mode==='stretch'){if(drag.part==='r')cl.len=Math.max(0.2,drag.c.len+dt);else{const end=drag.c.start+drag.c.len;const s=clamp(drag.c.start+dt,0,end-0.2);cl.start=s;cl.len=end-s}}
+else{const rate=(drag.c.to-drag.c.from)/drag.c.len;if(drag.part==='r'){cl.to=clamp(drag.c.to+dt*rate,drag.c.from+0.2,cl.src.len);cl.len=(cl.to-cl.from)/rate}else{const end=drag.c.start+drag.c.len;cl.from=clamp(drag.c.from+dt*rate,0,drag.c.to-0.2);cl.len=(cl.to-cl.from)/rate;cl.start=Math.max(0,end-cl.len)}}});
+cv.addEventListener('mousedown',e=>{if(e.button!==0)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const h=hit(x,y);
+if(!h||!h.cl){if(y>lane.top[0]&&y<lane.top[1]+lane.h){pos=clamp(xt(x)/span(),0,1);document.getElementById('pos').value=(pos*100).toFixed(1)}return}
+drag={cl:h.cl,part:h.part,mode:h.part==='body'?'move':(e.altKey?'trim':'stretch'),x0:x,c:{...h.cl},span:shownSpan}});
+window.addEventListener('mouseup',()=>{drag=null});
+cv.addEventListener('dblclick',e=>{const r=cv.getBoundingClientRect();const h=hit(e.clientX-r.left,e.clientY-r.top);if(h&&h.cl){h.cl.len=h.cl.src.len;h.cl.from=0;h.cl.to=h.cl.src.len}});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();const r=cv.getBoundingClientRect();const h=hit(e.clientX-r.left,e.clientY-r.top);if(h&&h.cl)tracks[h.k]=tracks[h.k].filter(c2=>c2!==h.cl)});
+const add=k=>{const src=LIB[nextSrc%LIB.length];nextSrc++;let end=0;for(const cl of tracks[k])end=Math.max(end,cl.start+cl.len);tracks[k].push(clipOf(src,Math.max(0,end-1.0)))};
+document.getElementById('addA').onclick=()=>add('A');document.getElementById('addB').onclick=()=>add('B');
+document.getElementById('pos').oninput=e=>{pos=+e.target.value/100};
+document.getElementById('play').onclick=e=>{playing=!playing;e.target.classList.toggle('on',playing);e.target.textContent=playing?'播放':'暂停'};
+document.getElementById('reset').onclick=()=>initial();
+resize();requestAnimationFrame(draw);
+
+const mc=document.getElementById('mini'),mx=mc.getContext('2d');
+function waveOf(cl,n){let s=cl.seed*977+5;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};const out=[];let env=0.4;for(let i=0;i<n;i++){env+=(r()-0.5)*0.25;env=Math.max(0.12,Math.min(0.95,env));out.push(env*(0.6+0.4*r()))}return out}
+const waveCache={};
+function drawMini(){const r=mc.getBoundingClientRect();const d=window.devicePixelRatio||1;if(mc.width!==Math.round(r.width*d)){mc.width=Math.round(r.width*d);mc.height=Math.round(46*d)}
+mx.setTransform(d,0,0,d,0,0);const w=r.width,h=46;mx.clearRect(0,0,w,h);mx.fillStyle='#0b0b0d';mx.beginPath();mx.roundRect(0,0,w,h,6);mx.fill();
+const sp=span();const X=t=>8+t/sp*(w-16);
+['A','B'].forEach((k,i)=>{const y0=4+i*20,lh=17,tint=k==='A'?WARM:COOL;
+for(const cl of tracks[k]){const x0=X(cl.start),x1=X(cl.start+cl.len);const key=cl.seed;if(!waveCache[key])waveCache[key]=waveOf(cl,400);const wv=waveCache[key];
+const g=gainsAt(k,0);mx.fillStyle=rgba(tint,0.10);mx.fillRect(x0,y0,x1-x0,lh);
+mx.beginPath();for(let px=0;px<=x1-x0;px++){const u=px/Math.max(1,x1-x0);const sf=(cl.from+u*(cl.to-cl.from))/cl.src.len;const v=wv[Math.min(399,Math.floor(sf*399))];const yy=y0+lh/2-v*lh/2;px?mx.lineTo(x0+px,yy):mx.moveTo(x0+px,yy)}
+for(let px=Math.floor(x1-x0);px>=0;px--){const u=px/Math.max(1,x1-x0);const sf=(cl.from+u*(cl.to-cl.from))/cl.src.len;const v=wv[Math.min(399,Math.floor(sf*399))];mx.lineTo(x0+px,y0+lh/2+v*lh/2)}
+mx.closePath();mx.fillStyle=rgba(tint,0.55);mx.fill()}
+mx.fillStyle=rgba(SMOKE,0.8);mx.font='10px Inter,system-ui';});
+const px=X(pos*sp);mx.fillStyle=rgba(PAPER,0.9);mx.fillRect(px-0.5,2,1,h-4);
+requestAnimationFrame(drawMini)}
+mc.addEventListener('mousedown',e=>{const r=mc.getBoundingClientRect();pos=Math.max(0,Math.min(1,(e.clientX-r.left-8)/(r.width-16)));document.getElementById('pos').value=(pos*100).toFixed(1)});
+requestAnimationFrame(drawMini);
+</script></body></html>

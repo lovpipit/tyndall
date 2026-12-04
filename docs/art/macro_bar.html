@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · 宏常驻在下方 + 更快的解绑（样张，2026-11-25）</title>
+<style>
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#19191b;color:#b9b5ae;font:13px/1.5 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.page{width:1240px;margin:18px auto 60px}
+h1{font-size:17px;font-weight:600;color:#eeebe6;margin:0 0 6px}
+.cap{margin:0 0 12px;max-width:1150px}
+.cap b{color:#eeebe6;font-weight:600}
+.ctl{display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.ctl button{font:13px Inter,"Microsoft YaHei",system-ui;color:#b9b5ae;background:#26262a;border:1px solid #38383d;border-radius:7px;padding:5px 11px;cursor:pointer}
+.ctl button.on{color:#19191b;background:#eeebe6;border-color:#eeebe6}
+.say{min-height:44px;margin:0 0 10px;color:#d8d4cd;max-width:1150px}
+.ed{--bg:#070708;--text:#E9E6E1;--label:#A9A59E;--off:#6E6A64;--acc:#FFD8B7;--A:#FFC894;--B:#CBDCFF;--well:#0c0c0e;--edge:#232327;
+  position:relative;width:1200px;height:740px;background:var(--bg);border:1px solid #333338;border-radius:8px;overflow:hidden;color:var(--label);user-select:none}
+.top{position:absolute;left:0;top:0;right:0;height:44px;display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:1px solid var(--edge)}
+.top .nm{color:var(--text);font-weight:600}
+.tabs{display:flex;gap:14px}.tabs span{color:var(--off)}.tabs span.on{color:var(--text)}
+.strip{position:absolute;left:86px;width:834px;height:41px;background:var(--well);border-radius:7px}
+.strip i{position:absolute;top:8px;bottom:8px;width:1px}
+.body{position:absolute;left:18px;right:18px;top:160px;height:500px;border-top:1px solid var(--edge)}
+.sec{position:absolute;color:var(--off);font-size:11px;letter-spacing:.08em}
+.k{position:absolute;width:64px;text-align:center;font-size:12px}
+.k svg{display:block;margin:0 auto}
+.k .v{color:var(--off);font-size:11px}
+.k.dim{opacity:.35}
+.k .tagm{position:absolute;right:2px;top:-4px;font-size:10px;color:#19191b;background:var(--acc);border-radius:6px;padding:0 4px;display:none}
+.k.held .tagm{display:block}
+.bar{position:absolute;left:0;right:0;bottom:0;height:60px;border-top:1px solid var(--edge);background:linear-gradient(#0d0d10,#08080a);display:flex;align-items:center;padding:0 14px;gap:6px}
+.bar .t{color:var(--off);font-size:11px;letter-spacing:.08em;width:56px}
+.m{position:relative;width:132px;height:48px;border-radius:9px;display:flex;align-items:center;gap:6px;padding:0 6px;cursor:default}
+.m:hover,.m.hot{background:#141418}
+.m.linking{background:#22201d;box-shadow:inset 0 0 0 1px var(--acc)}
+.m .nm2{color:var(--text);font-size:12px;line-height:1.2}
+.m .val{color:var(--off);font-size:11px}
+.m .lk{position:absolute;right:6px;top:6px;font-size:10px;padding:0 5px;border-radius:5px;border:1px solid #3a3a40;color:var(--label)}
+.m.linking .lk{background:var(--acc);color:#19191b;border-color:var(--acc)}
+.m .cnt{position:absolute;right:6px;bottom:5px;font-size:10px;color:var(--off);border-bottom:1px dotted var(--off);cursor:pointer}
+.side{position:absolute;right:14px;bottom:14px;color:var(--off);font-size:11px}
+.menu{position:absolute;background:#1d1d21;border:1px solid #3a3a40;border-radius:8px;padding:4px 0;min-width:230px;box-shadow:0 8px 20px rgba(0,0,0,.6);display:none;font-size:12px;color:var(--label);z-index:5}
+.menu div{padding:5px 12px}.menu div.h{color:var(--text)}.menu div.sep{border-top:1px solid #303035;padding:0;margin:4px 0}
+.menu div.on{background:#2a2824;color:var(--text)}
+.pop{position:absolute;background:#1d1d21;border:1px solid #3a3a40;border-radius:8px;padding:8px 10px;width:250px;box-shadow:0 8px 20px rgba(0,0,0,.6);display:none;font-size:12px;z-index:5}
+.pop .row{display:flex;align-items:center;gap:8px;padding:3px 0}.pop .row span:first-child{color:var(--text);flex:1}
+.pop .x{color:var(--off);cursor:pointer;padding:0 4px;border-radius:4px}.pop .x:hover{color:#19191b;background:var(--acc)}
+.band{position:absolute;left:0;right:0;top:0;height:3px;background:var(--acc);display:none}
+.frame{position:absolute;inset:0;border:1px solid var(--acc);border-radius:8px;pointer-events:none;display:none}
+ul.notes{margin:14px 0 0;padding-left:20px;max-width:1150px}ul.notes li{margin:5px 0}ul.notes b{color:#eeebe6;font-weight:600}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>宏常驻在下方 + 更快的解绑（样张）</h1>
+<p class="cap">专业模式的窗口<b>多出 60 px 高的一条</b>（1200 × 680 → 1200 × 740），八个宏一直在最下面，任何一页都能看、能拧、能关联、能解绑；各页本身不动。MOD 页原来那一排宏收掉（名字、范围在这条上改）。下面的按钮切换几种状态。</p>
+<div class="ctl">
+  <button data-s="idle" class="on">平时</button>
+  <button data-s="hover">鼠标停在宏 4 上</button>
+  <button data-s="link">按宏 4 的 Link：关联中</button>
+  <button data-s="menu">右键一个被带着的控件</button>
+  <button data-s="list">点宏 4 下面的"2 个"</button>
+</div>
+<div class="say" id="say"></div>
+<div class="ed" id="ed">
+  <div class="band" id="band"></div><div class="frame" id="frame"></div>
+  <div class="top"><span class="nm">Tyndall</span><span style="color:var(--off)">Color Bass</span>
+    <div class="tabs"><span class="on">MAIN</span><span>SPACE · FX</span><span>VOICE</span><span>MOD</span></div></div>
+  <div class="strip" style="top:56px"><i style="left:120px;background:var(--A)"></i><i style="left:310px;background:var(--A)"></i><i style="left:500px;background:var(--A)"></i></div>
+  <div class="strip" style="top:105px"><i style="left:200px;background:var(--B)"></i><i style="left:420px;background:var(--B)"></i></div>
+  <div class="body">
+    <div class="sec" style="left:8px;top:12px">PLAYHEAD</div>
+    <div class="sec" style="left:520px;top:12px">GRAINS</div>
+    <div class="sec" style="left:8px;top:200px">LAYERS · 各页原样，这里只画几个控件示意</div>
+  </div>
+  <div id="knobs"></div>
+  <div class="bar" id="bar"><span class="t">MACROS</span></div>
+  <div class="menu" id="menu"></div>
+  <div class="pop" id="pop"></div>
+</div>
+<ul class="notes">
+  <li><b>每个宏一格</b>：小旋钮（拧它、双击回预设值，和现在一样）、名字（双击改名）、右上 <b>Link</b>（按下进入关联：去拧任何控件，拧到的两头就是范围，再按一次结束）、右下 <b>"N 个"</b>（它带着几个控件）。</li>
+  <li><b>鼠标停在一个宏上</b>：当前页上它带着的控件亮起来、角上标"M4"，别的变暗——一眼看出它管什么。</li>
+  <li><b>解绑，三种都行</b>：① <b>右键</b>任何被带着的控件 → "从宏 4 解开"；② <b>点"N 个"</b> → 弹出它带着的列表，每行一个 ×；③ 关联中（Link 亮着）<b>再拧一下已经被它带着的控件</b> → 重新定范围（这条现在就有）。①② 是新的，现在只能去 MOD 页点宏的数字、在路由区点 ×。</li>
+  <li><b>简单模式不变</b>：它本来就一直显示 8 个宏；右键解开、"N 个"列表两种方法也在简单模式里一样能用。</li>
+  <li><b>要你定</b>：窗口加高 60 px（最省事，各页不动；小屏上可以用现有的缩放把整个窗口缩小）——还是保持 680 高、把各页往上挤（每页都要重排，工作量大很多）。样张按加高画。</li>
+</ul>
+</div>
+<script>
+const macros=[["Position","0 %",1],["Rate","1 beat",1],["Speed","1.0 x",2],["Shape","15 %",2],["Color","50 %",6],["Grit","0 %",2],["Spread","0 %",5],["A / B","0 %",6]];
+const knobs=[["Position",40,190,"12 %",[0]],["Speed",120,190,"1.0 x",[2]],["Spray",200,190,"0.01 s",[]],["Snap",280,190,"100 %",[]],
+             ["Shape",560,190,"0.15",[3]],["Density",640,190,"7.2",[3]],["Length",720,190,"1.4",[2]],["Release",800,190,"0.15 s",[]]];
+const hold3=[3];
+function ring(v,col,held){const a0=-225,a1=45,r=17,cx=22,cy=22,ang=a0+(a1-a0)*v;const p=(a)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+ const [x0,y0]=p(a0),[x1,y1]=p(ang),[xe,ye]=p(a1);const big=(ang-a0)>180?1:0,bigE=(a1-a0)>180?1:0;
+ return `<svg width="44" height="44"><path d="M${x0} ${y0} A${r} ${r} 0 ${bigE} 1 ${xe} ${ye}" stroke="#26262b" stroke-width="3" fill="none"/>`+
+ `<path d="M${x0} ${y0} A${r} ${r} 0 ${big} 1 ${x1} ${y1}" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round"/>`+
+ `<circle cx="22" cy="22" r="11" fill="#1a1a1e" stroke="${held?'var(--acc)':'#2d2d33'}"/><circle cx="${x1}" cy="${y1}" r="2.6" fill="#E9E6E1"/></svg>`}
+function draw(state){
+ const ed=document.getElementById('ed');
+ let h='';knobs.forEach(([n,x,y,v,ms],i)=>{
+   const held=ms.includes(3)&&(state==='hover'||state==='link'||state==='menu');
+   const dim=(state==='hover')&&!ms.includes(3);
+   h+=`<div class="k${held?' held':''}${dim?' dim':''}" style="left:${x}px;top:${y}px" data-i="${i}">${ring(0.15+0.1*i,'var(--acc)',held)}<div>${n}</div><div class="v">${ms.length?'macro '+(ms[0]+1):v}</div><span class="tagm">M4</span></div>`});
+ document.getElementById('knobs').innerHTML=h;
+ let b='<span class="t">MACROS</span>';
+ macros.forEach(([n,v,c],i)=>{const cls=(i===3&&state==='link')?' linking':(i===3&&(state==='hover'||state==='list'))?' hot':'';
+   b+=`<div class="m${cls}">${ring([0,.43,.67,.15,.5,0,0,0][i],'var(--acc)',false)}<div><div class="nm2">${n}</div><div class="val">${v}</div></div><span class="lk">Link</span><span class="cnt">${c} 个</span></div>`});
+ document.getElementById('bar').innerHTML=b;
+ document.getElementById('band').style.display=state==='link'?'block':'none';
+ document.getElementById('frame').style.display=state==='link'?'block':'none';
+ const menu=document.getElementById('menu'),pop=document.getElementById('pop');
+ menu.style.display=state==='menu'?'block':'none';pop.style.display=state==='list'?'block':'none';
+ if(state==='menu'){menu.style.left='600px';menu.style.top='260px';
+   menu.innerHTML='<div class="h">Shape · 被宏 4 "Shape" 带着</div><div class="sep"></div><div class="on">从宏 4 解开</div><div>宏 4 的范围两头对调</div><div>暂时自己拧（不解开）</div><div class="sep"></div><div>接到宏…</div><div>调制…</div>';}
+ if(state==='list'){pop.style.left='420px';pop.style.top='560px';
+   pop.innerHTML='<div style="color:var(--off);margin-bottom:4px">宏 4 "Shape" 带着</div><div class="row"><span>Shape</span><span style="color:var(--off)">0.04 → 0.75</span><span class="x">×</span></div><div class="row"><span>Density</span><span style="color:var(--off)">8 → 3</span><span class="x">×</span></div>';}
+ const says={idle:'平时：最下面一条，八个宏一直在。拧、双击回预设值、双击名字改名都在这里。',
+  hover:'鼠标停在宏 4 "Shape" 上：这一页上它带着的 Shape 和 Density 亮起来、标"M4"，别的变暗。',
+  link:'按了宏 4 的 Link：顶上一条亮带、窗口一圈亮边（和现在的关联一样）。去任何一页拧控件，拧过的范围就接到宏 4；再按 Link 结束。',
+  menu:'右键一个被带着的控件：第一行就是"从宏 4 解开"，一下解掉。',
+  list:'点宏 4 下面的"2 个"：它带着的都列出来，每行一个 ×。'};
+ document.getElementById('say').textContent=says[state];
+}
+document.querySelectorAll('.ctl button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.ctl button').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw(b.dataset.s)});
+draw('idle');
+</script>
+</body>
+</html>

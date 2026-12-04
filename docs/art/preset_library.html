@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · 预设库：Factory / Artists / Yours，类型 + 风格筛选，每个预设带用法备注（样张，2026-11-23）</title>
+<style>
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#19191b;color:#b9b5ae;font:13px/1.5 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.page{width:1366px;margin:18px auto 60px}
+h1{font-size:17px;font-weight:600;color:#eeebe6;margin:0 0 6px}
+h2{font-size:15px;font-weight:600;color:#eeebe6;margin:26px 0 6px}
+.cap{margin:0 0 12px;max-width:1150px}
+.cap b,.legend b{color:#eeebe6;font-weight:600}
+.ctl{display:flex;gap:18px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.ctl .g{display:inline-flex;align-items:center;gap:8px}
+.ctl button{font:13px Inter,"Microsoft YaHei",system-ui;color:#b9b5ae;background:#26262a;border:1px solid #38383d;border-radius:7px;padding:5px 11px;cursor:pointer}
+.ctl button.on{color:#19191b;background:#eeebe6;border-color:#eeebe6}
+.screen{width:1366px;height:768px;background:#101012;border:1px solid #333338;border-radius:8px;position:relative}
+.screen .host{position:absolute;left:83px;top:36px;width:1200px;height:24px;background:#2a2a2e;border-radius:6px 6px 0 0;color:#8d8983;font-size:12px;padding:3px 10px}
+.legend{margin:16px 0 0;padding-left:20px;max-width:1150px}
+.legend li{margin:6px 0}
+
+.ed{position:absolute;left:83px;top:60px;width:1200px;height:680px;overflow:hidden;background:var(--bg);color:var(--label);font-size:13px;user-select:none}
+.ed[data-theme=dark]{--bg:#070708;--text:#E9E6E1;--label:#A9A59E;--off:#6E6A64;--hint:#5d5a55;--acc:#FFD8B7;
+  --c1:#050506;--c2:#08080A;--cin:#000;--cedge:rgba(0,0,0,.6);--lip:rgba(255,255,255,.05);
+  --k1:#202025;--k2:#151518;--k3:#0E0E10;--hi:rgba(255,255,255,.13);--sh:rgba(0,0,0,.6);--ln1:rgba(0,0,0,.85);--glow:0 0 6px var(--acc);--A:#FFC894;--B:#CBDCFF;--rise:rgba(255,216,183,.10)}
+.ed[data-theme=light]{--bg:#E6E3DD;--text:#1D1B19;--label:#514C46;--off:#8E8982;--hint:#9a958e;--acc:#1D1B19;
+  --c1:#CCC8C1;--c2:#D5D2CB;--cin:rgba(60,50,40,.38);--cedge:rgba(60,50,40,.10);--lip:rgba(255,255,255,.85);
+  --k1:#FCFBF9;--k2:#F1EEE9;--k3:#E3DFD8;--hi:#fff;--sh:rgba(70,60,50,.24);--ln1:rgba(60,50,40,.20);--glow:none;--A:#6B3A14;--B:#22407F;--rise:rgba(29,27,25,.05)}
+.carved{background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip)}
+.cast{background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 2px 6px var(--sh)}
+.caps{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.abs{position:absolute}
+.top{position:absolute;left:0;top:0;right:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 24px}
+.name{color:var(--text);letter-spacing:5px;font-size:14px;font-weight:600}
+.name small{color:var(--off);letter-spacing:.5px;font-size:11.5px;font-weight:400;margin-left:4px}
+.btn{border:0;border-radius:9px;color:var(--text);font:13px Inter,system-ui;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.slot{width:170px;height:28px;border-radius:9px;display:flex;align-items:center;padding:0 10px;gap:8px;color:var(--text);position:relative}
+.slot .ar{color:var(--off)}
+.slot .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.slot:after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:1px;background:var(--acc);opacity:.8}
+.sp{flex:1}
+.tabsTop{display:flex;gap:16px;color:var(--off);letter-spacing:1.5px;font-size:12.5px}
+.tabsTop .on{color:var(--text)}
+.strip{border-radius:9px}
+
+/* ---- the panel ---- */
+.panel{position:absolute;left:0;top:150px;width:1200px;height:530px}
+.head{display:flex;align-items:center;gap:12px;height:28px}
+.head .t{color:var(--label);font-weight:600}
+.head .ln{flex:1;height:1px;background:var(--ln1);border-bottom:1px solid var(--lip)}
+.tab{color:var(--off);cursor:pointer;position:relative;padding:2px 0}
+.tab.on{color:var(--text)}
+.tab.on:after{content:"";position:absolute;left:-5px;right:-5px;bottom:-2px;height:1.5px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.field{height:26px;border-radius:9px;display:flex;align-items:center;padding:0 9px;color:var(--off)}
+.field.txt{color:var(--text)}
+.left{position:absolute;left:24px;top:0;width:836px;height:100%}
+.right{position:absolute;left:884px;top:0;width:292px;height:100%}
+.about{position:absolute;left:0;top:32px;color:var(--hint);font-size:12px}
+
+/* sources */
+.src{position:absolute;left:0;top:60px;width:168px;bottom:6px;padding-right:12px;border-right:1px solid var(--ln1)}
+.sg{color:var(--hint);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin:10px 0 2px 9px}
+.sg:first-child{margin-top:0}
+.si{height:26px;display:flex;align-items:center;padding:0 9px;border-radius:8px;color:var(--label);cursor:pointer;gap:8px}
+.si .c{margin-left:auto;color:var(--hint);font-size:11.5px;font-variant-numeric:tabular-nums}
+.si:hover{color:var(--text)}
+.si.on{color:var(--text)}
+.si.on.cast{box-shadow:inset 0 1px 0 var(--hi),inset 0 -1.5px 0 var(--acc),0 2px 6px var(--sh)}
+.si.sub{padding-left:20px}
+.si .pack{width:12px;height:12px;border-radius:3px;flex:none}
+
+/* filters */
+.filt{position:absolute;left:186px;top:60px;right:0;height:62px}
+.fr{display:flex;align-items:center;gap:4px;height:28px;flex-wrap:nowrap;overflow:hidden}
+.fr .k{width:42px;color:var(--hint);font-size:12px;flex:none}
+.chip{font-size:12.5px;padding:2px 9px;border-radius:7px;color:var(--off);cursor:pointer;white-space:nowrap}
+.chip:hover{color:var(--text)}
+.chip.on{color:var(--text);background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 1px 4px var(--sh)}
+.chip.none{opacity:.35;pointer-events:none}
+
+/* the list */
+.list{position:absolute;left:186px;top:130px;right:0;bottom:6px;column-count:3;column-gap:18px;column-fill:auto}
+.row{height:28px;display:flex;align-items:center;gap:9px;padding:0 8px;border-radius:8px;color:var(--label);cursor:pointer;break-inside:avoid;position:relative}
+.row:hover{color:var(--text)}
+.row.on{color:var(--text)}
+.row .mk{width:16px;height:16px;border-radius:4px;flex:none;position:relative}
+.row .mk i{position:absolute;width:1.6px;height:1.6px;background:var(--acc)}
+.row .ty{margin-left:auto;color:var(--hint);font-size:11px}
+.row .nn{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.empty{color:var(--hint);padding:6px 9px}
+
+/* right: the one in use, then keep it */
+.info{position:absolute;left:0;top:34px;right:0}
+.in1{color:var(--text);font-size:15px;font-weight:600}
+.in2{color:var(--off);font-size:12px;margin-top:1px}
+.in2 b{color:var(--label);font-weight:400}
+.note{margin-top:10px;color:var(--label);font-size:12px;line-height:1.55;max-height:150px;overflow:hidden}
+.note p{margin:0 0 5px}
+.note .h{color:var(--off)}
+.noteEd{margin-top:10px;border-radius:9px;padding:7px 9px;font-size:12px;line-height:1.5;color:var(--text);min-height:96px;outline:none}
+.noteEd:empty:before{content:attr(data-empty);color:var(--off)}
+.keep{position:absolute;left:0;right:0;top:282px}
+.kf{display:flex;align-items:center;gap:8px;margin-top:8px}
+.kf .k{width:44px;color:var(--label);flex:none}
+.kf .field{flex:1}
+.drop{height:26px;border-radius:9px;padding:0 9px;display:flex;align-items:center;gap:6px;color:var(--text);flex:1;font-size:12.5px}
+.drop i{font-style:normal;color:var(--off);font-size:10px;margin-left:auto}
+.quiet{color:var(--label);font-size:12.5px;margin-right:14px;cursor:pointer}
+
+/* the slot's note when the panel is closed */
+.peek{position:absolute;left:330px;top:50px;width:300px;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--label);z-index:5;display:none}
+.peek .in1{font-size:13px}
+.screen.closed .panel{display:none}
+.screen.closed .peek{display:block}
+.closedPage{position:absolute;left:24px;top:160px;right:24px;bottom:20px;border-radius:12px;display:none;align-items:center;justify-content:center;color:var(--hint)}
+.screen.closed .closedPage{display:flex}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>预设库：来源 → 类型 / 风格 → 预设，点开后右边有用法备注</h1>
+<p class="cap">还是现在那块预设面板（顶栏预设名一点就开，占页面的位置，不弹窗）。三处新东西：<b>左边一栏分来源</b>（Factory、Artists 每位一组、Yours）；<b>列表上面两排筛选</b>（类型、风格）；<b>右边上半显示正在用的预设</b>：谁做的、什么类型和风格，以及几行小字告诉你怎么用。点左边任意一个预设，右边就换成它的备注。点 Yours 里的预设，备注可以直接改；存新预设时，类型、风格和备注一起填。</p>
+<div class="ctl">
+  <span class="g">看：<button id="vOpen" class="on">面板打开</button><button id="vClosed">面板关着（预设名上悬停）</button></span>
+  <span class="g">颜色：<button id="tDark" class="on">暗</button><button id="tLight">亮</button></span>
+</div>
+
+<div class="screen" id="screen">
+  <div class="host">Ableton Live · Tyndall</div>
+  <div class="ed" id="ed" data-theme="dark">
+    <div class="top">
+      <span class="name">TYNDALL<small>v0.5.0</small></span>
+      <button class="btn cast">Load sample...</button>
+      <div class="slot carved" id="slot"><span class="ar">‹</span><span class="nm" id="slotName">Color Bass</span><span class="ar">›</span><span class="ar" style="font-size:10px">⌃</span></div>
+      <span class="sp"></span>
+      <div class="tabsTop"><span class="on">MAIN</span><span>SPACE</span><span>FX</span><span>VOICE</span><span>MOD</span></div>
+    </div>
+    <div class="abs strip carved" style="left:86px;top:56px;width:834px;height:40px"></div>
+    <div class="abs strip carved" style="left:86px;top:102px;width:834px;height:40px"></div>
+
+    <div class="peek cast" id="peek"></div>
+    <div class="closedPage carved">（MAIN 页的其余部分）</div>
+
+    <div class="panel">
+      <div class="left">
+        <div class="head">
+          <span class="t caps">Presets</span>
+          <span class="tab on">Whole</span><span class="tab">Space</span><span class="tab">FX</span><span class="tab">Macros</span>
+          <span class="ln"></span>
+          <div class="field carved" style="width:170px">Search</div>
+          <button class="btn cast">Done</button>
+        </div>
+        <div class="about">Everything: the sound, the space, the effects, the macros; with its samples if it carries them</div>
+        <div class="src" id="src"></div>
+        <div class="filt" id="filt"></div>
+        <div class="list" id="list"></div>
+      </div>
+      <div class="right">
+        <div class="head"><span class="t caps">This sound</span><span class="ln"></span></div>
+        <div class="info" id="info"></div>
+        <div class="keep" id="keep"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>说明</h2>
+<ul class="legend">
+  <li><b>来源三组。</b>Factory 是出厂的，跟着插件走，只能读（放在 Tyndall.vst3 包里面，复制插件时一起到位，不用另外装）。Artists 每位 artist 一个文件夹，放在 文档/Tyndall/Presets/Whole/Artists/ 下，有几位就列几行；artist 的包就是一个文件夹，拖进去就出现。Yours 是自己存的，可以改名、删除、改备注。旧插件 Granular Spectral Synth 的预设还是在最下面。</li>
+  <li><b>两排筛选。</b>类型：Pad · Bass · Keys · Lead · Pluck · Texture · Drone · Rhythm · FX；风格：Ambient · Cinematic · Electronic · Color Bass · Lo-fi · Pop · Experimental · Calm。两排可以同时选，再点一次取消；当前来源里没有的那一项变淡、点不了。分类按 docs/PRESET_IDEAS.md 的九类场合整理而来，名字可以再改。</li>
+  <li><b>备注。</b>每个预设文件里多存四项：作者、类型、风格、备注。备注是几行小字，写清楚 A/B 槽放什么素材、哪几个宏最值得动、弹奏时注意什么。面板关着的时候，鼠标停在顶栏的预设名上会浮出同样的备注（切到"面板关着"看）。</li>
+  <li><b>存预设。</b>右边下半还是"存成新的"：Name，加上类型、风格两个下拉和一个 By（作者，默认上次填的，artist 做预设时填自己的名字）。备注写在上半那个框里，存的时候一起写进文件。存到 Yours；Artists 文件夹由 artist 自己整理好再发出去。</li>
+  <li><b>Space / FX / Macros 三页</b>也用同一栏来源（Factory 就是现在的 Built in），备注同样显示，只是不加类型 / 风格筛选，它们数量少，不需要。</li>
+  <li><b>界面文字</b>按插件其他部分用英文，备注也写英文；如果你想要中文备注，告诉我。</li>
+</ul>
+</div>
+
+<script>
+const T = ['Pad','Bass','Keys','Lead','Pluck','Texture','Drone','Rhythm','FX'];
+const S = ['Ambient','Cinematic','Electronic','Color Bass','Lo-fi','Pop','Experimental','Calm'];
+const F = (n,t,s,note)=>({n,t,s,by:'Factory',note});
+let presets = [
+ F('Color Bass','Bass','Color Bass',['<span class="h">A:</span> a chord or pad sample (a recorded chord: Tyndall plays one note at a time). <span class="h">B:</span> a bass sample.','The two dark layers play B, the four bright ones A. <b>Bass / Chords</b> sets the balance; <b>Pulse</b> gates the chords to the beat (<b>Rate</b> picks the note value).','Play single notes; Bright and Wild for the drop.']),
+ F('Init','Pad','Calm',['A clean start: one layer, nothing moving. Load a sample and build from here.']),
+ F('Cathedral Dust','Pad','Ambient',['Any long, soft sample. <b>Position</b> walks through it slowly; hold notes for at least two bars.','<b>Space</b> widens the room; keep Shape low for a smooth bed.']),
+ F('Slow Tide','Pad','Calm',['Breath-like swells, no sudden changes. Good under voice-over or meditation.','<b>Rate</b> sets the swell length.']),
+ F('Frost Choir','Pad','Cinematic',['Vocal or choir samples work best. The glass sings the chord of the note you play.','<b>Bright</b> opens the air; <b>Width</b> for the wide shot.']),
+ F('Night Bus','Keys','Lo-fi',['A piano or Rhodes sample. Crushed and a little unsteady.','<b>Wild</b> adds tape stops; leave it low for chords.']),
+ F('Glass Rain','Pluck','Electronic',['Short plucks from any bright sample; play staccato.','<b>Pulse</b> syncs the rain to the tempo.']),
+ F('Broken Radio','FX','Experimental',['Anything with speech. The well pulls grains into stutters.','Automate <b>Wild</b> for transitions.']),
+ F('Under Ice','Drone','Cinematic',['One low note held for a long time. Deep, dark, slowly turning.','<b>Position</b> as a slow automation over the scene.']),
+ F('Paper Wind','Texture','Ambient',['Noisy, airy samples (paper, wind, breath). No clear pitch needed.','<b>Shape</b> from dust to cloud.']),
+ F('Pulse Engine','Rhythm','Electronic',['A drum loop or any percussive sample. Grains follow the tempo.','<b>Rate</b> 1/8 to 1/16; <b>Pulse</b> for the gate.']),
+ F('Hook Shimmer','Lead','Pop',['A vocal chop or synth lead. Bright prism copies above the note.','Play melodies one note at a time.']),
+ F('Old Tape','Keys','Lo-fi',['Warm and wobbly. Best with soft keys or guitar.']),
+ F('Bloom Lead','Lead','Electronic',['Each note opens up after it starts; play slowly.']),
+ F('Stutter Drop','FX','Electronic',['A riser / transition tool: hold a note through the build-up, push <b>Wild</b>.']),
+ F('Monk Drone','Drone','Calm',['A single held note, the strings ringing in the key.']),
+ F('Dark Sub','Bass','Electronic',['A plain, steady bass for under other sounds; no movement.']),
+ F('Fog Bells','Pluck','Ambient',['Bell or mallet samples. Long tails in fog.']),
+ F('Machine Hum','Texture','Experimental',['Any mechanical recording turned into a tuned hum.']),
+ F('Chord Smear','Pad','Color Bass',['A chord sample smeared over the bar; pairs with Color Bass.']),
+ F('Sky Chop','Lead','Color Bass',['Vocal chop sample. Short notes, prism thirds above.']),
+ F('Rain Room','Texture','Calm',['Soft, no peaks; fine for long stretches.']),
+ F('Tension Rise','FX','Cinematic',['Hold one note; <b>Position</b> and <b>Bright</b> together for a rise.']),
+ F('Bus Stop','Rhythm','Lo-fi',['A loop, made dusty and a little late.']),
+];
+presets.push({n:'Mist Walk',t:'Pad',s:'Ambient',by:'Example Artist A',note:['(样张里的例子：artist 的预设，备注是 artist 自己写的)']});
+presets.push({n:'Low Orbit',t:'Bass',s:'Electronic',by:'Example Artist A',note:['(例子)']});
+presets.push({n:'Paper Lantern',t:'Pluck',s:'Pop',by:'Example Artist B',note:['(例子)']});
+presets.push({n:'Main stress test',t:'Texture',s:'Experimental',by:'Yours',note:[]});
+presets.push({n:'Internal random LFOs',t:'Pad',s:'Ambient',by:'Yours',note:['Four LFOs on the FX masters, each with its own random steps.']});
+
+const sources = [
+ {g:'Factory',items:[{id:'Factory',label:'Factory'}]},
+ {g:'Artists',items:[{id:'Example Artist A',label:'Example Artist A',sub:true},{id:'Example Artist B',label:'Example Artist B',sub:true}]},
+ {g:'Yours',items:[{id:'Yours',label:'Yours'}]},
+ {g:'From Granular Spectral Synth',items:[{id:'Old',label:'Old presets'}]},
+];
+let src='Factory', ft=null, fs=null, cur='Color Bass';
+
+function mark(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))|0;let s='';for(let k=0;k<4;k++){h=(h*1664525+1013904223)|0;const x=3.5+((h>>>8)&7)*1.3,y=3.5+((h>>>16)&7)*1.3;s+=`<i style="left:${x}px;top:${y}px;opacity:${.45+.18*k}"></i>`}return s}
+function inSrc(p){return src==='Old'?false:p.by===src}
+function draw(){
+  document.getElementById('src').innerHTML = sources.map(g=>`<div class="sg">${g.g}</div>`+g.items.map(i=>{
+    const n=presets.filter(p=>i.id==='Old'?false:p.by===i.id).length + (i.id==='Old'?1:0);
+    return `<div class="si ${i.sub?'sub':''} ${src===i.id?'on cast':''}" data-s="${i.id}">${i.label}<span class="c">${n}</span></div>`}).join('')).join('');
+  const here=presets.filter(inSrc);
+  const chips=(k,arr,sel,key)=>`<div class="fr"><span class="k">${k}</span><span class="chip ${sel===null?'on':''}" data-${key}="">All</span>`+arr.map(v=>{
+    const has=here.some(p=>(key==='t'?p.t:p.s)===v);
+    return `<span class="chip ${sel===v?'on':''} ${has?'':'none'}" data-${key}="${v}">${v}</span>`}).join('')+'</div>';
+  document.getElementById('filt').innerHTML = chips('Type',T,ft,'t')+chips('Style',S,fs,'s');
+  let shown=here.filter(p=>(ft===null||p.t===ft)&&(fs===null||p.s===fs));
+  if(src==='Old') shown=[{n:'Old Pad',t:'',s:'',by:'Old',note:[]}];
+  document.getElementById('list').innerHTML = shown.length? shown.map(p=>`<div class="row ${p.n===cur?'on cast':''}" data-p="${p.n}">${p.by==='Factory'?`<span class="mk carved">${mark(p.n)}</span>`:''}<span class="nn">${p.n}</span><span class="ty">${p.t}</span></div>`).join('')
+    : '<div class="empty">Nothing of that kind here</div>';
+  const p=presets.find(x=>x.n===cur)||{n:cur,t:'',s:'',by:'',note:[]};
+  const own=p.by==='Yours';
+  const meta=`<div class="in2"><b>${p.by}</b>${p.t?` · ${p.t} · ${p.s}`:''}</div>`;
+  const body = own
+    ? `<div class="noteEd carved" contenteditable="true" data-empty="How to use it: what samples, which macros, how to play">${p.note.join('<br>')}</div>`
+    : `<div class="note">${p.note.length?p.note.map(x=>`<p>${x}</p>`).join(''):'<p class="h">No notes</p>'}</div>`;
+  document.getElementById('info').innerHTML = `<div class="in1">${p.n}</div>${meta}${body}`;
+  document.getElementById('keep').innerHTML = `
+    <div class="head"><span class="t caps">Keep as new</span><span class="ln"></span></div>
+    <div class="kf"><span class="k">Name</span><div class="field carved ${own?'txt':''}">${own?p.n:'Name it to keep it'}</div></div>
+    <div class="kf"><span class="k">Type</span><div class="drop carved">${p.t||'Pad'}<i>▾</i></div><div class="drop carved">${p.s||'Ambient'}<i>▾</i></div></div>
+    <div class="kf"><span class="k">By</span><div class="field carved txt">Marlou</div></div>
+    <div class="kf" style="margin-top:12px"><button class="btn cast">${own?'Replace':'Save'}</button><span style="color:var(--hint);font-size:12px">the notes above go with it</span></div>
+    <div class="kf" style="margin-top:14px"><span class="quiet">Show the folder</span><span class="quiet">Load a file...</span></div>`;
+  document.getElementById('slotName').textContent=cur;
+  document.getElementById('peek').innerHTML = `<div class="in1">${p.n}</div>${meta}<div class="note">${p.note.map(x=>`<p>${x}</p>`).join('')||'<p class="h">No notes</p>'}</div>`;
+}
+document.getElementById('src').onclick=e=>{const s=e.target.closest('[data-s]');if(s){src=s.dataset.s;ft=fs=null;draw()}};
+document.getElementById('filt').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;
+  if('t' in c.dataset){const v=c.dataset.t||null;ft=(ft===v?null:v)}else{const v=c.dataset.s||null;fs=(fs===v?null:v)}draw()};
+document.getElementById('list').onclick=e=>{const r=e.target.closest('[data-p]');if(r){cur=r.dataset.p;draw()}};
+const scr=document.getElementById('screen');
+const sw=(a,b,f)=>{document.getElementById(a).onclick=()=>{f();document.getElementById(a).classList.add('on');document.getElementById(b).classList.remove('on')}};
+sw('vOpen','vClosed',()=>scr.classList.remove('closed'));
+sw('vClosed','vOpen',()=>scr.classList.add('closed'));
+sw('tDark','tLight',()=>document.getElementById('ed').dataset.theme='dark');
+sw('tLight','tDark',()=>document.getElementById('ed').dataset.theme='light');
+draw();
+</script>
+</body>
+</html>

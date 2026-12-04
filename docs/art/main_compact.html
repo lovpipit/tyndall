@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · MAIN 紧凑版样张（暗 + 亮，2026-11-13）</title>
+<style>
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#19191b;color:#b9b5ae;font:13px/1.5 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.page{width:1366px;margin:18px auto 60px}
+h1{font-size:17px;font-weight:600;color:#eeebe6;margin:0 0 6px}
+.cap{margin:0 0 12px;max-width:1100px}
+.cap b,.legend b{color:#eeebe6;font-weight:600}
+.ctl{display:flex;gap:18px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.ctl .g{display:inline-flex;align-items:center;gap:8px}
+.ctl button{font:13px Inter,"Microsoft YaHei",system-ui;color:#b9b5ae;background:#26262a;border:1px solid #38383d;border-radius:7px;padding:5px 11px;cursor:pointer}
+.ctl button.on{color:#19191b;background:#eeebe6;border-color:#eeebe6}
+.screen{width:1366px;height:768px;background:#101012;border:1px solid #333338;border-radius:8px;position:relative}
+.screen .tag{position:absolute;left:10px;top:7px;font-size:12px;color:#77736d}
+.screen .host{position:absolute;left:83px;top:36px;width:1200px;height:24px;background:#2a2a2e;border-radius:6px 6px 0 0;color:#8d8983;font-size:12px;padding:3px 10px}
+.legend{margin:16px 0 0;padding-left:20px;max-width:1150px}
+.legend li{margin:5px 0}
+
+/* ---------- the editor: every colour is a variable ---------- */
+.ed{position:absolute;left:83px;top:60px;width:1200px;height:680px;overflow:hidden;background:var(--bg);color:var(--label);font-size:13px;user-select:none;transition:background .4s}
+.ed[data-theme=dark]{--bg:#070708;--text:#E9E6E1;--label:#A9A59E;--off:#6E6A64;--acc:#FFD8B7;--ptr:#FFEBDA;
+  --c1:#050506;--c2:#08080A;--cin:#000;--cedge:rgba(0,0,0,.6);--lip:rgba(255,255,255,.05);
+  --k1:#202025;--k2:#151518;--k3:#0E0E10;--hi:rgba(255,255,255,.13);--hi2:rgba(255,255,255,.24);--sh:rgba(0,0,0,.6);
+  --kn1:#2a2a30;--kn2:#0d0d10;--kedge:rgba(255,255,255,.08);--well:#050506;--bead:rgba(233,230,225,.18);--ln1:rgba(0,0,0,.85);
+  --win1:#131317;--win2:#0B0B0D;--winsh:inset 0 22px 22px -18px #000,0 6px 14px rgba(0,0,0,.6);--A:#FFC894;--B:#CBDCFF}
+.ed[data-theme=light]{--bg:#E6E3DD;--text:#1D1B19;--label:#514C46;--off:#8E8982;--acc:#1D1B19;--ptr:#1D1B19;
+  --c1:#CCC8C1;--c2:#D5D2CB;--cin:rgba(60,50,40,.38);--cedge:rgba(60,50,40,.10);--lip:rgba(255,255,255,.85);
+  --k1:#FCFBF9;--k2:#F1EEE9;--k3:#E3DFD8;--hi:#fff;--hi2:#fff;--sh:rgba(70,60,50,.24);
+  --kn1:#FFFFFF;--kn2:#D9D5CE;--kedge:rgba(60,50,40,.16);--well:#CFCBC4;--bead:rgba(40,35,30,.24);--ln1:rgba(60,50,40,.20);
+  --win1:#DEDBD5;--win2:#D1CDC6;--winsh:inset 0 14px 18px -14px rgba(60,50,40,.45),0 1px 0 rgba(255,255,255,.8);--A:#6B3A14;--B:#22407F}
+.ed[data-theme=light][data-accent=amber]{--acc:#B8621B;--ptr:#B8621B;--A:#B8621B;--B:#2F5FB8}
+.ed .carved{background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip)}
+.ed .cast{background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 2px 6px var(--sh)}
+.ed .lbl{color:var(--label);font-size:13px;white-space:nowrap}
+.ed[data-labels=caps] .lbl{font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+.ed .val{color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ed .capsS{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+
+/* top bar */
+.top{position:absolute;left:0;top:0;width:1200px;height:56px;display:flex;align-items:center;gap:9px;padding:0 24px}
+.name{color:var(--text);letter-spacing:5px;font-size:14px;font-weight:600;margin-right:2px}
+.name small{color:var(--off);letter-spacing:.5px;font-size:11.5px;font-weight:400;margin-left:4px}
+.btn{border:0;border-radius:9px;color:var(--text);font:13px Inter,system-ui;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.ed[data-labels=caps] .btn{font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+.btn:hover{box-shadow:inset 0 1px 0 var(--hi2),0 2px 6px var(--sh)}
+.box{height:26px;border-radius:8px;padding:0 9px;display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:13px}
+.box i{font-style:normal;color:var(--off);font-size:10px}
+.sp{flex:1}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:10px}
+.seg span{font-size:12.5px;padding:4px 9px;border-radius:7px;color:var(--label);cursor:pointer;white-space:nowrap}
+.ed[data-labels=caps] .seg span{font-size:11px;letter-spacing:1.3px;text-transform:uppercase}
+.seg span.on{color:var(--text);background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 1px 4px var(--sh)}
+.theme{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.tabs{display:flex;gap:16px;margin-left:6px}
+.tab{color:var(--off);cursor:pointer;padding:8px 0;position:relative}
+.tab.on{color:var(--text)}
+.tab.on:after{content:"";position:absolute;left:-5px;right:-5px;bottom:3px;height:1.5px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.tog{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.bd{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--k1),var(--well));box-shadow:inset 0 1px 1px var(--cin),0 1px 0 var(--lip)}
+.bd.on{background:radial-gradient(circle at 40% 35%,#fff,var(--lc,var(--acc)) 55%);box-shadow:0 0 7px var(--lc,var(--acc))}
+.ed[data-theme=light] .bd.on{background:radial-gradient(circle at 38% 32%,#9a958f,var(--lc,var(--acc)) 58%);box-shadow:0 0 0 1px rgba(60,50,40,.14),0 1px 2px rgba(60,50,40,.4)}
+
+/* tracks */
+.abs{position:absolute;transition:top .4s ease-in-out,height .4s ease-in-out,opacity .4s ease-in-out}
+.mix{left:24px;width:54px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2px 0}
+.mix .tr{flex:1;width:12px;margin:4px 0;border-radius:6px;position:relative}
+.mix .tr:before{content:"";position:absolute;top:6px;bottom:6px;left:5px;width:2px;background:repeating-linear-gradient(0deg,var(--bead) 0 1.5px,transparent 1.5px 3.5px)}
+.mix .cp{position:absolute;left:-3px;width:18px;height:9px;border-radius:3px;background:linear-gradient(var(--kn1),var(--kn2));box-shadow:inset 0 1px 0 var(--hi),0 1px 3px var(--sh)}
+.mix .cp:after{content:"";position:absolute;left:4px;right:4px;top:4px;height:1px;background:var(--acc)}
+.strip{left:86px;width:834px;border-radius:9px;cursor:pointer;overflow:hidden}
+.strip canvas,.win canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.strip.sel{box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip),0 0 0 1px var(--tc)}
+.tz{left:932px;width:176px;display:flex;align-items:center;gap:8px}
+.mf{position:relative;height:10px;border-radius:5px;flex:none}
+.mf:before{content:"";position:absolute;left:5px;right:5px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--bead) 0 1.5px,transparent 1.5px 3.5px)}
+.mf i{position:absolute;left:5px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--lc,var(--acc)) 0 1.5px,transparent 1.5px 3.5px)}
+.mf b{position:absolute;top:-2px;width:7px;height:14px;border-radius:3px;background:linear-gradient(var(--kn1),var(--kn2));box-shadow:inset 0 1px 0 var(--hi),0 1px 3px var(--sh)}
+.match{left:1112px;width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.win{left:24px;width:1152px;border-radius:12px;background:linear-gradient(var(--win1),var(--win2));box-shadow:var(--winsh);overflow:hidden}
+.win .t{position:absolute;left:14px;right:14px;top:7px;display:flex;align-items:center;gap:10px;z-index:1}
+.win .t b{color:var(--text);font-weight:600}
+
+/* sections */
+.sec{left:24px;width:1152px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:10px;height:24px}
+.sh .n{color:var(--text)}
+.sh .ln{flex:1;height:2px;min-width:14px;border-top:1px solid var(--ln1);border-bottom:1px solid var(--lip)}
+.fh{display:flex;align-items:center;gap:12px;height:28px;cursor:pointer}
+.fh .ch{color:var(--off);width:10px;display:inline-block;transition:transform .4s}
+.sec.open .fh .ch{transform:rotate(90deg)}
+.groups{display:flex;gap:12px}
+.row{display:flex;align-items:flex-start}
+.knob{text-align:center;flex:none}
+.knob svg{display:block;margin:0 auto 3px;overflow:visible}
+.knob .lbl,.knob .val{display:block;line-height:16px}
+.ends{display:flex;justify-content:space-between;color:var(--off);font-size:11px;margin-top:1px}
+.modes{width:104px;padding:8px 0 0 12px;line-height:21px}
+.modes div{color:var(--off);cursor:pointer}
+.modes div.on{color:var(--text)}
+.modes div.on:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin:0 6px 2px -11px}
+table.lay{border-collapse:collapse}
+table.lay td{padding:0;height:25px;vertical-align:middle}
+table.lay td.rl{width:76px}
+table.lay td.c{width:108px}
+.cell{display:flex;align-items:center;gap:6px}
+.cell .val{width:38px;text-align:right;font-size:12px}
+.hd{display:flex;align-items:center;gap:7px}
+.hd .num{color:var(--text);font-size:13px;width:10px}
+.ms{color:var(--off);font-size:11.5px;letter-spacing:1px;cursor:pointer}
+.dim{opacity:.32}
+.env{width:118px;height:52px;border-radius:9px;position:relative;flex:none}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Tyndall · MAIN 紧凑版样张（专业模式，1200 × 680，暗 + 亮）</h1>
+  <p class="cap">外面的框是一块 <b>1366 × 768</b> 的笔记本屏幕，里面是 100 % 大小的插件窗口。<b>点时间线</b>展开那一轨的频谱窗，再点收回；<b>点 LAYERS / EACH GRAIN 的标题</b>折叠或展开。有地方就显示频谱，没地方就只有两条时间线。</p>
+  <div class="ctl">
+    <span class="g">配色 <button id="bDark" onclick="setTheme('dark')">暗</button><button id="bLight" onclick="setTheme('light')">亮</button></span>
+    <span class="g">亮色里控件的点缀 <button id="bInk" onclick="setAccent('ink')">墨黑</button><button id="bAmber" onclick="setAccent('amber')">琥珀 / 钴蓝</button></span>
+    <span class="g">标签写法 <button id="bMixed" onclick="setLabels('mixed')">小写 13 px（建议）</button><button id="bCaps" onclick="setLabels('caps')">大写 11 px（现在的写法能放下的最大）</button></span>
+    <span class="g">声音 <button id="bSound" onclick="toggleSound()">按住音符</button></span>
+  </div>
+  <div class="screen">
+    <span class="tag">1366 × 768 屏幕</span>
+    <div class="host">Tyndall — 宿主的插件窗口标题栏</div>
+    <div class="ed" id="ed" data-theme="dark" data-labels="mixed" data-accent="ink">
+      <svg width="0" height="0" style="position:absolute"><defs>
+        <radialGradient id="kg" cx=".4" cy=".3"><stop offset="0" style="stop-color:var(--kn1)"/><stop offset="1" style="stop-color:var(--kn2)"/></radialGradient>
+      </defs></svg>
+      <div class="top" id="top"></div>
+      <div class="abs mix" id="mix"></div>
+      <div class="abs strip carved" id="stA" style="--tc:var(--A)" onclick="pick('A')"><canvas id="cA"></canvas></div>
+      <div class="abs strip carved" id="stB" style="--tc:var(--B)" onclick="pick('B')"><canvas id="cB"></canvas></div>
+      <div class="abs tz" id="tzA"></div>
+      <div class="abs tz" id="tzB"></div>
+      <div class="abs match" id="match"></div>
+      <div class="abs win" id="win"><div class="t" id="winT"></div><canvas id="cS"></canvas></div>
+      <div class="abs sec" id="s1"></div>
+      <div class="abs sec" id="s2"></div>
+      <div class="abs sec" id="s3"></div>
+    </div>
+  </div>
+  <ul class="legend">
+    <li><b>尺寸</b>：设计尺寸从 1200 × 980 变成 1200 × 680。三个区的高度没变（150 / 206 / 118），省下的 300 全部来自顶上的频谱窗：默认只留 A、B 两条 41 高的时间线。</li>
+    <li><b>字</b>：标签从 10 px 大写变成 13 px 首字母大写，数值 12.5 px，区名 12 px 大写。原因：大写加字距的标签放大到 12 px 后，主行 13 个旋钮排不下（上面可以切换着比）。灰字也调亮了（未激活 #4A4845 → #6E6A64，标签 #8E8A84 → #A9A59E）。</li>
+    <li><b>挪了位置的</b>：A / B 比例变成两条时间线左边的一根竖推子（往下推 = 更多 B）；两轨的 Gain 在各自时间线右边；Match 在最右；Sample key、Align、Clear 留在频谱窗的标题行里（展开才看得到，这几样是设一次就不动的）。</li>
+    <li><b>LAYERS</b>：8 层 × 4 个小旋钮改成一张表——行名只写一次，每层一列小推子和数值。旋钮下面逐个放 12 px 的字放不下。没用到的层（这里是 7、8）变淡。</li>
+    <li><b>亮色怎么画</b>（2026-11-13 改：用户定亮色里用黑色、深色的粒子）：不是反色。底是暖灰白的"石膏"；刻进去的更深、铸出来的是乳白树脂；暗色里是"光"的东西，在亮色里是"墨"——旋钮的刻度珠、指示线、开着的灯都是墨黑。层的区分从"暖白 → 冷白"换成"暖黑（赭）→ 冷黑（靛）"。上面可以把控件的点缀切到琥珀 / 钴蓝比一下。</li>
+    <li><b>亮色下的频谱窗</b>：一块亮的雾。没发声的微珠是很淡的尘；发声的颗粒是深色的墨点，带一圈它那一层的赭或靛的晕；播放头是细的深色线。越响越黑。材质没换：还是微珠、光膜、雾。</li>
+    <li><b>没画的</b>：MAIN 上跟着鼠标的斜高光带（保留，不变）；材料表面的细噪点；真实的频谱数据（这里是示意）。</li>
+  </ul>
+</div>
+<script>
+const $=s=>document.querySelector(s), ed=$('#ed');
+const S={theme:'dark',accent:'ink',labels:'mixed',track:'A',layers:true,grain:true,sound:true,shape:.3};
+const L={top:56,strip:41,gap:8,s1:150,layers:206,grain:118,fold:28,secGap:12,winGap:18,bottom:18,H:680};
+const PAL={
+ dark:{layers:['#FFB474','#FFCFA0','#FFE6CF','#FFFBF4','#DCE6FF','#B9CEFF'],A:'#FFC894',B:'#CBDCFF',text:'#E9E6E1',label:'#A9A59E',off:'#6E6A64',root:'#FFD8B7'},
+ light:{layers:['#5A2E12','#5E4322','#4A4334','#33363B','#27395C','#1B2E5E'],A:'#6B3A14',B:'#22407F',text:'#1D1B19',label:'#514C46',off:'#8E8982',root:'#1D1B19'}};
+PAL.light.ink=PAL.light.layers;PAL.dark.ink=PAL.dark.layers;  // what the particles and beams are drawn in
+PAL.amber={...PAL.light,layers:['#B8571A','#C27A2E','#A08A62','#74787F','#4A74C0','#2F5FB8'],A:'#B8621B',B:'#2F5FB8',root:'#B8621B'};
+const pal=()=>S.theme==='dark'?PAL.dark:S.accent==='amber'?PAL.amber:PAL.light;
+const NL=6; // layers in use (of 8)
+
+/* ---------- widgets ---------- */
+function knob(label,val,p,o={}){const s=o.big?66:48,r=s/2-5,n=o.big?36:26,c=o.c||'var(--acc)';let b='';
+  for(let i=0;i<n;i++){const a=(-225+270*i/(n-1))*Math.PI/180,on=i/(n-1)<=p+1e-6;
+    b+=`<circle cx="${(s/2+Math.cos(a)*r).toFixed(1)}" cy="${(s/2+Math.sin(a)*r).toFixed(1)}" r="${o.big?1.3:1.1}" style="fill:${on?c:'var(--bead)'}"/>`;}
+  const ang=(-225+270*p)*Math.PI/180,ri=s/2-11;
+  return `<div class="knob" style="width:${o.w||(o.big?104:66)}px"><svg width="${s}" height="${s}"><circle cx="${s/2}" cy="${s/2}" r="${r+3.5}" style="fill:var(--well)"/>${b}`+
+   `<circle cx="${s/2}" cy="${s/2+1.5}" r="${ri}" style="fill:var(--sh)"/><circle cx="${s/2}" cy="${s/2}" r="${ri}" style="fill:url(#kg);stroke:var(--kedge)"/>`+
+   `<line x1="${s/2+Math.cos(ang)*ri*.35}" y1="${s/2+Math.sin(ang)*ri*.35}" x2="${s/2+Math.cos(ang)*ri*.85}" y2="${s/2+Math.sin(ang)*ri*.85}" style="stroke:var(--ptr);stroke-width:1.6;stroke-linecap:round"/></svg>`+
+   (label?`<span class="lbl">${label}</span>`:'')+`<span class="val">${val}</span>${o.ends?`<div class="ends" style="width:${o.big?104:66}px"><span>${o.ends[0]}</span><span>${o.ends[1]}</span></div>`:''}</div>`;}
+function mf(p,w,c){return `<span class="mf carved" style="width:${w}px;${c?'--lc:'+c:''}"><i style="width:${(p*(w-10)).toFixed(1)}px"></i><b style="left:${(5+p*(w-10)-3.5).toFixed(1)}px"></b></span>`;}
+function seg(items,on){return `<span class="seg carved">${items.map((x,i)=>`<span class="${i===on?'on':''}">${x}</span>`).join('')}</span>`;}
+function group(name,inner,w){return `<div style="width:${w}px"><div class="sh"><span class="n capsS">${name}</span><span class="ln"></span></div><div class="row" style="margin-top:6px">${inner}</div></div>`;}
+
+/* ---------- the top bar ---------- */
+function drawTop(){const dark=S.theme==='dark';
+  $('#top').innerHTML=`<span class="name">TYNDALL<small>0.3</small></span>
+   <button class="btn cast">Load sample…</button><button class="btn cast">Presets</button>
+   <span class="lbl" style="margin-left:6px">Key</span><span class="box carved">C <i>▾</i></span><span class="box carved">Major <i>▾</i></span>
+   <span class="lbl" style="margin-left:6px">Out</span><span class="val" style="font-size:13.5px">0.0 dB</span>
+   <span class="tog"><span class="bd on"></span><span class="lbl" style="color:var(--text)">Limiter</span></span>
+   <span class="sp"></span>
+   ${seg(['Simple','Pro'],1)}
+   <button class="theme cast" title="暗 / 亮" onclick="setTheme('${dark?'light':'dark'}')"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.2" style="fill:none;stroke:var(--text);stroke-width:1.2"/><path d="M7 1.8a5.2 5.2 0 0 1 0 10.4z" style="fill:var(--text)"/></svg></button>
+   <span class="tabs capsS">${['MAIN','SPACE','FX','VOICE','MOD'].map((t,i)=>`<span class="tab ${i?'':'on'}">${t}</span>`).join('')}</span>`;}
+
+/* ---------- the tracks' controls ---------- */
+function drawTrackControls(){
+  $('#mix').innerHTML=`<span class="val" style="color:var(--A)">A 50</span><span class="tr carved"><span class="cp" style="top:calc(50% - 4.5px)"></span></span><span class="val" style="color:var(--B)">B 50</span>`;
+  $('#tzA').innerHTML=`<span class="lbl">Gain</span>${mf(.75,84,'var(--A)')}<span class="val">0.0 dB</span>`;
+  $('#tzB').innerHTML=`<span class="lbl">Gain</span>${mf(.75,84,'var(--B)')}<span class="val">0.0 dB</span>`;
+  $('#match').innerHTML=`<span class="bd on"></span><span class="lbl" style="color:var(--text)">Match</span>`;}
+
+/* ---------- the sections ---------- */
+function drawSections(){const P=pal();
+  $('#s1').innerHTML=`<div class="groups">`+
+   group('Playhead',knob('Position','0.00 %',0)+knob('Speed','1.000 x',.5)+knob('Spray','0.150 s',.42)+knob('Protect','100.0 %',1)+
+     `<div class="modes lbl"><div class="on">Retrigger</div><div>Global sync</div><div>Hold</div><div style="margin-top:6px;opacity:.5">Free run</div></div>`,368)+
+   group('Shape',knob('','0.300',.3,{big:1,ends:['Vertical','Horizontal']}),104)+
+   group('Follow',knob('','0.0 %',0,{big:1,ends:['Stay','Move']}),104)+
+   group('Grains',knob('Density','2.00 grains',.3)+knob('Length','1.00 x',.5)+knob('Snap','100.0 %',1),198)+
+   group('Envelope',knob('Attack','0.020 s',.18)+knob('Decay','0.000 s',0)+knob('Sustain','100.0 %',1)+knob('Release','0.500 s',.45)+knob('Velocity','0.50',.5),330)+`</div>`;
+  // LAYERS
+  const lamp=k=>`<span class="hd ${k>=NL?'dim':''}" style="--lc:${P.layers[Math.min(k,NL-1)]}"><span class="bd ${k<NL?'on':''}"></span><span class="num">${k+1}</span><span class="ms">M</span><span class="ms">S</span></span>`;
+  const rows=[['Offset',k=>[.5+(k-2.5)*.06,(k-2.5)*.04>=0?'+'+((k-2.5)*.04).toFixed(2):((k-2.5)*.04).toFixed(2)]],['Speed',k=>[.5,'1.00']],
+              ['Spray',k=>[.5+k*.04,(1+k*.1).toFixed(2)]],['Volume',k=>[.78-k*.03,(-k*.6).toFixed(1)]],['A / B',k=>[.5,'0']]];
+  let t=`<table class="lay"><tr><td class="rl"></td>${[...Array(8)].map((_,k)=>`<td class="c">${lamp(k)}</td>`).join('')}</tr>`;
+  rows.forEach(([n,f])=>{t+=`<tr><td class="rl lbl">${n}</td>`+[...Array(8)].map((_,k)=>{const [p,v]=f(k);return `<td class="c"><span class="cell ${k>=NL?'dim':''}">${mf(k<NL?p:.5,58,P.layers[Math.min(k,NL-1)])}<span class="val">${k<NL?v:'—'}</span></span></td>`;}).join('')+`</tr>`;});
+  t+=`<tr><td class="rl lbl">Freeze</td>${[...Array(8)].map((_,k)=>`<td class="c"><span class="hd ${k>=NL?'dim':''}" style="--lc:${P.layers[Math.min(k,NL-1)]}"><span class="bd ${k===1?'on':''}"></span></span></td>`).join('')}</tr></table>`;
+  $('#s2').className='abs sec'+(S.layers?' open':'');
+  $('#s2').innerHTML=`<div class="fh" onclick="fold('layers',event)"><span class="ch">›</span><span class="n capsS" style="color:var(--text)">Layers</span>
+     <span onclick="event.stopPropagation()">${seg(['Modern','Classic'],0)}</span><span class="lbl">Layers</span><span class="val">6</span><span class="val" style="color:var(--off)">−&nbsp;&nbsp;+</span>
+     <button class="btn cast" style="padding:4px 10px" onclick="event.stopPropagation()">Split again</button><span class="sp" style="flex:1"></span>
+     ${S.layers?'':`<span style="display:flex;gap:22px">${[...Array(NL)].map((_,k)=>lamp(k)).join('')}</span>`}</div>
+   <div style="display:flex;gap:16px;margin-top:2px">${t}<div style="width:196px"><div class="sh"><span class="n capsS">Each note apart</span><span class="ln"></span></div>
+     <div class="row" style="margin-top:8px">${knob('Offset','0.00 s',0,{w:65})}${knob('Speed','0.00 oct',0,{w:65})}${knob('Spray','0.00 oct',0,{w:65})}</div></div></div>`;
+  // EACH GRAIN
+  $('#s3').className='abs sec'+(S.grain?' open':'');
+  $('#s3').innerHTML=`<div class="fh" onclick="fold('grain',event)"><span class="ch">›</span><span class="n capsS" style="color:var(--text)">Each grain</span>
+     <span onclick="event.stopPropagation()">${seg(['Smooth','Gaussian','Trapezoid','Percussive','Reversed'],0)}</span></div>
+   <div class="row" style="margin-top:4px;gap:10px"><div class="env carved" style="margin:8px 14px 0 20px"><svg width="118" height="52"><path d="M10 44 C 34 44, 40 9, 59 9 S 84 44, 108 44" style="fill:none;stroke:var(--acc);stroke-width:1.6"/></svg></div>
+     ${knob('Skew','0.0 %',.5,{w:84})}${knob('Skew rnd','0.0 %',0,{w:84})}${knob('Length rnd','0.0 %',0,{w:84})}${knob('Volume rnd','0.0 %',0,{w:84})}${knob('Pan rnd','30.0 %',.3,{w:84})}${knob('Reverse','0.0 %',0,{w:84})}${knob('Octave','0.0 %',0,{w:84})}</div>`;}
+
+/* ---------- layout: what is left over the sections goes to the tracks and the spectrum ---------- */
+let G={};
+function layout(){const hl=S.layers?L.layers:L.fold,hg=S.grain?L.grain:L.fold,stack=L.s1+hl+hg+2*L.secGap;
+  const win=L.H-L.top-L.winGap-L.bottom-stack;let strip=L.strip,spec=win-2*L.strip-2*L.gap;
+  if(spec<120){spec=0;strip=Math.min(86,(win-L.gap)/2);}
+  const yA=L.top,yB=yA+strip+L.gap,yS=yB+strip+L.gap;G={strip,spec};
+  const put=(id,top,h,o)=>{const e=$(id);e.style.top=top+'px';e.style.height=h+'px';if(o!==undefined)e.style.opacity=o;};
+  put('#mix',yA,2*strip+L.gap);put('#stA',yA,strip);put('#stB',yB,strip);put('#tzA',yA,strip);put('#tzB',yB,strip);put('#match',yA,2*strip+L.gap);
+  put('#win',yS,Math.max(spec,0),spec>0?1:0);
+  let y=L.H-L.bottom-hg;put('#s3',y,hg);y-=L.secGap+hl;put('#s2',y,hl);y-=L.secGap+L.s1;put('#s1',y,L.s1);
+  $('#stA').classList.toggle('sel',spec>0&&S.track==='A');$('#stB').classList.toggle('sel',spec>0&&S.track==='B');
+  $('#winT').innerHTML=S.track==='A'
+   ?`<b>A</b><span class="lbl">partials · 4.0 s · 6 layers · key not detected (best A major): snapped as it is</span><span class="sp"></span><span class="lbl">Sample key</span><span class="box carved">Auto (detect) <i>▾</i></span><span class="lbl">Align</span><span class="box carved">Relative <i>▾</i></span>`
+   :`<b>B</b><span class="lbl">partials B · 4.0 s · 6 layers</span><span class="sp"></span><span class="lbl">Sample key</span><span class="box carved">Auto (detect) <i>▾</i></span><span class="lbl">Align</span><span class="box carved">Relative <i>▾</i></span><button class="btn cast" style="padding:4px 10px">Clear</button>`;}
+function pick(t){if(G.spec>0&&S.track===t){S.layers=S.grain=true;}else{S.track=t;if(S.layers){S.layers=false;S.grain=false;}}drawSections();layout();}
+function fold(which){S[which]=!S[which];drawSections();layout();}
+function setTheme(t){S.theme=t;ed.dataset.theme=t;cache=null;drawTop();drawSections();marks();}
+function setAccent(a){S.accent=a;ed.dataset.accent=a;cache=null;drawSections();marks();}
+function setLabels(l){S.labels=l;ed.dataset.labels=l;marks();}
+function toggleSound(){S.sound=!S.sound;marks();}
+function marks(){$('#bDark').classList.toggle('on',S.theme==='dark');$('#bLight').classList.toggle('on',S.theme==='light');
+  $('#bInk').classList.toggle('on',S.accent==='ink');$('#bAmber').classList.toggle('on',S.accent==='amber');$('#bMixed').classList.toggle('on',S.labels==='mixed');$('#bCaps').classList.toggle('on',S.labels==='caps');$('#bSound').classList.toggle('on',S.sound);}
+
+/* ---------- drawing: the two timelines and the spectrum ---------- */
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;};
+const CLIPS={A:[{a:.00,b:.60,t:'partials · 6.00 s · ×0.67'},{a:.57,b:.93,t:'partials 2 · 4.00 s · ×1.00'}],B:[{a:.20,b:.52,t:'partials B · 2.50 s · trimmed 0.50–3.00 s'}]};
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+let grains=[],last=0,sounding=0;
+function heads(t){return [...Array(NL)].map((_,k)=>((t*.045+k*.012+.02)%1));}  // each layer's playhead, 0..1 of the timeline
+function inClip(tr,x){return CLIPS[tr].some(c=>x>=c.a&&x<=c.b);}
+function drawStrip(tr,cv,t){const [g,W,H]=fit(cv);if(H<4)return;const P=pal(),dark=S.theme==='dark',col=P[tr];g.clearRect(0,0,W,H);
+  CLIPS[tr].forEach((c,ci)=>{const x0=c.a*W+1,x1=c.b*W-1;g.fillStyle=dark?'rgba(255,255,255,.04)':'rgba(255,255,255,.5)';g.beginPath();g.roundRect(x0,2,x1-x0,H-4,5);g.fill();
+    g.fillStyle=rgba(col,dark?.72:.8);const mid=H/2+5,amp=(H-22)/2;
+    for(let x=x0+4;x<x1-4;x+=2){const u=(x-x0)/(x1-x0),beat=Math.pow(1-((u*9+ci*.3)%1),3);const a=(.16+.84*beat)*(.55+.45*hash(Math.floor(x)+ci*999))*amp;g.fillRect(x,mid-a,1.2,2*a);}
+    g.fillStyle=rgba(P.text,.55);g.fillRect(x0+1,6,2,H-12);g.fillRect(x1-3,6,2,H-12);
+    g.fillStyle=P.label;g.font='12px Inter,Segoe UI,sans-serif';g.textBaseline='top';g.save();g.beginPath();g.rect(x0,0,x1-x0-8,H);g.clip();g.fillText(c.t,x0+9,4);g.restore();});
+  if(tr==='A'){const a=CLIPS.A[1].a*W,b=CLIPS.A[0].b*W;g.strokeStyle=rgba(P.text,.4);g.lineWidth=1;g.beginPath();g.moveTo(a,H-4);g.lineTo(b,4);g.moveTo(a,4);g.lineTo(b,H-4);g.stroke();}
+  g.fillStyle=P.text;g.font='600 13px Inter,Segoe UI,sans-serif';g.textBaseline='middle';
+  if(sounding>.01)heads(t).forEach((p,k)=>{if(!inClip(tr,p))return;const x=p*W,c=P.ink[k];
+    if(dark){g.globalCompositeOperation='lighter';const gr=g.createLinearGradient(x-9,0,x+9,0);gr.addColorStop(0,'transparent');gr.addColorStop(.5,rgba(c,.42*sounding));gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fillRect(x-9,0,18,H);g.fillStyle=rgba(c,.95*sounding);g.fillRect(x-.6,2,1.2,H-4);}
+    else{const gr=g.createLinearGradient(x-6,0,x+6,0);gr.addColorStop(0,rgba(c,0));gr.addColorStop(.5,rgba(c,.30*sounding));gr.addColorStop(1,rgba(c,0));g.fillStyle=gr;g.fillRect(x-6,0,12,H);g.fillStyle=rgba(c,.95*sounding);g.fillRect(x-.7,2,1.4,H-4);}
+    g.globalCompositeOperation='source-over';});}
+let cache=null;
+const ROWS=[];for(let k=1;k<=16;k++)ROWS.push({n:48+12*Math.log2(k),amp:1/Math.pow(k,.55)});
+function specGeom(W,H){return {x0:54,x1:W-14,y0:38,y1:H-12};}
+const yOf=(n,q)=>q.y1-(n-36)/72*(q.y1-q.y0);
+function buildCache(W,H){const P=pal(),dark=S.theme==='dark',d=window.devicePixelRatio||1,c=document.createElement('canvas');c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.scale(d,d);const q=specGeom(W,H);
+  // the notes of the key: root and fifth, a row of beads each, their names at the left
+  g.font='12px Inter,Segoe UI,sans-serif';g.textBaseline='middle';
+  for(let n=36;n<=108;n+=1){const pc=n%12;if(pc!==0&&pc!==7)continue;const y=yOf(n,q),root=pc===0;
+    if(root||H>215){g.fillStyle=root?P.root:P.off;g.fillText((root?'C':'G')+(Math.floor(n/12)-1),18,y);}
+    g.fillStyle=root?rgba(P.root,dark?.30:.45):rgba(P.text,dark?.10:.16);for(let x=q.x0;x<q.x1;x+=4)g.fillRect(x,y-.5,1.3,1.3);}
+  // the sample's spectrum: beads (dark: faint light; light: dust in the fog)
+  for(const tr of CLIPS[S.track]){const xa=q.x0+tr.a*(q.x1-q.x0),xb=q.x0+tr.b*(q.x1-q.x0);
+    {const cx=xa+(xb-xa)*.55,cy=(q.y0+q.y1)/2,rg=g.createRadialGradient(cx,cy,0,cx,cy,(xb-xa)*.42);rg.addColorStop(0,dark?'rgba(255,235,218,.10)':'rgba(255,255,255,.22)');rg.addColorStop(1,dark?'transparent':'rgba(255,255,255,0)');g.save();g.beginPath();g.rect(xa,q.y0-6,xb-xa,q.y1-q.y0+10);g.clip();g.fillStyle=rg;g.fillRect(xa,q.y0-6,xb-xa,q.y1-q.y0+10);g.restore();}
+    ROWS.forEach((r,ri)=>{const y=yOf(r.n,q);if(y<q.y0)return;for(let x=xa;x<xb;x+=3){const u=(x-xa)/(xb-xa),e=Math.exp(-Math.pow((u-.55)/.2,2))*.85+.15;const a=r.amp*e*(.35+.65*hash(x*7+ri*31));
+      for(let j=-1;j<=1;j++){const aa=a*(j?.45:1)*hash(x+j*13+ri);if(aa<.08)continue;g.fillStyle=dark?rgba(P.text,Math.min(1,aa*.95)):rgba('#2A2623',Math.min(1,aa*.42));g.fillRect(x,y+j*2.6-.6,1.3,1.3);}}});
+    g.strokeStyle=rgba(P.text,dark?.10:.18);g.lineWidth=1;g.strokeRect(xa+.5,q.y0-6.5,xb-xa-1,q.y1-q.y0+10);
+    g.fillStyle=P.label;g.textBaseline='top';g.fillText(tr.t,xa+8,q.y0-3);g.textBaseline='middle';}
+  return {c,W,H,theme:S.theme,track:S.track};}
+function drawSpec(cv,t,dt){const [g,W,H]=fit(cv);if(H<60){grains=[];return;}const P=pal(),dark=S.theme==='dark',q=specGeom(W,H);
+  if(!cache||cache.W!==W||cache.H!==H||cache.theme!==S.theme||cache.track!==S.track)cache=buildCache(W,H);
+  g.clearRect(0,0,W,H);g.drawImage(cache.c,0,0,W,H);
+  const hs=heads(t),PW=q.x1-q.x0,sc=Math.min(2.2,(q.y1-q.y0)/150),s=S.shape;
+  const gw=(2.4+s*s*84)*1.2,gh=(2.4+22*Math.pow(1-s,1.5))*sc;
+  if(sounding>.01)hs.forEach((p,k)=>{if(!inClip(S.track,p))return;const x=q.x0+p*PW,c=P.ink[k],yb1=yOf(36+k*12,q),yb0=yOf(48+k*12,q);
+    // the beam: brighter in its own band
+    const hw=dark?14:30,gr=g.createLinearGradient(x-hw,0,x+hw,0);gr.addColorStop(0,dark?'transparent':'rgba(29,27,25,0)');gr.addColorStop(.5,dark?rgba(c,.16*sounding):`rgba(29,27,25,${.075*sounding})`);gr.addColorStop(1,dark?'transparent':'rgba(29,27,25,0)');
+    g.globalCompositeOperation=dark?'lighter':'source-over';g.fillStyle=gr;g.fillRect(x-hw,q.y0-6,2*hw,q.y1-q.y0+10);
+    if(!dark){const g2=g.createLinearGradient(x-7,0,x+7,0);g2.addColorStop(0,rgba(c,0));g2.addColorStop(.5,rgba(c,.32*sounding));g2.addColorStop(1,rgba(c,0));g.fillStyle=g2;g.fillRect(x-7,yb0,14,yb1-yb0);}
+    g.fillStyle=dark?rgba(c,.7*sounding):rgba(c,.9*sounding);g.fillRect(x-.6,yb0,1.2,yb1-yb0);
+    // new grains around it
+    if(S.sound&&Math.random()<dt*26){const rows=ROWS.filter(r=>r.n>=36+k*12&&r.n<48+k*12);const n=rows.length&&Math.random()<.8?rows[Math.floor(Math.random()*rows.length)].n:36+k*12+Math.random()*12;
+      grains.push({x:x+(Math.random()-.5)*46,y:yOf(n,q),k,born:t,life:.18+Math.random()*.25});}});
+  grains=grains.filter(o=>t-o.born<o.life);
+  for(const o of grains){const e=Math.sin(Math.PI*(t-o.born)/o.life),c=P.ink[o.k];g.save();g.translate(o.x,o.y);g.scale(gw/2+(dark?3:4),gh/2+(dark?3:4));
+    const gr=g.createRadialGradient(0,0,0,0,0,1);
+    if(dark){g.globalCompositeOperation='lighter';gr.addColorStop(0,rgba(c,.75*e));gr.addColorStop(.45,rgba(c,.22*e));gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fillRect(-1,-1,2,2);}
+    else{g.globalCompositeOperation='source-over';gr.addColorStop(0,rgba(c,.62*e));gr.addColorStop(.5,rgba(c,.26*e));gr.addColorStop(1,rgba(c,0));g.fillStyle=gr;g.fillRect(-1,-1,2,2);
+      const g3=g.createRadialGradient(0,0,0,0,0,.42);g3.addColorStop(0,`rgba(16,14,13,${.8*e})`);g3.addColorStop(.55,`rgba(16,14,13,${.34*e})`);g3.addColorStop(1,'rgba(16,14,13,0)');g.fillStyle=g3;g.fillRect(-1,-1,2,2);}
+    g.restore();g.globalCompositeOperation=dark?'lighter':'source-over';g.fillStyle=dark?rgba('#FFFFFF',.85*e):`rgba(12,11,10,${e})`;
+    if(gh>gw)g.fillRect(o.x-.5,o.y-gh*.28,1,gh*.56);else g.fillRect(o.x-gw*.28,o.y-.5,gw*.56,1);}
+  g.globalCompositeOperation='source-over';}
+function frame(now){if(window.__hold){requestAnimationFrame(frame);return;}const t=now/1000,dt=Math.min(.05,t-last);last=t;sounding+=((S.sound?1:0)-sounding)*Math.min(1,dt*(S.sound?12:3));
+  drawStrip('A',$('#cA'),t);drawStrip('B',$('#cB'),t);drawSpec($('#cS'),t,dt);requestAnimationFrame(frame);}
+
+drawTop();drawTrackControls();drawSections();layout();marks();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+name: macOS
+
+# The macOS build (Apple Silicon), on GitHub's machine: there is no Mac at hand.
+# Started by hand only, since a private repository's macOS minutes are few:
+#   gh workflow run macos.yml -f scope=core     the DSP core and its tests (no JUCE; a minute or two)
+#   gh workflow run macos.yml -f scope=all      the plug-in, its tests and the benchmarks too
+#   gh workflow run macos.yml -f scope=core -f only=testLayerPlayheads     only the core tests of that name
+#                                                (nothing else is run then, the plug-in's tests neither)
+#   gh workflow run macos.yml -f scope=all -f bench=true     the benchmarks run too (K3 and the short K6,
+#                                                each sampled for where its time goes: about three minutes
+#                                                more), on a generated sample
+#   gh workflow run macos.yml -f scope=all -f tests=false -f bench=true     built and measured, the tests left out
+#   gh workflow run macos.yml -f scope=all -f only=testEditorFitsScreen     with scope all, the plug-in's tests
+#                                                of that name too
+#   gh workflow run macos.yml -f scope=all -f package=true     a test package too (the VST3 and the AU, the
+#                                                testers' page, the licences: a zip kept with the run for
+#                                                30 days), made only when all before it passed
+# With scope all and every test run, the AU is validated too (auval).
+# What it cannot tell: how the plug-in looks and sounds (no display worth the name, no ears).
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "core = the DSP core and its tests; all = the plug-in, its tests and the benchmarks too"
+        type: choice
+        options: [core, all]
+        default: core
+      only:
+        description: "only the core tests whose names contain this (empty: every test)"
+        type: string
+        default: ""
+      bench:
+        description: "with scope all: run the benchmarks too (K3 and the short K6; about three minutes more)"
+        type: boolean
+        default: false
+      tests:
+        description: "run the tests (off: built, and measured if bench is on, nothing tested)"
+        type: boolean
+        default: true
+      package:
+        description: "with scope all: a test package too (the VST3 and the AU in a zip, kept with the run for 30 days)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      SCOPE: ${{ inputs.scope }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The machine
+        run: |
+          sw_vers
+          uname -m
+          sysctl -n machdep.cpu.brand_string
+          sysctl hw.perflevel0.physicalcpu hw.perflevel1.physicalcpu || true
+          clang --version
+          cmake --version
+
+      # The dependencies as DEPENDENCIES.md pins them.
+      - name: pffft
+        run: |
+          git clone https://github.com/marton78/pffft extern/pffft
+          git -C extern/pffft checkout ff917457cfd357d04a0bcaaf686cd9bab047a4dc
+
+      - name: JUCE (kept between runs)
+        if: inputs.scope == 'all'
+        id: juce
+        uses: actions/cache@v4
+        with:
+          path: .deps/JUCE
+          key: juce-9.0.2-72782788
+
+      - name: JUCE
+        if: inputs.scope == 'all' && steps.juce.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch 9.0.2 https://github.com/juce-framework/JUCE .deps/JUCE
+          test "$(git -C .deps/JUCE rev-parse HEAD)" = 72782788ce18c2d4d760b28e0921d6ffc6431102
+
+      - name: Ninja
+        run: brew install ninja
+
+      - name: Compiler cache (kept between runs)
+        if: inputs.scope == 'all'
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: ccache-
+
+      - name: ccache
+        if: inputs.scope == 'all'
+        run: brew install ccache
+
+      - name: Configure
+        run: |
+          common="-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0"
+          if [ "$SCOPE" = core ]; then
+            cmake -S plugin -B build $common -DGSS_BUILD_PLUGIN=OFF -DGSS_BUILD_BENCH=OFF
+          else
+            cmake -S plugin -B build $common \
+              -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+              -DCMAKE_OBJC_COMPILER_LAUNCHER=ccache -DCMAKE_OBJCXX_COMPILER_LAUNCHER=ccache
+          fi
+
+      # (-k 0: every error of the run, not only the first file's.)
+      - name: Build
+        id: build
+        run: cmake --build build -- -k 0
+
+      # (-V: what the tests print, their measurements, is what there is to read of this machine.)
+      - name: Tests
+        if: inputs.tests
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            # (A name one of the two programs has no test for is no failure of that program;
+            # a name neither has is one.)
+            named () { out="$("$1" "$ONLY" 2>&1)" && { echo "$out"; ran=1; return 0; }
+                       echo "$out"; echo "$out" | grep -q "no test's name contains"; }
+            ran=0
+            named build/gss_core_tests
+            if [ "$SCOPE" = all ]; then
+              named "$(find build -type f -name gss_plugin_tests | head -1)"
+            fi
+            [ "$ran" = 1 ]
+          else
+            ctest --test-dir build -V --timeout 900
+          fi
+
+      # The AU as a host finds it: installed for this user (the machine is thrown away afterwards),
+      # then Apple's own validation of it, which loads it and renders through it at every rate.
+      # (It gives the plug-in no audio workgroup that we know of: the test of that is
+      # testHelpersWorkgroup, with a workgroup of its own.)
+      - name: AU validation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.scope == 'all' && inputs.tests && inputs.only == '' }}
+        run: |
+          au="$(find build -type d -name '*.component' | head -1)"
+          test -n "$au"
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "$au" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          # (The system lists it a moment after the copy.)
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            auval -a 2>/dev/null | grep -q "Tynd Marl" && break
+            sleep 3
+          done
+          auval -v aumu Tynd Marl
+
+      # The machine's speed, in the plug-in's own measures (ARCHITECTURE 13.33). The repository holds no
+      # audio: the sample is generated, the same one on every machine (bench/make_bench_sample.py).
+      # The numbers are a virtual machine's with few cores: a floor, not what a Mac on a desk does.
+      - name: Benchmarks
+        if: ${{ !cancelled() && inputs.scope == 'all' && inputs.bench }}
+        run: |
+          python3 plugin/bench/make_bench_sample.py "$RUNNER_TEMP/bench.wav"
+          shasum -a 256 "$RUNNER_TEMP/bench.wav"
+          sysctl -n hw.ncpu hw.memsize
+          layers="$(find build -type f -name gss_bench_layers | head -1)"
+          instrument="$(find build -type f -name gss_bench_instrument | head -1)"
+          # (Each sampled while it measures, after its asset is built: where the time goes, by function.)
+          top () { sed -n '/Sort by top of stack/,/Binary Images/p' "$1" | head -45; }
+          echo "=== K3: one voice's layer streams"
+          "$layers" "$RUNNER_TEMP/bench.wav" & pid=$!
+          sleep 1; sample $pid 30 -file "$RUNNER_TEMP/sample_k3.txt" > /dev/null 2>&1 || echo "(not sampled)"
+          wait $pid
+          echo "--- K3 sampled (the whole of it: the building of the asset too)"; top "$RUNNER_TEMP/sample_k3.txt" || true
+          echo "=== K6 (short): the instrument in real time; the audio thread real-time, the helpers user-interactive"
+          "$instrument" "$RUNNER_TEMP/bench.wav" "$RUNNER_TEMP/K6_quick.md" quick & pid=$!
+          sleep 40; sample $pid 30 -file "$RUNNER_TEMP/sample_k6.txt" > /dev/null 2>&1 || echo "(not sampled)"
+          wait $pid
+          echo "--- K6 sampled (30 s from its 40th: shapes 0.4 and 0.5 mostly)"; top "$RUNNER_TEMP/sample_k6.txt" || true
+          # (What the plug-in does to its helpers when a host gives its audio workgroup, ARCHITECTURE 13.35,
+          # less the workgroup: there is none here.)
+          echo "=== K6 (short) again: the helpers real-time threads too"
+          GSS_BENCH_HELPERS_REALTIME=1 "$instrument" "$RUNNER_TEMP/bench.wav" "$RUNNER_TEMP/K6_quick_rt.md" quick || echo "(failed)"
+          echo "--- end"
+
+      # A test package (ARCHITECTURE 13.37): the VST3 and the AU as built here, signed ad hoc (there is
+      # no developer certificate: the testers' page tells how to take the quarantine mark off), the
+      # testers' page (tools/dist_README_mac.txt less its second line, with a byte-order mark so that
+      # TextEdit takes it for UTF-8) and the licences, in one zip. Read back: the same files, the
+      # signatures whole, and the AU out of the zip validated in place of the build's.
+      - name: Package
+        id: package
+        if: ${{ success() && inputs.scope == 'all' && inputs.package }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n -E 's/^project\(.* VERSION ([0-9.]+) .*/\1/p' plugin/CMakeLists.txt | head -1)"
+          test -n "$version"
+          name="Tyndall-$version-mac-test"
+          work="$RUNNER_TEMP/package"
+          out="$work/$name"
+          mkdir -p "$out/VST3" "$out/AU" "$out/licenses"
+          vst3="$(find build -type d -name 'Tyndall.vst3' -print -quit)"
+          au="$(find build -type d -name 'Tyndall.component' -print -quit)"
+          test -n "$vst3"
+          test -n "$au"
+          ditto "$vst3" "$out/VST3/Tyndall.vst3"
+          ditto "$au" "$out/AU/Tyndall.component"
+          for bundle in "$out/VST3/Tyndall.vst3" "$out/AU/Tyndall.component"; do
+            exe="$bundle/Contents/MacOS/Tyndall"
+            codesign --force --deep -s - "$bundle"
+            codesign --verify --deep --strict -v "$bundle"
+            archs="$(lipo -archs "$exe")"
+            has="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$bundle/Contents/Info.plist")"
+            echo "$bundle: $archs, version $has"
+            test "$archs" = arm64
+            test "$has" = "$version"
+            # (Nothing linked but what every Mac has.)
+            otool -L "$exe"
+            if otool -L "$exe" | tail -n +2 | awk '{ print $1 }' | grep -v -E '^(/System/Library/|/usr/lib/)'; then
+              echo "linked to something a tester's Mac may not have"; exit 1
+            fi
+          done
+          { printf '\357\273\277'; sed '2d' plugin/tools/dist_README_mac.txt; } > "$out/README.txt"
+          head -1 "$out/README.txt" | grep -q "$version"
+          cp .deps/JUCE/LICENSE.md "$out/licenses/JUCE-LICENSE.md"
+          cp .deps/JUCE/modules/juce_audio_processors_headless/format_types/VST3_SDK/LICENSE.txt "$out/licenses/VST3_SDK-LICENSE.txt"
+          cp extern/pffft/LICENSE.txt "$out/licenses/pffft-LICENSE.txt"
+          cp plugin/resources/fonts/Inter-LICENSE.txt "$out/licenses/Inter-OFL-1.1.txt"
+          cd "$work"
+          ditto -c -k --norsrc --keepParent "$name" "$name.zip"
+          mkdir back
+          ditto -x -k "$name.zip" back
+          diff -r "$name" "back/$name"
+          codesign --verify --deep --strict -v "back/$name/VST3/Tyndall.vst3"
+          codesign --verify --deep --strict -v "back/$name/AU/Tyndall.component"
+          find "back/$name" -type f -exec shasum -a 256 {} +
+          ls -l "$name.zip"
+          shasum -a 256 "$name.zip"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "zip=$work/$name.zip" >> "$GITHUB_OUTPUT"
+          echo "vst3=$work/back/$name/VST3/Tyndall.vst3" >> "$GITHUB_OUTPUT"
+          # The AU out of the zip, in place of the build's, validated as a host finds it.
+          rm -rf ~/Library/Audio/Plug-Ins/Components/Tyndall.component
+          ditto "back/$name/AU/Tyndall.component" ~/Library/Audio/Plug-Ins/Components/Tyndall.component
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if auval -a 2>/dev/null | grep "Tynd Marl" > /dev/null; then break; fi
+            sleep 3
+          done
+          auval -v aumu Tynd Marl > "$work/auval.txt" 2>&1 || { tail -60 "$work/auval.txt"; exit 1; }
+          tail -25 "$work/auval.txt"
+
+      - name: Keep the package
+        if: ${{ steps.package.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.name }}
+          path: ${{ steps.package.outputs.zip }}
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+
+      # The VST3 out of the zip under pluginval (Tracktion's, the release the Windows packages are
+      # checked with), at its strictest. Its failing fails nothing here: the package is kept either
+      # way, and what it said is read in the log. (auval above is the AU's check; this is the VST3's
+      # only one as a host loads it.)
+      - name: pluginval on the package's VST3
+        if: ${{ steps.package.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          VST3: ${{ steps.package.outputs.vst3 }}
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
+          shasum -a 256 pluginval.zip
+          ditto -x -k pluginval.zip pluginval
+          app="$(find pluginval -type d -name 'pluginval.app' | head -1)"
+          "$app/Contents/MacOS/pluginval" --strictness-level 10 --timeout-ms 300000 --validate "$VST3"

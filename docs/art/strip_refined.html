@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · 时间条：直观、克制的画法（样张）</title>
+<style>
+  :root {
+    --bg: #09090b; --panel: #0e0e11; --edge: #19191d; --text: #e9e6e1; --dim: #a9a59e; --ash: #6e6a64; --quiet: #55524e;
+    --accent: #ffd8b7; --rule: #1e1e23; --key: #151518;
+  }
+  body.light {
+    --bg: #e6e3dd; --panel: #dedbd5; --edge: #c9c5be; --text: #1d1b19; --dim: #514c46; --ash: #8e8982; --quiet: #a5a099;
+    --accent: #1d1b19; --rule: #c4c0b9; --key: #f1eee9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 Inter, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 60px; }
+  h1 { font-size: 19px; font-weight: 600; letter-spacing: .02em; margin: 0 0 4px; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--dim); margin: 30px 0 10px; text-transform: uppercase; }
+  p { margin: 6px 0; color: var(--dim); }
+  p b, li b { color: var(--text); font-weight: 600; }
+  .quote { border-left: 2px solid var(--accent); padding: 2px 0 2px 12px; color: var(--text); margin: 10px 0 14px; }
+  canvas { display: block; width: 100%; border-radius: 10px; background: var(--bg); border: 1px solid var(--edge); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 12px 0 0; }
+  .seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
+  .seg button { background: transparent; color: var(--ash); border: 0; padding: 6px 13px; font: inherit; cursor: pointer; }
+  .seg button.on { color: var(--text); background: var(--key); box-shadow: inset 0 -2px 0 var(--accent); }
+  .sl { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); white-space: nowrap; }
+  .sl input { width: 120px; accent-color: #c9a27e; }
+  .sl output { color: var(--text); min-width: 52px; font-variant-numeric: tabular-nums; }
+  button.key { background: var(--key); color: var(--text); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 14px; font: inherit; cursor: pointer; }
+  button.key.on { box-shadow: inset 0 -2px 0 var(--accent); }
+  .cap { color: var(--ash); font-size: 12.5px; margin-top: 6px; }
+  ol { padding-left: 22px; color: var(--dim); }
+  ol li { margin: 9px 0; }
+  .rec { color: var(--accent); }
+  table { border-collapse: collapse; margin-top: 6px; }
+  td, th { border-bottom: 1px solid var(--rule); padding: 6px 14px 6px 0; text-align: left; color: var(--dim); font-weight: 400; vertical-align: top; }
+  th { color: var(--ash); font-size: 12.5px; }
+  td b { color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>时间条：直观、克制的画法 · 样张</h1>
+  <p>2026-11-21。只演示画法，颗粒是页面里模拟出来的，不是引擎的真数据。</p>
+  <div class="quote">"我的意思是不是要那种很绚烂的光效，我更需要的是直观又有高级感的 UI。"</div>
+  <p>两种新做法都没有光晕、没有随机散开的点：东西少、排得齐、动得稳。用第一排按钮和现在的做法对比。</p>
+
+  <canvas id="c" width="1200" height="236"></canvas>
+  <div class="cap">MAIN 页顶上那一块：左边 A / B 推子，中间 A、B 两条时间条，右边各自的增益。下面的各区省略了。</div>
+
+  <div class="row">
+    <span class="seg" id="look">
+      <button data-v="flat">现在的</button>
+      <button data-v="beads" class="on">甲 · 微珠线</button>
+      <button data-v="window">乙 · 读取窗</button>
+    </span>
+    <button class="key on" id="hold">按住音符</button>
+    <span class="seg" id="height">
+      <button data-h="66" class="on">条高 66</button>
+      <button data-h="41">条高 41</button>
+    </span>
+    <span class="seg" id="theme">
+      <button data-t="dark" class="on">深色</button>
+      <button data-t="light">亮色</button>
+    </span>
+  </div>
+  <div class="row">
+    <span class="sl">Speed <input type="range" id="speed" min="0" max="2" step="0.01" value="0.3"><output id="speedO"></output></span>
+    <span class="sl">Spray <input type="range" id="spray" min="0" max="0.6" step="0.005" value="0.14"><output id="sprayO"></output></span>
+    <span class="sl">Density <input type="range" id="density" min="1" max="24" step="1" value="6"><output id="densityO"></output></span>
+    <span class="sl">Shape <input type="range" id="shape" min="0" max="1" step="0.01" value="0.25"><output id="shapeO"></output></span>
+    <span class="sl">A / B <input type="range" id="mix" min="0" max="1" step="0.01" value="0.35"><output id="mixO"></output></span>
+  </div>
+  <div class="row">
+    <span class="sl">层数 <input type="range" id="layers" min="2" max="16" step="1" value="6"><output id="layersO"></output></span>
+    <span class="sl">各层错开 <input type="range" id="offset" min="0" max="0.5" step="0.01" value="0.2"><output id="offsetO"></output></span>
+  </div>
+
+  <h2>两种做法</h2>
+  <table>
+    <tr><th></th><th>甲 · 微珠线</th><th>乙 · 读取窗</th></tr>
+    <tr><td><b>一句话</b></td><td>每层一条小小的"微珠滑条"，和界面里别的滑条是同一种东西</td><td>波形本身就是显示：正在读的那一段亮着，其余退暗</td></tr>
+    <tr><td><b>每层的播放头</b></td><td>行里一根竖的细线（和滑条上的那根一样）</td><td>条的上沿一个小刻度，下面一条很淡的细线</td></tr>
+    <tr><td><b>抖动范围</b></td><td>细线左右各一段微珠，范围多宽就排多长</td><td>亮着的那段波形有多宽</td></tr>
+    <tr><td><b>颗粒</b></td><td>它读到哪，那一颗微珠就亮一下再暗下去。珠子的位置是固定的，不会乱飘</td><td>亮着的那段里一根细竖线，一闪而过</td></tr>
+    <tr><td><b>频谱块</b></td><td>一次亮起相邻的几颗</td><td>同上，细线换成一小段</td></tr>
+    <tr><td><b>音头</b></td><td>那根细线变高一下</td><td>上沿的刻度变长一下</td></tr>
+    <tr><td><b>看得出什么</b></td><td>每一层各自在哪、错开多少、抖多宽、哪层密哪层稀</td><td>声音是从素材的哪一段来的，一眼就懂；各层只能靠上沿的小刻度分</td></tr>
+    <tr><td><b>层很多时</b></td><td>16 层、条高 41 时每行不到 2 px，行与行会挨着</td><td>不受层数影响</td></tr>
+  </table>
+
+  <h2>要你定的</h2>
+  <ol>
+    <li><b>用哪种？</b> <span class="rec">我建议甲。</span>它用的是界面里已经有的东西（微珠线加一根细线），所以看起来是这个界面自己的一部分；每层在哪、抖多宽都看得清。乙更像别的颗粒合成器的常见做法，最好懂，但看不出各层的区别。</li>
+    <li><b>发声时波形退暗多少？</b> 甲里我只退到六成（现在是四成，显得脏）。觉得还是太暗或不够，可以说。</li>
+    <li><b>颜色</b>：各层用现在那套从暖到冷的颜色。如果你觉得一条里颜色太多不够素，可以改成整条只用这条轨道的颜色（A 暖、B 冷）。<span class="rec">我建议先保留各层的颜色</span>，和 LAYERS 表头的小灯对得上。</li>
+  </ol>
+
+  <h2>做进插件时的几件事（告诉你一声）</h2>
+  <ol>
+    <li>回答你的问题：现在的时间条没有用 OpenGL，是普通方式画的。这两种新做法也不需要 OpenGL，它们靠的是排得齐，不是光效；显卡画面不可用的电脑上看到的也一样。</li>
+    <li>数据、落在哪条时间条上、太密时抽着画，这些都不变，只换画法。</li>
+    <li>甲里微珠的位置是固定的格子，颗粒只是把格子上的珠子点亮，所以密的时候不会糊成一片。</li>
+  </ol>
+</main>
+
+<script>
+(() => {
+  const cv = document.getElementById('c'), g = cv.getContext('2d');
+  const W = 1200;
+  let H = 236;
+  const S = { look: 'beads', hold: true, stripH: 66, light: false, speed: 0.3, spray: 0.14, density: 6, shape: 0.25, mix: 0.35, layers: 6, offset: 0.2 };
+  const timeline = 4.0;
+  const clipB = { start: 0.5, end: 3.6 };
+  const stripX = 86, stripW = 834, top = 56, gap = 8;
+
+  const $ = id => document.getElementById(id);
+  const seg = (id, key, attr, map) => {
+    $(id).addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      [...$(id).children].forEach(c => c.classList.toggle('on', c === b));
+      S[key] = map ? map(b.dataset[attr]) : b.dataset[attr];
+      layout();
+    });
+  };
+  seg('look', 'look', 'v');
+  seg('height', 'stripH', 'h', Number);
+  seg('theme', 'light', 't', v => v === 'light');
+  const slider = (id, fmt) => {
+    const el = $(id), out = $(id + 'O');
+    const set = () => { S[id] = Number(el.value); out.textContent = fmt(S[id]); };
+    el.addEventListener('input', set); set();
+  };
+  slider('speed', v => v.toFixed(2) + ' x');
+  slider('spray', v => v.toFixed(3) + ' s');
+  slider('density', v => v + ' 颗');
+  slider('shape', v => v < 0.35 ? '竖 ' + v.toFixed(2) : v > 0.65 ? '横 ' + v.toFixed(2) : v.toFixed(2));
+  slider('mix', v => 'B ' + Math.round(v * 100));
+  slider('layers', v => v + ' 层');
+  slider('offset', v => v.toFixed(2) + ' s');
+  $('hold').addEventListener('click', () => {
+    S.hold = !S.hold; $('hold').classList.toggle('on', S.hold);
+    $('hold').textContent = S.hold ? '按住音符' : '松开了（点一下再按）';
+    if (S.hold) noteAge = 0;
+  });
+
+  function layout() {
+    document.body.classList.toggle('light', S.light);
+    H = top + 2 * S.stripH + gap + 24;
+    const dpr = Math.min(3, window.devicePixelRatio || 1), cssW = cv.clientWidth || W;
+    cv.width = Math.round(cssW * dpr);
+    cv.height = Math.round(cssW * H / W * dpr);
+    cv.style.aspectRatio = W + ' / ' + H;
+  }
+  window.addEventListener('resize', layout);
+
+  // ---- colours
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const hex = (h, a = 1) => { const c = rgb(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
+  const mixc = (a, b, t) => { const x = rgb(a), y = rgb(b); return '#' + [0, 1, 2].map(i => Math.round(x[i] + (y[i] - x[i]) * t).toString(16).padStart(2, '0')).join(''); };
+  const pal = () => S.light
+    ? { bg: '#e6e3dd', well: '#d6d2cb', wellEdge: '#c4c0b9', text: '#1d1b19', ash: '#8e8982', quiet: '#a5a099', a: '#6b3a14', b: '#22407f',
+        ramp: ['#7a3d10', '#4a3a2c', '#2b3040', '#22407f'], spark: '#141210', accent: '#1d1b19', cap: '#f6f4f0' }
+    : { bg: '#09090b', well: '#060607', wellEdge: '#19191d', text: '#e9e6e1', ash: '#6e6a64', quiet: '#55524e', a: '#ffc48c', b: '#c4d6ff',
+        ramp: ['#ffc894', '#fff0e2', '#f4f7ff', '#c4d6ff'], spark: '#fffaf0', accent: '#ffd8b7', cap: '#1b1b20' };
+  const layerColour = (k, n) => { const p = pal().ramp, u = n <= 1 ? 0 : k / (n - 1) * (p.length - 1), i = Math.min(p.length - 2, Math.floor(u)); return mixc(p[i], p[i + 1], u - i); };
+
+  // ---- the two samples' waveforms (made up)
+  const cols = 834;
+  const waveA = new Float32Array(cols), waveB = new Float32Array(cols);
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  for (let i = 0; i < cols; i++) {
+    const t = i / cols * timeline, hit = Math.exp(-((t % 0.25) / 0.03));
+    waveA[i] = Math.min(1, 0.22 + 0.06 * rnd() + 0.7 * hit * (0.7 + 0.3 * rnd()));
+    const u = (t - clipB.start) / (clipB.end - clipB.start);
+    waveB[i] = u < 0 || u > 1 ? 0 : (0.15 + 0.6 * Math.sin(Math.PI * u) ** 2) * (0.75 + 0.25 * Math.sin(t * 37) * Math.sin(t * 5.3)) + 0.04 * rnd();
+  }
+
+  // ---- the note and its grains
+  let noteAge = 0, wallT = 0, sounding = 0;
+  const grains = [];
+  const flash = new Float32Array(16);
+  const position = 0.15;
+  const wrap = x => ((x % timeline) + timeline) % timeline;
+  const layerAt = k => wrap(position + S.offset * k / Math.max(1, S.layers - 1) * 2.2 + S.speed * noteAge);
+  const mainAt = () => wrap(position + S.speed * noteAge);
+  function spawn(dt) {
+    const length = 0.09 + 0.5 * S.shape * S.shape, tiles = Math.min(1, Math.max(0, (S.shape - 0.35) / 0.3));
+    for (let k = 0; k < S.layers; k++) {
+      let n = dt * S.density / length * 0.6;
+      n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const at = layerAt(k) + (Math.random() * 2 - 1) * S.spray;
+        if (at < 0 || at > timeline) continue;
+        const track = Math.random() < S.mix && at >= clipB.start && at <= clipB.end ? 1 : 0;
+        const kind = Math.random() < tiles ? 'tile' : 'grain';
+        grains.push({ k, track, at, kind, born: wallT, life: length * (0.7 + 0.6 * Math.random()), span: kind === 'tile' ? 0.05 + 0.04 * Math.random() : length * S.speed,
+                      back: Math.random() < 0.06, y: Math.random(), gain: 0.55 + 0.45 * Math.random() });
+      }
+      const phase = (layerAt(k) % 0.25) / 0.25;
+      if (phase < 0.06 && flash[k] < 0.3) flash[k] = 1;   // (an attack: the waveform has a hit under this layer's playhead)
+    }
+    if (grains.length > 1400) grains.splice(0, grains.length - 1400);
+  }
+
+  const laneX = stripX + 8, laneW = stripW - 16;
+  const xOf = t => laneX + laneW * Math.min(1, Math.max(0, t / timeline));
+  const rowsOf = h => ({ y0: 5, rowH: (h - 10) / S.layers });
+  const inB = t => t >= clipB.start && t <= clipB.end;
+  const waveBox = h => ({ mid: h / 2 + (h >= 50 ? 5 : 3), amp: (h - (h >= 50 ? 26 : 16)) / 2 });
+
+  function well(y, h, p) {
+    g.fillStyle = p.well; g.strokeStyle = p.wellEdge; g.lineWidth = 1;
+    g.beginPath(); g.roundRect(stripX, y, stripW, h, 8); g.fill(); g.stroke();
+  }
+  function words(track, y, p) {
+    g.fillStyle = hex(p.text, 0.82); g.font = '12.5px Inter, "Segoe UI", sans-serif'; g.textBaseline = 'top';
+    g.fillText(track === 0 ? 'partials · 4.00 s · ×1.00' : 'pad · 3.10 s · ×1.00', (track === 0 ? xOf(0) : xOf(clipB.start)) + 8, y + 5);
+  }
+  function wavePath(track, y, h) {
+    const wave = track === 0 ? waveA : waveB, { mid, amp } = waveBox(h);
+    g.beginPath();
+    for (let i = 0; i < cols; i++) g.lineTo(laneX + i * laneW / cols, y + mid - (wave[i] > 0 ? Math.max(0.6, wave[i] * amp) : 0));
+    for (let i = cols - 1; i >= 0; i--) g.lineTo(laneX + i * laneW / cols, y + mid + (wave[i] > 0 ? Math.max(0.6, wave[i] * amp) : 0));
+    g.closePath();
+  }
+  function solidWave(track, y, h, p, alpha) {
+    g.fillStyle = hex(track === 0 ? p.a : p.b, alpha);
+    wavePath(track, y, h); g.fill();
+  }
+  function mainLine(y, h, p) {
+    if (!S.hold) return;
+    g.fillStyle = hex(p.text, 0.85); g.fillRect(Math.round(xOf(mainAt())) - 0.5, y + 1, 1, h - 2);
+  }
+
+  // ---- as it is now
+  function flat(track, y, h, p) {
+    well(y, h, p);
+    solidWave(track, y, h, p, (S.light ? 0.8 : 0.7) * (1 - 0.62 * sounding));
+    words(track, y, p);
+    const n = S.layers, { y0, rowH } = rowsOf(h), small = h < 50;
+    if (S.hold) for (let k = 0; k < n; k++) {
+      const at = layerAt(k); if (track === 1 && !inB(at)) continue;
+      const c = layerColour(k, n), ry = y + y0 + k * rowH;
+      if (S.spray > 0) { g.fillStyle = hex(c, S.light ? 0.09 : 0.055); g.fillRect(xOf(at - S.spray), ry + 0.5, xOf(at + S.spray) - xOf(at - S.spray), Math.max(1, rowH - 1.6)); }
+      g.fillStyle = hex(c, 0.95); g.fillRect(xOf(at) - 0.6, ry, 1.2, Math.max(1.5, rowH - 0.6));
+      if (flash[k] > 0.02) { g.fillStyle = hex(S.light ? '#3a2a10' : '#fff3c4', 0.6 * flash[k]); g.fillRect(xOf(at) - 0.6, Math.max(y + 3, ry - rowH), 1.2, Math.min(h - 6, 3 * rowH)); }
+    }
+    for (const q of grains) {
+      if (q.track !== track) continue;
+      const u = (wallT - q.born) / q.life; if (u < 0 || u >= 1) continue;
+      const c = layerColour(q.k, n), env = Math.sin(Math.PI * u) ** 0.7 * q.gain;
+      const gy = y + y0 + (q.k + 0.5) * rowH + (q.y - 0.5) * Math.min(3, rowH * 0.5), x = xOf(q.at + (q.back ? 1 - u : u) * q.span);
+      if (q.kind === 'tile') { const w = Math.min(22, Math.max(5, laneW * q.span / timeline)); g.fillStyle = hex(c, 0.75 * env); g.fillRect(x - w / 2, gy - 0.7, w, 1.4); continue; }
+      const r = small ? 1.15 : 1.6;
+      g.fillStyle = hex(c, 0.22 * env); g.beginPath(); g.arc(x, gy, r * 2.6, 0, 6.2832); g.fill();
+      g.fillStyle = hex(S.light ? c : mixc(c, p.spark, 0.55), 0.95 * env); g.beginPath(); g.arc(x, gy, r, 0, 6.2832); g.fill();
+    }
+    mainLine(y, h, p);
+  }
+
+  // ---- A: a bead line a layer: its range a run of beads, its playhead a thin upright line, a grain the bead where it reads, lit
+  const pitch = 3;
+  const lit = [];
+  function beadLines(track, y, h, p) {
+    const dark = !S.light, n = S.layers, { y0, rowH } = rowsOf(h), count = Math.floor(laneW / pitch) + 1;
+    well(y, h, p);
+    solidWave(track, y, h, p, (dark ? 0.7 : 0.8) * (1 - 0.4 * sounding));
+    words(track, y, p);
+    // what each bead is lit by now (a row a layer)
+    for (let k = 0; k < n; k++) { if (!lit[k] || lit[k].length !== count) lit[k] = new Float32Array(count); else lit[k].fill(0); }
+    for (const q of grains) {
+      if (q.track !== track || q.k >= n) continue;
+      const u = (wallT - q.born) / q.life; if (u < 0 || u >= 1) continue;
+      const env = Math.sin(Math.PI * u) ** 0.8 * q.gain;
+      const i = Math.round((xOf(q.at + (q.back ? 1 - u : u) * q.span) - laneX) / pitch);
+      const reach = q.kind === 'tile' ? Math.max(1, Math.min(3, Math.round(laneW * q.span / timeline / pitch / 2))) : 0;
+      for (let j = i - reach; j <= i + reach; j++) if (j >= 0 && j < count) lit[q.k][j] = Math.max(lit[q.k][j], env);
+    }
+    const size = h < 50 ? 1.2 : 1.4;
+    for (let k = 0; k < n; k++) {
+      const at = layerAt(k), here = S.hold && !(track === 1 && !inB(at));
+      const c = layerColour(k, n), bright = dark ? mixc(c, p.spark, 0.6) : c, cy = Math.round(y + y0 + (k + 0.5) * rowH) + 0.5;
+      const i0 = here ? Math.floor((xOf(at - S.spray) - laneX) / pitch) : 1, i1 = here ? Math.ceil((xOf(at + S.spray) - laneX) / pitch) : 0;
+      const row = lit[k];
+      for (let i = 0; i < count; i++) {
+        const e = row[i], inRange = i >= i0 && i <= i1;
+        if (!inRange && e < 0.03) continue;
+        const x = laneX + i * pitch;
+        g.fillStyle = e > 0.03 ? hex(e > 0.5 ? bright : c, Math.min(1, (inRange ? 0.34 : 0) + 0.75 * e)) : hex(c, dark ? 0.34 : 0.42);
+        const d = size + 0.5 * e;
+        g.fillRect(x - d / 2, cy - d / 2, d, d);
+      }
+      if (here) {
+        // its playhead: a thin upright line (taller for a moment at an attack)
+        const fl = flash[k], half = Math.max(2.2, rowH * 0.5 - 0.5) * (1 + 0.9 * fl), x = Math.round(xOf(at)) + 0.5;
+        g.fillStyle = hex(dark ? mixc(c, p.spark, 0.35 + 0.5 * fl) : c, 0.96);
+        g.fillRect(x - 0.7, Math.max(y + 2, cy - half), 1.4, Math.min(h - 4, 2 * half));
+      }
+    }
+    mainLine(y, h, p);
+  }
+
+  // ---- B: the waveform is the display: what is read is lit, the rest dimmer; a layer a small mark at the top edge
+  function readWindows(track, y, h, p) {
+    const dark = !S.light, n = S.layers, colour = track === 0 ? p.a : p.b, { mid, amp } = waveBox(h);
+    well(y, h, p);
+    solidWave(track, y, h, p, (dark ? 0.7 : 0.8) * (1 - 0.6 * sounding));
+    g.save();
+    wavePath(track, y, h); g.clip();
+    if (S.hold) {
+      // the stretches being read, as one shape (where two overlap it is lit once)
+      g.beginPath();
+      for (let k = 0; k < n; k++) {
+        const at = layerAt(k); if (track === 1 && !inB(at)) continue;
+        const x0 = Math.round(xOf(at - Math.max(S.spray, 0.02))), x1 = Math.round(xOf(at + Math.max(S.spray, 0.02)));
+        g.rect(x0, y, Math.max(2, x1 - x0), h);
+      }
+      g.fillStyle = hex(dark ? mixc(colour, p.spark, 0.25) : colour, 0.95 * sounding);
+      g.fill();
+    }
+    g.restore();
+    // the grains: a hairline over the waveform's height where each reads
+    for (const q of grains) {
+      if (q.track !== track) continue;
+      const u = (wallT - q.born) / q.life; if (u < 0 || u >= 1) continue;
+      const env = Math.sin(Math.PI * u) ** 0.8 * q.gain, x = Math.round(xOf(q.at + (q.back ? 1 - u : u) * q.span)) + 0.5;
+      g.fillStyle = hex(dark ? p.well : p.cap, 0.75 * env);
+      if (q.kind === 'tile') { const w = Math.min(14, Math.max(4, laneW * q.span / timeline)); g.fillRect(x - w / 2, y + mid - 0.5, w, 1); }
+      else g.fillRect(x - 0.5, y + mid - amp * 0.7, 1, amp * 1.4);
+    }
+    words(track, y, p);
+    // the layers: a small mark at the top edge, a faint line under it
+    if (S.hold) for (let k = 0; k < n; k++) {
+      const at = layerAt(k); if (track === 1 && !inB(at)) continue;
+      const c = layerColour(k, n), x = Math.round(xOf(at)) + 0.5, fl = flash[k];
+      g.fillStyle = hex(c, 0.22); g.fillRect(x - 0.5, y + 3, 1, h - 6);
+      g.fillStyle = hex(dark ? mixc(c, p.spark, 0.3) : c, 0.98); g.fillRect(x - 1, y + 2, 2, 5 + 5 * fl);
+    }
+    mainLine(y, h, p);
+  }
+
+  function frame(now) {
+    const t = now / 1000, dt = Math.min(0.05, wallT ? t - wallT : 0.016);
+    wallT = t;
+    if (S.hold) { noteAge += dt; spawn(dt); }
+    for (let k = 0; k < 16; k++) flash[k] *= Math.exp(-dt / 0.12);
+    sounding += ((S.hold ? 1 : 0) - sounding) * Math.min(1, dt * 6);
+    for (let i = grains.length - 1; i >= 0; i--) if (wallT - grains[i].born > grains[i].life) grains.splice(i, 1);
+
+    const p = pal(), sc = cv.width / W;
+    g.setTransform(sc, 0, 0, sc, 0, 0);
+    g.fillStyle = p.bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = hex(p.text, 0.9); g.font = '600 13px Inter, "Segoe UI", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+    g.fillText('T Y N D A L L', 36, 28);
+    g.font = '12px Inter, "Segoe UI", sans-serif';
+    ['MAIN', 'SPACE', 'FX', 'VOICE', 'MOD'].forEach((s, i) => { g.fillStyle = hex(i === 0 ? p.text : p.ash, 1); g.fillText(s, 948 + i * 50, 28); });
+    const h = S.stripH, yA = top, yB = top + h + gap;
+    g.textBaseline = 'top'; g.font = '12.5px Inter, "Segoe UI", sans-serif'; g.textAlign = 'center';
+    g.fillStyle = p.a; g.fillText('A ' + Math.round(100 - S.mix * 100), 46, yA);
+    g.fillStyle = p.b; g.fillText('B ' + Math.round(S.mix * 100), 46, yB + h - 14);
+    const t0 = yA + 24, th = 2 * h + gap - 48;
+    g.fillStyle = p.well; g.strokeStyle = p.wellEdge; g.beginPath(); g.roundRect(40, t0 - 5, 12, th + 10, 6); g.fill(); g.stroke();
+    g.fillStyle = hex(p.text, 0.18); for (let y = t0; y <= t0 + th; y += 3.5) g.fillRect(45.25, y - 0.75, 1.5, 1.5);
+    const cy = t0 + th * S.mix;
+    g.fillStyle = p.cap; g.strokeStyle = p.wellEdge; g.beginPath(); g.roundRect(37, cy - 4.5, 18, 9, 3); g.fill(); g.stroke();
+    g.fillStyle = p.accent; g.fillRect(41, cy - 0.5, 10, 1);
+    g.textAlign = 'left';
+    for (const [track, y] of [[0, yA], [1, yB]])
+      (S.look === 'flat' ? flat : S.look === 'beads' ? beadLines : readWindows)(track, y, h, p);
+    g.fillStyle = hex(p.ash, 1); g.textBaseline = 'middle'; g.font = '12px Inter, "Segoe UI", sans-serif';
+    for (const y of [yA + h / 2, yB + h / 2]) { g.fillText('Gain', 945, y); g.fillText('0.0 dB', 1060, y); for (let x = 975; x < 1030; x += 3) g.fillRect(x, y - 0.5, 1.2, 1.2); }
+    g.fillStyle = hex(p.quiet, 1);
+    g.fillText('PLAYHEAD、SHAPE、LAYERS … 各区在这下面（省略）', stripX, yB + h + 16);
+    requestAnimationFrame(frame);
+  }
+  layout();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

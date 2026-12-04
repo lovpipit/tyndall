@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>房间实景预览（真实页面 + 真实声音）</title>
+<style>
+  html,body{margin:0;background:#030304;color:#9A968F;font:12px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+  .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;position:sticky;top:0;background:#030304;z-index:5}
+  .seg{display:flex;background:#050506;border-radius:10px;padding:3px;box-shadow:inset 0 1px 2px #000,inset 0 -1px 0 rgba(255,255,255,.05)}
+  .seg button{background:none;border:0;color:#9A968F;font:11px Inter,system-ui;letter-spacing:1.2px;padding:7px 12px;border-radius:8px;cursor:pointer}
+  .seg button.on{color:#E9E6E1;background:linear-gradient(#202025,#151518 60%,#0E0E10);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 2px 6px rgba(0,0,0,.6)}
+  .play{font:12px Inter,system-ui;color:#030304;background:#FFD8B7;border:0;border-radius:9px;padding:8px 16px;cursor:pointer;letter-spacing:1px}
+  .hint{color:#6E6A64}
+  .stage{transform-origin:0 0;margin:0 16px}
+  .frame{position:relative;width:1200px;height:980px;background:url(review_2026-11-10/gss_ui_space_all.png) 0 0/1200px 980px no-repeat;border-radius:6px;box-shadow:0 20px 60px #000}
+  .roomwrap{position:absolute;left:25px;top:58px;width:1150px;height:388px;border-radius:12px;overflow:hidden}
+  iframe{border:0;width:1150px;height:388px;display:block}
+  .meters{display:flex;gap:3px;align-items:flex-end;height:22px}
+  .meters span{width:8px;background:#FFD8B7;opacity:.7;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="ctl">
+  <button class="play" id="play">▶ 播放</button>
+  <div class="seg" id="snd">
+    <button data-v="SCENES_listen/A/scene2_vortex.wav" class="on">铺底 · 漩涡</button>
+    <button data-v="SCENES_listen/A/scene4_flock.wav">铺底 · 鸟群</button>
+    <button data-v="SCENES_listen/B/scene1_pendulum.wav">琶音 · 钟摆</button>
+    <button data-v="SCENES_listen/B/scene0_still.wav">琶音 · 静止</button>
+  </div>
+  <div class="seg" id="dir">
+    <button data-v="A">A 固态光</button><button data-v="B">B 光池</button><button data-v="C">C 光幕</button><button data-v="D" class="on">D 丁达尔</button><button data-v="E">E 粒子云</button><button data-v="N">现在(复刻)</button><button data-v="SHOT">现在(截图)</button>
+  </div>
+  <div class="seg" id="sel"><button data-v="-1" class="on">全部</button><button data-v="2">选第 3 层</button></div>
+  <div class="meters" id="meters"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <span class="hint">六层按声音的低→高六个频段亮起，左右位置跟着声音的立体声走（声音本身就是插件渲染的场景）。</span>
+</div>
+<div class="stage" id="stage">
+  <div class="frame">
+    <div class="roomwrap" id="rw"><iframe id="room" src="room_v3.html?embed=1"></iframe></div>
+  </div>
+</div>
+<audio id="au" crossorigin="anonymous" loop src="../../plugin/bench/results/SCENES_listen/A/scene2_vortex.wav"></audio>
+<script>
+const au=document.getElementById('au'),fr=document.getElementById('room'),rw=document.getElementById('rw');
+let dir='D',sel=-1,ctx=null,anL,anR,bufL,bufR;
+function send(m){fr.contentWindow&&fr.contentWindow.postMessage(m,'*');}
+fr.addEventListener('load',()=>send({dir,sel,handles:0}));
+function seg(id,fn){document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of b.parentNode.children)x.classList.toggle('on',x===b);fn(b.dataset.v);});}
+seg('dir',v=>{if(v==='SHOT'){rw.style.visibility='hidden';return;}rw.style.visibility='visible';dir=v;send({dir});});
+seg('sel',v=>{sel=Number(v);send({sel});});
+seg('snd',v=>{const playing=!au.paused;au.src='../../plugin/bench/results/'+v;if(playing)au.play();});
+document.getElementById('play').onclick=async()=>{
+  if(!ctx){ctx=new AudioContext();const src=ctx.createMediaElementSource(au),sp=ctx.createChannelSplitter(2);anL=ctx.createAnalyser();anR=ctx.createAnalyser();anL.fftSize=anR.fftSize=4096;anL.smoothingTimeConstant=anR.smoothingTimeConstant=.5;src.connect(sp);sp.connect(anL,0);sp.connect(anR,1);src.connect(ctx.destination);bufL=new Float32Array(anL.frequencyBinCount);bufR=new Float32Array(anR.frequencyBinCount);loop();}
+  if(au.paused){await ctx.resume();au.play();document.getElementById('play').textContent='❚❚ 暂停';}else{au.pause();document.getElementById('play').textContent='▶ 播放';send({stop:1});}
+};
+const bands=[[60,180],[180,400],[400,900],[900,2000],[2000,4500],[4500,12000]],peak=[1e-9,1e-9,1e-9,1e-9,1e-9,1e-9];
+function loop(){
+  requestAnimationFrame(loop);
+  if(au.paused)return;
+  anL.getFloatFrequencyData(bufL);anR.getFloatFrequencyData(bufR);
+  const hz=ctx.sampleRate/anL.fftSize,lv=[],pn=[];let total=0;
+  bands.forEach(([a,b],i)=>{let L=0,R=0;for(let k=Math.floor(a/hz);k<Math.ceil(b/hz);k++){L+=Math.pow(10,bufL[k]/10);R+=Math.pow(10,bufR[k]/10);}
+    const p=L+R;total+=p;peak[i]=Math.max(p,peak[i]*.997);
+    lv.push(Math.min(1,Math.pow(p/peak[i],.35)));pn.push(p>0?(R-L)/p:0);});
+  const gate=10*Math.log10(total+1e-12)>-75?1:0;
+  const levels=lv.map(v=>v*gate);
+  send({levels,pans:pn});
+  document.querySelectorAll('#meters span').forEach((s,i)=>s.style.height=(2+levels[i]*20)+'px');
+}
+function fit(){const s=Math.min(1,(innerWidth-32)/1200);document.getElementById('stage').style.transform=`scale(${s})`;document.getElementById('stage').style.height=(980*s)+'px';}
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>

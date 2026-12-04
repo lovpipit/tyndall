@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · MAIN 的 HARMONY 折叠栏 + 散落控件理齐（样张，2026-11-26）</title>
+<style>
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#19191b;color:#b9b5ae;font:13px/1.5 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.page{width:1240px;margin:18px auto 60px}
+h1{font-size:17px;font-weight:600;color:#eeebe6;margin:0 0 6px}
+h2{font-size:14px;font-weight:600;color:#eeebe6;margin:26px 0 8px}
+.cap{margin:0 0 12px;max-width:1150px}
+.cap b,.notes b{color:#eeebe6;font-weight:600}
+.ctl{display:flex;gap:18px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.ctl .g{display:inline-flex;align-items:center;gap:6px}
+.ctl button{font:13px Inter,"Microsoft YaHei",system-ui;color:#b9b5ae;background:#26262a;border:1px solid #38383d;border-radius:7px;padding:5px 11px;cursor:pointer}
+.ctl button.on{color:#19191b;background:#eeebe6;border-color:#eeebe6}
+ul.notes{margin:14px 0 0;padding-left:20px;max-width:1150px}ul.notes li{margin:5px 0}
+
+.ed{position:relative;width:1200px;height:740px;overflow:hidden;background:var(--bg);color:var(--label);font-size:13px;user-select:none;border:1px solid #333338;border-radius:8px}
+.ed[data-theme=dark]{--bg:#070708;--text:#E9E6E1;--label:#A9A59E;--off:#6E6A64;--acc:#FFD8B7;--ptr:#FFEBDA;
+  --c1:#050506;--c2:#08080A;--cin:#000;--cedge:rgba(0,0,0,.6);--lip:rgba(255,255,255,.05);
+  --k1:#202025;--k2:#151518;--k3:#0E0E10;--hi:rgba(255,255,255,.13);--hi2:rgba(255,255,255,.24);--sh:rgba(0,0,0,.6);
+  --kn1:#2a2a30;--kn2:#0d0d10;--kedge:rgba(255,255,255,.08);--well:#050506;--bead:rgba(233,230,225,.18);--ln1:rgba(0,0,0,.85);
+  --win1:#131317;--win2:#0B0B0D;--winsh:inset 0 22px 22px -18px #000,0 6px 14px rgba(0,0,0,.6);--A:#FFC894;--B:#CBDCFF;--barbg:linear-gradient(#0d0d10,#08080a)}
+.ed[data-theme=light]{--bg:#E6E3DD;--text:#1D1B19;--label:#514C46;--off:#8E8982;--acc:#1D1B19;--ptr:#1D1B19;
+  --c1:#CCC8C1;--c2:#D5D2CB;--cin:rgba(60,50,40,.38);--cedge:rgba(60,50,40,.10);--lip:rgba(255,255,255,.85);
+  --k1:#FCFBF9;--k2:#F1EEE9;--k3:#E3DFD8;--hi:#fff;--hi2:#fff;--sh:rgba(70,60,50,.24);
+  --kn1:#FFFFFF;--kn2:#D9D5CE;--kedge:rgba(60,50,40,.16);--well:#CFCBC4;--bead:rgba(40,35,30,.24);--ln1:rgba(60,50,40,.20);
+  --win1:#DEDBD5;--win2:#D1CDC6;--winsh:inset 0 14px 18px -14px rgba(60,50,40,.45),0 1px 0 rgba(255,255,255,.8);--A:#6B3A14;--B:#22407F;--barbg:linear-gradient(#dcd8d1,#d3cfc8)}
+.carved{background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip)}
+.cast{background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 2px 6px var(--sh)}
+.lbl{color:var(--label);font-size:13px;white-space:nowrap}
+.val{color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.capsS{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.top{position:absolute;left:0;top:0;width:1200px;height:56px;display:flex;align-items:center;gap:9px;padding:0 24px}
+.name{color:var(--text);letter-spacing:5px;font-size:14px;font-weight:600}
+.name small{color:var(--off);letter-spacing:.5px;font-size:11.5px;font-weight:400;margin-left:4px}
+.btn{border:0;border-radius:9px;color:var(--text);font:13px Inter,system-ui;padding:6px 12px;white-space:nowrap}
+.box{height:26px;border-radius:8px;padding:0 9px;display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:13px}
+.box i{font-style:normal;color:var(--off);font-size:10px}
+.sp{flex:1}
+.tabs{display:flex;gap:16px;margin-left:6px}.tab{color:var(--off);padding:8px 0;position:relative}.tab.on{color:var(--text)}
+.tab.on:after{content:"";position:absolute;left:-5px;right:-5px;bottom:3px;height:1.5px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:10px;vertical-align:middle}
+.seg span{font-size:12.5px;padding:3px 9px;border-radius:7px;color:var(--label);white-space:nowrap}
+.seg span.on{color:var(--text);background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 1px 4px var(--sh)}
+.seg.small span{font-size:12px;padding:2px 8px}
+.tog{display:inline-flex;align-items:center;gap:7px;color:var(--label);white-space:nowrap;cursor:pointer}
+.tog.on{color:var(--text)}
+.bd{width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 40% 35%,var(--k1),var(--well));box-shadow:inset 0 1px 1px var(--cin),0 1px 0 var(--lip)}
+.bd.on{background:radial-gradient(circle at 40% 35%,#fff,var(--lc,var(--acc)) 55%);box-shadow:0 0 7px var(--lc,var(--acc))}
+.ed[data-theme=light] .bd.on{background:radial-gradient(circle at 38% 32%,#9a958f,var(--lc,var(--acc)) 58%);box-shadow:0 0 0 1px rgba(60,50,40,.14),0 1px 2px rgba(60,50,40,.4)}
+.abs{position:absolute;transition:top .4s ease-in-out,height .4s ease-in-out}
+.strip{left:86px;width:834px;height:41px;border-radius:9px;overflow:hidden}
+.strip i{position:absolute;top:9px;bottom:9px;width:1.5px;opacity:.8}
+.mixf{left:24px;width:54px;height:90px;top:56px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:12px}
+.mixf .tr{flex:1;width:12px;margin:3px 0;border-radius:6px}
+.win{left:24px;width:1152px;border-radius:12px;background:linear-gradient(var(--win1),var(--win2));box-shadow:var(--winsh);overflow:hidden}
+.win canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.win .t{position:absolute;left:14px;top:7px;color:var(--label);font-size:12.5px;z-index:1}
+.win .t b{color:var(--text);font-weight:600}
+.sec{left:24px;width:1152px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:10px;height:24px}
+.sh .n{color:var(--text)}
+.sh .ln{flex:1;height:2px;min-width:14px;border-top:1px solid var(--ln1);border-bottom:1px solid var(--lip)}
+.fh{display:flex;align-items:center;gap:12px;height:28px;cursor:pointer}
+.fh .ch{color:var(--off);width:10px;display:inline-block;transition:transform .4s}
+.sec.open .fh .ch{transform:rotate(90deg)}
+.fh .sum{color:var(--label);font-size:12.5px;white-space:nowrap}
+.fh .sum b{color:var(--text);font-weight:400}
+.row{display:flex;align-items:flex-start}
+.knob{text-align:center;flex:none}
+.knob svg{display:block;margin:0 auto 3px;overflow:visible}
+.knob .lbl,.knob .val{display:block;line-height:16px}
+.ends{display:flex;justify-content:space-between;color:var(--off);font-size:11px;margin-top:1px}
+.modes{width:96px;padding:6px 0 0 12px;line-height:21px}
+.modes div{color:var(--off)}
+.modes div.on{color:var(--text)}
+.modes div.on:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin:0 6px 2px -11px}
+.under{display:flex;gap:18px;margin:4px 0 0 6px}
+.chordtag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--acc);cursor:pointer;margin-top:1px}
+.chordtag:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.pcs{display:flex;gap:3px;margin-top:2px}
+.pc{width:22px;text-align:center;font-size:10.5px;color:var(--off)}
+.pc .d{width:13px;height:13px;border-radius:50%;margin:0 auto 2px;background:radial-gradient(circle at 40% 35%,var(--k1),var(--well));box-shadow:inset 0 1px 1px var(--cin),0 1px 0 var(--lip)}
+.pc.key .d{box-shadow:inset 0 1px 1px var(--cin),0 0 0 1px var(--bead)}
+.pc.on{color:var(--text)}
+.pc.on .d{background:radial-gradient(circle at 40% 35%,#fff,var(--acc) 55%);box-shadow:0 0 8px var(--acc)}
+.ed[data-theme=light] .pc.on .d{background:radial-gradient(circle at 38% 32%,#9a958f,var(--acc) 58%);box-shadow:0 0 0 1px rgba(60,50,40,.14),0 1px 2px rgba(60,50,40,.4)}
+.pc.play .d{box-shadow:0 0 0 2px var(--acc)}
+.pc.play.on .d{box-shadow:0 0 0 2px var(--acc),0 0 8px var(--acc)}
+.hint{color:var(--off);font-size:11.5px}
+.bar{position:absolute;left:0;right:0;top:680px;height:60px;border-top:1px solid var(--ln1);background:var(--barbg);display:flex;align-items:center;padding:0 14px;gap:6px}
+.bar .t{color:var(--off);font-size:11px;letter-spacing:.08em;width:56px}
+.m{width:132px;height:48px;display:flex;align-items:center;gap:6px;padding:0 6px;font-size:12px}
+.m .nm2{color:var(--text)}
+.m .v2{color:var(--off);font-size:11px}
+.hl{outline:1.5px dashed #e7a86b;outline-offset:3px;border-radius:6px}
+.ed[data-theme=light] .hl{outline-color:#b8621b}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:1200px}
+.fxp{position:relative;padding:14px 16px;border-radius:10px;background:var(--bg);border:1px solid #333338}
+.fxp .r{display:flex;align-items:center;gap:12px;height:34px}
+.fxp .r .nm{width:70px;color:var(--text)}
+.keybtn{font-size:12px;padding:2px 10px;border-radius:7px;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>MAIN 的 HARMONY 折叠栏 + 散落控件理齐（样张）</h1>
+<p class="cap">和弦、调相关的控件现在分在四页。改后：<b>MAIN 上新加一个折叠栏 HARMONY</b>（紧接着主行，在 LAYERS 上面），和弦从哪来、现在收到什么、用在哪，都在这一栏。<b>虚线框</b>标的是和现在不一样的地方。下面的按钮切换状态；点 HARMONY、LAYERS、EACH GRAIN 的标题行也能折叠 / 展开。</p>
+<div class="ctl">
+  <span class="g">配色 <button data-k="theme" data-v="dark">暗</button><button data-k="theme" data-v="light">亮</button></span>
+  <span class="g">和弦轨 <button data-k="chord" data-v="none">没送和弦</button><button data-k="chord" data-v="bdf">按着 B♭ D F</button></span>
+  <span class="g">To chord <button data-k="to" data-v="1">开</button><button data-k="to" data-v="0">关</button></span>
+  <span class="g">HARMONY <button data-k="open" data-v="1">展开</button><button data-k="open" data-v="0">收起</button></span>
+  <span class="g">标出改动 <button data-k="marks" data-v="1">标</button><button data-k="marks" data-v="0">不标</button></span>
+</div>
+<div class="ed" id="ed" data-theme="dark">
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <radialGradient id="kg" cx=".4" cy=".3"><stop offset="0" style="stop-color:var(--kn1)"/><stop offset="1" style="stop-color:var(--kn2)"/></radialGradient>
+  </defs></svg>
+  <div class="top" id="top"></div>
+  <div class="abs mixf"><span class="val" style="color:var(--A)">A 100</span><span class="tr carved"></span><span class="val" style="color:var(--B)">B 0</span></div>
+  <div class="abs strip carved" style="top:56px" id="stA"></div>
+  <div class="abs strip carved" style="top:105px" id="stB"></div>
+  <div class="abs win" id="win"><div class="t"><b>A</b>&nbsp; bass loop · 4.0 s · 6 layers</div><canvas id="cv"></canvas></div>
+  <div class="abs sec" id="s0"></div>
+  <div class="abs sec" id="sH"></div>
+  <div class="abs sec" id="sL"></div>
+  <div class="abs sec" id="sG"></div>
+  <div class="bar" id="bar"></div>
+</div>
+
+<h2>FX 页：同一件事用同一种开关</h2>
+<p class="cap">"不在调上 / 在调上 / 在和弦上"现在有四种写法：Crush、Zip 是一个点一下换一态的 "Key" 按钮（看不出现在是哪一态）；Excite 是 In key / Chord；Stretch 是 In key / Free；雾、弦在物件面板里是 Key / Chord。改后全部用同一种小的分段开关，<b>顺序一样</b>（Free · Key · Chord），某个效果没有的那一段就不出现。</p>
+<div class="cmp" id="cmp"></div>
+
+<ul class="notes">
+  <li><b>HARMONY 栏</b>（展开 118 高，和 EACH GRAIN 一样；收起时标题行上写着现在的状态，例如 "Ch 2 · B♭ D F · to chord · tune noise 80 %"）：
+    <ul>
+      <li><b>CHORD IN</b>：通道（从 MOD 页搬来）+ 一排 12 颗点：亮的是现在收到的和弦，带圈的是正在弹的音，细圈是调内的音。下面一行字直接说现在用的是什么。<b>这样一眼就知道和弦有没有送到</b>——之前听不出 MIDI in，有一部分就是因为看不到它。</li>
+      <li><b>SNAP</b>：To chord（从 Snap 下面搬来）、Snap speed、Noise snap、Tune noise（这三个从 VOICE 页搬来）。</li>
+      <li><b>PITCH BEND</b>：Bend range、In scale steps（从 MOD 页搬来）。</li>
+    </ul></li>
+  <li><b>Snap 旋钮下面</b>：原来是 To chord 开关，改成一个小的状态标记 "→ chord"（To chord 开着时才出现），点它展开 HARMONY。Snap 本身还在主行里。</li>
+  <li><b>PLAYHEAD</b>：播放头模式只留四个单选（Retrigger / Global sync / Hold / Free run）；<b>Loop</b>（原来混在单选里）和 <b>On hits</b>（原来挂在 Position 下面像一行说明）挪到旋钮下面，成一行两个带灯的开关——一看就知道是开关。</li>
+  <li><b>别的页因此变少</b>：VOICE 页的 SNAP 栏整个去掉（只剩 FILTER / VOICE / RANDOM 和 TEMPO SYNC）；MOD 页的 PITCH BEND AND CHORD INPUT 栏去掉，调制路由多出两行。</li>
+  <li><b>高度</b>：MAIN 多一个折叠栏，收起时占 28 + 12 px，从频谱窗里让出来；展开时频谱窗还剩约 130 高（不展开别的栏时）。和其他折叠栏一样，地方不够时展开一个会收起另一个。</li>
+  <li><b>没改的</b>：顶栏的调、LAYERS 里的 Low off / High off、宏条、SPACE 页。每个效果自己的 Chord 选择留在各自的效果里（它们是"这个效果要不要跟和弦"，不是"和弦从哪来"）。</li>
+</ul>
+</div>
+<script>
+const $=s=>document.querySelector(s), ed=$('#ed');
+const S={theme:'dark',chord:'bdf',to:1,open:1,marks:1,layers:0,grain:0};
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const KEY=[9,11,1,2,4,6,8];  // A major
+function knob(label,val,p,o={}){const s=o.big?66:48,r=s/2-5,n=o.big?36:26,c=o.c||'var(--acc)';let b='';
+  for(let i=0;i<n;i++){const a=(-225+270*i/(n-1))*Math.PI/180,on=i/(n-1)<=p+1e-6;
+    b+=`<circle cx="${(s/2+Math.cos(a)*r).toFixed(1)}" cy="${(s/2+Math.sin(a)*r).toFixed(1)}" r="${o.big?1.3:1.1}" style="fill:${on?c:'var(--bead)'}"/>`;}
+  const ang=(-225+270*p)*Math.PI/180,ri=s/2-11;
+  return `<div class="knob${o.cls?' '+o.cls:''}" style="width:${o.w||(o.big?104:66)}px"><svg width="${s}" height="${s}"><circle cx="${s/2}" cy="${s/2}" r="${r+3.5}" style="fill:var(--well)"/>${b}`+
+   `<circle cx="${s/2}" cy="${s/2+1.5}" r="${ri}" style="fill:var(--sh)"/><circle cx="${s/2}" cy="${s/2}" r="${ri}" style="fill:url(#kg);stroke:var(--kedge)"/>`+
+   `<line x1="${s/2+Math.cos(ang)*ri*.35}" y1="${s/2+Math.sin(ang)*ri*.35}" x2="${s/2+Math.cos(ang)*ri*.85}" y2="${s/2+Math.sin(ang)*ri*.85}" style="stroke:var(--ptr);stroke-width:1.6;stroke-linecap:round"/></svg>`+
+   (label?`<span class="lbl">${label}</span>`:'')+`<span class="val">${val}</span>${o.ends?`<div class="ends" style="width:${o.big?104:66}px"><span>${o.ends[0]}</span><span>${o.ends[1]}</span></div>`:''}${o.extra||''}</div>`;}
+function seg(items,on,cls){return `<span class="seg carved${cls?' '+cls:''}">${items.map((x,i)=>`<span class="${i===on?'on':''}">${x}</span>`).join('')}</span>`;}
+function tog(name,on,hl){return `<span class="tog${on?' on':''}${hl?' hl':''}"><span class="bd${on?' on':''}"></span>${name}</span>`;}
+function group(name,inner,w,extra){return `<div style="width:${w}px;flex:none"><div class="sh"><span class="n capsS">${name}</span><span class="ln"></span>${extra||''}</div><div class="row" style="margin-top:6px">${inner}</div></div>`;}
+const H=s=>S.marks?' hl':'';
+function chordPcs(){return S.chord==='bdf'?[10,2,5,9]:[];}  // + the note played (A)
+function drawTop(){
+  $('#top').innerHTML=`<span class="name">TYNDALL<small>v0.4.3</small></span><span class="btn cast">Load sample…</span>`+
+   `<span class="box carved" style="width:220px"><i>‹</i>Color Bass<span class="sp"></span><i>›</i></span>`+
+   `<span class="box carved" style="width:64px">A<span class="sp"></span><i>▾</i></span><span class="box carved" style="width:84px">Major<span class="sp"></span><i>▾</i></span>`+
+   `<span class="sp"></span><span class="lbl">Out</span><span class="val">0.0 dB</span><span class="sp"></span>`+
+   `<div class="tabs"><span class="tab on">MAIN</span><span class="tab">SPACE</span><span class="tab">FX</span><span class="tab">VOICE</span><span class="tab">MOD</span></div>`;
+  $('#stA').innerHTML=[60,250,440,630].map(x=>`<i style="left:${x}px;background:var(--A)"></i>`).join('');
+  $('#stB').innerHTML='';
+  $('#bar').innerHTML='<span class="t">MACROS</span>'+[['Position','0 %',0],['Rate','1 beat',.43],['Speed','1.0 x',.67],['Shape','15 %',.15],['Color','50 %',.5],['Grit','0 %',0],['Spread','0 %',0],['A / B','0 %',0]]
+    .map(([n,v,p])=>`<div class="m">${knob('', '', p,{w:40}).replace('<span class="val"></span>','')}<div><div class="nm2">${n}</div><div class="v2">${v}</div></div></div>`).join('');
+}
+function drawCore(){
+  const chordOn=S.to&&S.chord==='bdf';
+  const play=group('Playhead',
+    `<div>`+`<div class="row">`+knob('Position','0 %',0)+knob('Speed','1.0 x',.25)+knob('Spray','0.01 s',.05)+knob('Protect','100 %',1)+`</div>`+
+    `<div class="under${H()}">${tog('On hits',true)}${tog('Loop',true)}</div></div>`+
+    `<div class="modes"><div class="on">Retrigger</div><div>Global sync</div><div>Hold</div><div>Free run</div></div>`,368);
+  const shape=group('Shape',knob('','0.15',.15,{big:true,ends:['Vertical','Horizontal']}),104);
+  const follow=group('Follow',knob('','0 %',0,{big:true,ends:['Stay','Move']}),104);
+  const snapExtra=chordOn?`<span class="chordtag${H()}">→ chord</span>`:(S.to?`<span class="chordtag${H()}" style="color:var(--off)">→ chord (none sent)</span>`:'');
+  const grains=group('Grains',knob('Density','7.2',.6)+knob('Length','1.4 x',.45)+knob('Snap','100 %',1,{extra:snapExtra,w:92}),198);
+  const env=group('Envelope',knob('Attack','0.002 s',.02)+knob('Decay','0 s',0)+knob('Sustain','100 %',1)+knob('Release','0.15 s',.2)+knob('Velocity','0.30',.3),330);
+  $('#s0').innerHTML=`<div class="row" style="gap:12px">${play}${shape}${follow}${grains}${env}</div>`;
+}
+function drawHarmony(){
+  const held=chordPcs(),sent=S.chord==='bdf';
+  const notes=sent?[...held]:[];
+  const pcs=NAMES.map((n,i)=>{const on=sent&&held.includes(i),play=i===9;
+     return `<div class="pc${on?' on':''}${play?' play':''}${KEY.includes(i)?' key':''}"><div class="d"></div>${n.replace('#','♯').replace('A♯','B♭').replace('D♯','E♭').replace('G♯','A♭')}</div>`}).join('');
+  const using=!S.to?'To chord 关：泛音只拉到调上（A major）':sent?'正在用：<b style="color:var(--text);font-weight:400">B♭ D F</b> + 弹的 A':'Ch 2 上没收到和弦：先用调（A major）';
+  const sum=`<span class="sum">Ch 2 · ${sent?'<b>B♭ D F</b>':'none sent'} · ${S.to?'to chord':'to key'} · tune noise 80 %</span>`;
+  const cap=t=>`<div class="capsS" style="font-size:11px;color:var(--off);height:18px">${t}</div>`;
+  const sep=`<div style="width:2px;align-self:stretch;margin:4px 0;border-left:1px solid var(--ln1);border-right:1px solid var(--lip)"></div>`;
+  const inner=`<div class="row" style="gap:22px;margin:4px 0 0 22px;height:86px">`+
+    `<div style="width:400px">${cap('Chord in')}<div class="row" style="gap:10px;align-items:center"><span class="box carved" style="width:74px">Ch 2<span class="sp"></span><i>▾</i></span><span class="hint">${using}</span></div><div class="pcs" style="margin-top:7px">${pcs}</div></div>`+sep+
+    `<div class="row" style="gap:6px"><div style="width:96px">${cap('Snap')}<div style="padding-top:6px">${tog('To chord',!!S.to)}</div></div>${knob('Snap speed','0 ms',0,{w:80})}${knob('Noise snap','0 %',0,{w:80})}${knob('Tune noise','80 %',.8,{w:80})}</div>`+sep+
+    `<div class="row" style="gap:6px"><div style="width:120px">${cap('Pitch bend')}<div style="padding-top:6px">${tog('In scale steps',false)}</div></div>${knob('Bend range','2.0 st',.17)}</div>`+
+    `</div>`;
+  $('#sH').innerHTML=`<div class="fh${H()}" onclick="flip('open')"><span class="ch">›</span><span class="n capsS" style="color:var(--text)">Harmony</span>${S.open?'':sum}<span class="sh" style="flex:1"><span class="ln"></span></span></div>`+(S.open?inner:'');
+  $('#sH').classList.toggle('open',!!S.open);
+}
+function drawFolds(){
+  const dots=[...Array(6)].map((_,k)=>`<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px"><span class="bd on" style="--lc:${['#FFB474','#FFCFA0','#FFE6CF','#FFFBF4','#DCE6FF','#B9CEFF'][k]};width:9px;height:9px"></span><span class="val">${k+1}</span><span class="lbl" style="font-size:11px;color:var(--off)">M S</span></span>`).join('');
+  $('#sL').innerHTML=`<div class="fh" onclick="flip('layers')"><span class="ch">›</span><span class="n capsS" style="color:var(--text)">Layers</span>${seg(['Modern','Classic'],0,'small')}<span class="lbl">Layers</span><span class="val">6</span><span style="margin-left:40px">${dots}</span><span class="sh" style="flex:1"><span class="ln"></span></span></div>`+
+    (S.layers?`<div class="hint" style="padding:10px 22px">（LAYERS 原样，样张里不画）</div>`:'');
+  $('#sG').innerHTML=`<div class="fh" onclick="flip('grain')"><span class="ch">›</span><span class="n capsS" style="color:var(--text)">Each grain</span>${seg(['Smooth','Gaussian','Trapezoid','Percussive','Reversed'],0,'small')}<span class="sh" style="flex:1"><span class="ln"></span></span></div>`+
+    (S.grain?`<div class="hint" style="padding:10px 22px">（EACH GRAIN 原样，样张里不画）</div>`:'');
+  $('#sL').classList.toggle('open',!!S.layers);$('#sG').classList.toggle('open',!!S.grain);
+}
+function layout(){
+  const secs=[['s0',150],['sH',S.open?118:28],['sL',S.layers?206:28],['sG',S.grain?118:28]];
+  let y=680-18;const tops={};
+  for(let i=secs.length-1;i>=0;i--){y-=secs[i][1];tops[secs[i][0]]=y;$('#'+secs[i][0]).style.top=y+'px';$('#'+secs[i][0]).style.height=secs[i][1]+'px';if(i>0)y-=12;}
+  const winTop=154,winBottom=tops.s0-18,h=winBottom-winTop;
+  const w=$('#win');w.style.top=winTop+'px';w.style.height=Math.max(0,h)+'px';w.style.display=h>=120?'block':'none';
+  drawSpec();
+}
+function drawSpec(){const cv=$('#cv'),r=cv.getBoundingClientRect();if(r.height<10)return;const d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;
+  const g=cv.getContext('2d');g.scale(d,d);const W=r.width,Hh=r.height,dark=S.theme==='dark';
+  const cols=dark?['#FFB474','#FFCFA0','#FFE6CF','#FFFBF4','#DCE6FF','#B9CEFF']:['#5A2E12','#5E4322','#4A4334','#33363B','#27395C','#1B2E5E'];
+  for(let k=0;k<6;k++){const y=34+(Hh-46)*(k+.5)/6;g.strokeStyle=cols[k];g.globalAlpha=dark?.35:.4;g.lineWidth=1.2;
+    for(let x=60;x<W-14;x+=46+((k*13)%17)){g.beginPath();g.moveTo(x,y);g.lineTo(x+28+((k*7)%11),y);g.stroke();}}
+  g.globalAlpha=1;g.fillStyle=dark?'rgba(233,230,225,.5)':'rgba(29,27,25,.5)';g.font='11px Inter';g.fillText('0.0 s',54,Hh-4);g.fillText('4.0 s',W-44,Hh-4);}
+function drawFx(){
+  const panel=(title,rows)=>`<div class="fxp" data-theme="${S.theme}" style="${S.theme==='light'?'--bg:#E6E3DD':''}"><div class="lbl" style="margin-bottom:6px;color:${S.theme==='dark'?'#E9E6E1':'#1D1B19'}">${title}</div>${rows}</div>`;
+  const now=panel('现在',
+    `<div class="r"><span class="nm">Crush</span><span class="keybtn cast">Key</span><span class="hint">（再点一下：In chord，再点：Free）</span></div>`+
+    `<div class="r"><span class="nm">Zip</span><span class="keybtn cast">Key</span></div>`+
+    `<div class="r"><span class="nm">Excite</span>${seg(['In key','Chord'],0,'small')}</div>`+
+    `<div class="r"><span class="nm">Stretch</span>${seg(['In key','Free'],0,'small')}</div>`+
+    `<div class="r"><span class="nm">Fog</span><span class="hint">在雾的物件面板里：Key / Chord</span></div>`);
+  const after=panel('改后',
+    `<div class="r"><span class="nm">Crush</span>${seg(['Free','Key','Chord'],2,'small')}</div>`+
+    `<div class="r"><span class="nm">Zip</span>${seg(['Free','Key','Chord'],1,'small')}</div>`+
+    `<div class="r"><span class="nm">Excite</span>${seg(['Key','Chord'],0,'small')}</div>`+
+    `<div class="r"><span class="nm">Stretch</span>${seg(['Free','Key'],1,'small')}</div>`+
+    `<div class="r"><span class="nm">Fog</span>${seg(['Key','Chord'],1,'small')}<span class="hint">（雾、弦：还是两段、位置不动，只是写法和别的统一）</span></div>`);
+  const c=$('#cmp');c.innerHTML=now+after;
+  c.querySelectorAll('.fxp').forEach(p=>{p.classList.add('ed');p.style.width='auto';p.style.height='auto';p.dataset.theme=S.theme;});
+}
+function flip(k){S[k]=S[k]?0:1;draw();}
+function draw(){ed.dataset.theme=S.theme;drawTop();drawCore();drawHarmony();drawFolds();layout();drawFx();
+  document.querySelectorAll('.ctl button').forEach(b=>b.classList.toggle('on',String(S[b.dataset.k])===b.dataset.v));}
+document.querySelectorAll('.ctl button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;S[b.dataset.k]=isNaN(+v)?v:+v;draw();});
+if(location.hash==='#light')S.theme='light';
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>样张：层数与独奏 / 静音看得见</title>
+<style>
+body{margin:0;background:#070708;color:#8E8A84;font:12px Inter,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:18px auto 40px;padding:0 20px}
+.review{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;border-radius:10px;background:#111114;color:#b8b4ae;font-size:13px}
+.review button{background:transparent;color:#b8b4ae;border:0.5px solid #4A4845;border-radius:8px;padding:5px 12px;font-size:13px;cursor:pointer}
+.review button:hover{color:#E9E6E1;border-color:#8E8A84}
+.review button.on{color:#E9E6E1;border-color:#FFD8B7}
+#cv{display:block;width:100%;cursor:default}
+.notes{margin-top:18px;color:#8E8A84;font-size:13px;line-height:1.8;max-width:1000px}
+.notes b{color:#E9E6E1;font-weight:500}
+.notes td{padding:3px 14px 3px 0;vertical-align:top}
+.notes td:first-child{color:#E9E6E1;white-space:nowrap}
+</style></head><body><div class="wrap">
+<div class="review"><span>样张：层数、独奏、静音在界面上看得见。</span>
+<button id="now">现在的样子</button><button id="new" class="on">提议</button>
+<span style="color:#4A4845">|</span>
+<button id="less">层数 −</button><button id="more">层数 +</button><button id="split">重新拆分</button>
+<span style="margin-left:auto;color:#77736d">点下面一行的 M / S 试独奏、静音 · 鼠标放在视窗左边的光轨上看这一层</span></div>
+<canvas id="cv"></canvas>
+<div class="notes">
+<table>
+<tr><td>视窗左边的层光轨</td><td>每层一根竖着的细光，从这层最低的音到最高的音，按层的顺序（暗到亮、暖到冷）并排。层数一变，光轨就跟着重新排开，一眼能数出几层、每层管哪段音域。
+发声时这层的光轨被点亮（亮度跟这层颗粒点亮的面积走），不发声时只剩一根很淡的细线。鼠标放上去：这一层的颗粒和光束亮起来，其他层暂时压暗（只是看，不改声音）。</td></tr>
+<tr><td>独奏 / 静音</td><td>静音的层：灯、光轨、光束都熄成灰（颗粒本来就不画）。独奏时：被独奏的层照常亮，灯外多一圈细的钨丝色环；其他层像静音一样熄灭。只用亮度表示状态，不加别的颜色（ART_DIRECTION §3、§4）。</td></tr>
+<tr><td>层数改变时</td><td>重新分析期间，灯慢慢呼吸（亮度起伏，不跳动），视窗标题写"正在拆成 4 层…"。分析完新的灯从左到右依次淡入，多出的灯淡出；不再显示 7、8 这种用不到的空位。</td></tr>
+<tr><td>不变的</td><td>颗粒光点、光束、微珠、色温规则、Snap 决定饱和度，都和现在一样。展开的 LAYERS 每列标题旁的小灯用同一套状态。</td></tr>
+</table>
+</div>
+</div>
+<script>
+const cv=document.getElementById('cv'),c=cv.getContext('2d');
+let W=1080,H=600,dpr=1;
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const STOPS=['#FFC894','#FFD8B7','#FFEBDA','#FFFEFA','#E0E9FF','#CBDCFF'].map(hx);
+const TUNG=hx('#FFD8B7'),PAPER=hx('#E9E6E1'),ASH=hx('#4A4845'),SMOKE=hx('#8E8A84'),VAL=hx('#A9A49C');
+const rgba=(col,a)=>'rgba('+col.map(v=>Math.round(v)).join(',')+','+Math.max(0,Math.min(1,a)).toFixed(3)+')';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function lightAt(u){const at=clamp(u,0,1)*(STOPS.length-1),i=Math.min(STOPS.length-2,Math.floor(at)),v=at-i;return [0,1,2].map(k=>STOPS[i][k]+(STOPS[i+1][k]-STOPS[i][k])*v)}
+const layerLight=(k,n)=>n>1?k/(n-1):0.5;
+let mode='new',layers=6,shownLayers=6,splitting=0,splitT=0,mute=new Array(8).fill(false),solo=new Array(8).fill(false),hoverLayer=-1;
+const lampAlpha=new Array(8).fill(1),railAlpha=new Array(8).fill(1),bright=new Array(8).fill(0);
+let seedShift=0;
+// Each layer's range (notes): low layers low and wide, high ones high; overlapping, as the analysis gives them.
+function rangeOf(k,n){const centre=40+k*(48/Math.max(1,n-1))+((k*7+seedShift)%5-2);const half=9+6*(1-k/Math.max(1,n-1));return [clamp(centre-half,36,100),clamp(centre+half,36,100)]}
+const NOTE_LO=36,NOTE_HI=108;
+const parts=[];
+function silent(k){const any=solo.slice(0,shownLayers).some(Boolean);return mute[k]||(any&&!solo[k])}
+function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=Math.round(W*0.56);cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0)}
+window.addEventListener('resize',resize);
+const win={x:0,y:0,w:0,h:0};
+function layout(){win.x=10;win.y=10;win.w=W-20;win.h=H-110}
+const noteY=n=>win.y+24+(1-(n-NOTE_LO)/(NOTE_HI-NOTE_LO))*(win.h-40);
+const plotX0=()=>win.x+(mode==='new'?96:52);
+let last=performance.now(),playX=0.62;
+function spawn(dt){if(splitting>0)return;for(let k=0;k<shownLayers;k++){if(silent(k))continue;const rate=140;let n=dt*rate;while(n>0){if(Math.random()<n){const [lo,hi]=rangeOf(k,shownLayers);const note=lo+Math.random()*(hi-lo);parts.push({k,x:playX+(Math.random()-0.5)*0.09,note,len:0.004+Math.random()*0.01,age:0,life:0.35+Math.random()*0.3})}n-=1}}}
+function draw(t){const dt=Math.min(0.05,(t-last)/1000);last=t;layout();
+c.clearRect(0,0,W,H);
+// window slab
+c.fillStyle='#0d0d10';c.beginPath();c.roundRect(win.x,win.y,win.w,win.h,8);c.fill();
+c.strokeStyle='#17171A';c.stroke();
+// title
+c.font='11px Inter,"Segoe UI",system-ui,sans-serif';c.fillStyle=rgba(SMOKE,1);
+const title=splitting>0&&mode==='new'?('A   partials   4.0 s   正在拆成 '+layers+' 层…'):('A   partials   4.0 s   '+shownLayers+' layers');
+c.fillText(title,win.x+16,win.y+16);
+// note labels
+for(let n=36;n<=108;n+=12){c.fillStyle=rgba(n%12===0?TUNG:SMOKE,0.85);c.fillText('C'+(n/12-1),win.x+14,noteY(n)+4)}
+// particles
+spawn(dt);
+const any=solo.slice(0,shownLayers).some(Boolean);
+for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.age+=dt;if(p.age>p.life||p.k>=shownLayers){parts.splice(i,1);continue}
+const env=Math.sin(Math.PI*p.age/p.life);let a=env*0.55;
+if(mode==='new'&&hoverLayer>=0)a*=p.k===hoverLayer?1.6:0.25;
+const col=lightAt(layerLight(p.k,shownLayers));const x=plotX0()+p.x*(win.w-plotX0()+win.x-20),y=noteY(p.note);
+const g=c.createRadialGradient(x,y,0,x,y,14);g.addColorStop(0,rgba(col,a*0.8));g.addColorStop(1,rgba(col,0));c.fillStyle=g;c.fillRect(x-14,y-5,28,10);
+c.fillStyle=rgba(col,a*0.9);c.fillRect(x-p.len*600,y-0.5,p.len*1200,1)}
+// beams (one per layer, its range), dimmed when silent
+for(let k=0;k<shownLayers;k++){const [lo,hi]=rangeOf(k,shownLayers);const col=lightAt(layerLight(k,shownLayers));
+let lv=silent(k)?(mode==='new'?0.06:0.3*0.35):0.35;if(mode==='new'&&hoverLayer>=0)lv*=k===hoverLayer?1.8:0.3;
+const x=plotX0()+playX*(win.w-plotX0()+win.x-20)+(k-shownLayers/2)*0.6;const g=c.createLinearGradient(x-14,0,x+14,0);
+g.addColorStop(0,rgba(col,0));g.addColorStop(0.5,rgba(col,lv*0.5));g.addColorStop(1,rgba(col,0));c.fillStyle=g;c.fillRect(x-14,noteY(hi),28,noteY(lo)-noteY(hi));
+c.fillStyle=rgba(col,lv);c.fillRect(x-0.5,noteY(hi),1,noteY(lo)-noteY(hi))}
+// how much each layer sounds now (for the rail and the lamps)
+for(let k=0;k<8;k++){let s=0;for(const p of parts)if(p.k===k)s+=Math.sin(Math.PI*p.age/p.life);const target=k<shownLayers&&!silent(k)&&splitting<=0?clamp(s/6,0,1):0;bright[k]+=(target-bright[k])*Math.min(1,dt*8)}
+// the proposed layer rail
+if(mode==='new'){const x0=win.x+46,gap=Math.min(7,40/Math.max(1,shownLayers));
+for(let k=0;k<8;k++){const want=k<shownLayers?1:0;railAlpha[k]+=(want-railAlpha[k])*Math.min(1,dt*6);if(railAlpha[k]<0.01||k>=shownLayers&&railAlpha[k]<0.02)continue;
+const kk=Math.min(k,shownLayers-1);const [lo,hi]=rangeOf(kk,shownLayers);const col=lightAt(layerLight(kk,shownLayers));const x=x0+k*gap;
+const off=silent(k);let lit=off?0:0.18+0.82*bright[k];if(hoverLayer>=0)lit=k===hoverLayer?Math.max(lit,0.9):lit*0.35;
+if(splitting>0)lit=0.15+0.25*(0.5+0.5*Math.sin(t/420));
+const y0=noteY(hi),y1=noteY(lo);
+if(!off){const g=c.createLinearGradient(x-5,0,x+5,0);g.addColorStop(0,rgba(col,0));g.addColorStop(0.5,rgba(col,0.35*lit*railAlpha[k]));g.addColorStop(1,rgba(col,0));c.fillStyle=g;c.fillRect(x-5,y0,10,y1-y0)}
+c.fillStyle=off?rgba(ASH,0.6*railAlpha[k]):rgba(col,(0.25+0.75*lit)*railAlpha[k]);c.fillRect(x-0.75,y0,1.5,y1-y0);
+if(solo[k]&&!off){c.strokeStyle=rgba(TUNG,0.8*railAlpha[k]);c.lineWidth=0.75;c.strokeRect(x-3,y0-3,6,y1-y0+6)}}}
+// the folded LAYERS row
+const rowY=win.y+win.h+40;
+c.font='11px Inter,"Segoe UI",system-ui,sans-serif';c.fillStyle=rgba(PAPER,0.9);c.fillText('›   LAYERS',win.x+10,rowY+4);
+c.fillStyle=rgba(PAPER,0.9);c.fillText('MODERN',win.x+110,rowY+4);c.fillStyle=rgba(ASH,1);c.fillText('CLASSIC',win.x+170,rowY+4);
+c.fillStyle=rgba(ASH,1);c.fillText('LAYERS',win.x+240,rowY+4);c.fillStyle=rgba(PAPER,1);c.fillText(String(layers),win.x+300,rowY+4);
+c.fillStyle=rgba(SMOKE,1);c.fillText('−      +',win.x+320,rowY+4);
+const lx0=win.x+W*0.47,cw=(W-30-lx0)/8;
+for(let k=0;k<8;k++){const cx=lx0+k*cw;
+if(mode==='now'){const on=k<shownLayers;const col=lightAt(layerLight(k,shownLayers));
+const g=c.createRadialGradient(cx+4,rowY,0,cx+4,rowY,7);g.addColorStop(0,rgba(col,0.9*(on?1:0.25)));g.addColorStop(1,rgba(col,0));c.fillStyle=g;c.beginPath();c.arc(cx+4,rowY,7,0,7);c.fill();
+c.fillStyle=rgba(on?VAL:ASH,1);c.fillText(String(k+1),cx+12,rowY+4);
+c.fillStyle=rgba(mute[k]?TUNG:SMOKE,on?1:0.4);c.fillText('M',cx+26,rowY+4);c.fillStyle=rgba(solo[k]?TUNG:SMOKE,on?1:0.4);c.fillText('S',cx+40,rowY+4);continue}
+const want=k<shownLayers?1:0;lampAlpha[k]+=(want-lampAlpha[k])*Math.min(1,dt*(want?4-k*0.3:6));const A=lampAlpha[k];if(A<0.02)continue;
+const col=lightAt(layerLight(Math.min(k,shownLayers-1),shownLayers));const off=silent(k);
+let lit=off?0:0.45+0.55*bright[k];if(splitting>0)lit=0.2+0.35*(0.5+0.5*Math.sin(t/420+k*0.5));
+if(!off){const g=c.createRadialGradient(cx+4,rowY,0,cx+4,rowY,9);g.addColorStop(0,rgba(col,lit*A));g.addColorStop(0.45,rgba(col,0.35*lit*A));g.addColorStop(1,rgba(col,0));c.fillStyle=g;c.beginPath();c.arc(cx+4,rowY,9,0,7);c.fill()}
+else{c.strokeStyle=rgba(ASH,0.9*A);c.lineWidth=1;c.beginPath();c.arc(cx+4,rowY,3.2,0,7);c.stroke()}
+if(solo[k]&&!off){c.strokeStyle=rgba(TUNG,0.85*A);c.lineWidth=0.8;c.beginPath();c.arc(cx+4,rowY,7.5,0,7);c.stroke()}
+c.fillStyle=rgba(off?ASH:VAL,A);c.fillText(String(k+1),cx+15,rowY+4);
+c.fillStyle=rgba(mute[k]?TUNG:SMOKE,A);c.fillText('M',cx+29,rowY+4);c.fillStyle=rgba(solo[k]?TUNG:SMOKE,A);c.fillText('S',cx+43,rowY+4)}
+if(splitting>0){splitting-=dt;if(splitting<=0){shownLayers=layers;for(let k=0;k<8;k++)if(k>=shownLayers){mute[k]=false;solo[k]=false}}}
+requestAnimationFrame(draw)}
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const rowY=win.y+win.h+40;if(Math.abs(y-rowY)>12)return;
+const lx0=win.x+W*0.47,cw=(W-30-lx0)/8;const k=Math.floor((x-lx0)/cw);if(k<0||k>=shownLayers)return;const dx=x-(lx0+k*cw);
+if(dx>24&&dx<36)mute[k]=!mute[k];else if(dx>=38&&dx<52)solo[k]=!solo[k]});
+cv.addEventListener('mousemove',e=>{if(mode!=='new'){hoverLayer=-1;return}const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const x0=win.x+46,gap=Math.min(7,40/Math.max(1,shownLayers));
+hoverLayer=-1;if(y<win.y||y>win.y+win.h)return;for(let k=0;k<shownLayers;k++)if(Math.abs(x-(x0+k*gap))<=gap/2+1){const [lo,hi]=rangeOf(k,shownLayers);if(y>=noteY(hi)-6&&y<=noteY(lo)+6)hoverLayer=k}});
+cv.addEventListener('mouseleave',()=>hoverLayer=-1);
+const setMode=m=>{mode=m;document.getElementById('now').classList.toggle('on',m==='now');document.getElementById('new').classList.toggle('on',m==='new')};
+document.getElementById('now').onclick=()=>setMode('now');document.getElementById('new').onclick=()=>setMode('new');
+const resplit=n=>{layers=clamp(n,2,8);splitting=mode==='new'?1.4:0.6};
+document.getElementById('less').onclick=()=>resplit(layers-1);document.getElementById('more').onclick=()=>resplit(layers+1);
+document.getElementById('split').onclick=()=>{seedShift++;resplit(layers)};
+resize();requestAnimationFrame(draw);
+</script></body></html>

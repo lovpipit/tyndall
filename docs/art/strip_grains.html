@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · 时间条上的颗粒（样张）</title>
+<style>
+  :root {
+    --bg: #09090b; --panel: #0e0e11; --edge: #19191d; --text: #e9e6e1; --dim: #a9a59e; --ash: #6e6a64; --quiet: #55524e;
+    --accent: #ffd8b7; --rule: #1e1e23; --key: #151518;
+  }
+  body.light {
+    --bg: #e6e3dd; --panel: #dedbd5; --edge: #c9c5be; --text: #1d1b19; --dim: #514c46; --ash: #8e8982; --quiet: #a5a099;
+    --accent: #1d1b19; --rule: #c4c0b9; --key: #f1eee9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 Inter, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 60px; }
+  h1 { font-size: 19px; font-weight: 600; letter-spacing: .02em; margin: 0 0 4px; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--dim); margin: 30px 0 10px; text-transform: uppercase; }
+  p { margin: 6px 0; color: var(--dim); }
+  p b, li b { color: var(--text); font-weight: 600; }
+  .quote { border-left: 2px solid var(--accent); padding: 2px 0 2px 12px; color: var(--text); margin: 10px 0 14px; }
+  canvas { display: block; width: 100%; border-radius: 10px; background: var(--bg); border: 1px solid var(--edge); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 12px 0 0; }
+  .seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
+  .seg button { background: transparent; color: var(--ash); border: 0; padding: 6px 13px; font: inherit; cursor: pointer; }
+  .seg button.on { color: var(--text); background: var(--key); box-shadow: inset 0 -2px 0 var(--accent); }
+  label.tg { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); cursor: pointer; user-select: none; }
+  label.tg input { accent-color: #c9a27e; }
+  .sl { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); white-space: nowrap; }
+  .sl input { width: 120px; accent-color: #c9a27e; }
+  .sl output { color: var(--text); min-width: 52px; font-variant-numeric: tabular-nums; }
+  button.key { background: var(--key); color: var(--text); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 14px; font: inherit; cursor: pointer; }
+  button.key.on { box-shadow: inset 0 -2px 0 var(--accent); }
+  .cap { color: var(--ash); font-size: 12.5px; margin-top: 6px; }
+  ol { padding-left: 22px; color: var(--dim); }
+  ol li { margin: 9px 0; }
+  .rec { color: var(--accent); }
+  .legend { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; margin-top: 8px; color: var(--dim); }
+  .legend span:nth-child(odd) { color: var(--text); }
+  table { border-collapse: collapse; margin-top: 6px; }
+  td, th { border-bottom: 1px solid var(--rule); padding: 6px 14px 6px 0; text-align: left; color: var(--dim); font-weight: 400; vertical-align: top; }
+  th { color: var(--ash); font-size: 12.5px; }
+  td b { color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>时间条上的颗粒 · 样张</h1>
+  <p>2026-11-21。只演示画法和逻辑，颗粒是页面里模拟出来的，不是引擎的真数据。</p>
+  <div class="quote">"当我没有展开参数 A 或者 B 面板时，也就是说只有时域的顶部栏时，我希望有个简略的动画能看到这些粒子是如何动的，就像最开始的 demo 版本那样。"</div>
+
+  <canvas id="c" width="1200" height="236"></canvas>
+  <div class="cap">这是 MAIN 页顶上那一块：左边 A / B 推子，中间 A、B 两条时间条，右边各自的增益。下面的 PLAYHEAD、LAYERS 等各区省略了。</div>
+
+  <div class="row">
+    <span class="seg" id="variant">
+      <button data-v="rows" class="on">方案一 · 一层一行</button>
+      <button data-v="beam">方案二 · 光束里的尘埃</button>
+    </span>
+    <button class="key on" id="hold">按住音符</button>
+    <label class="tg"><input type="checkbox" id="loop" checked> Loop（到头绕回）</label>
+    <span class="seg" id="height">
+      <button data-h="66" class="on">频谱窗收起（条高 66）</button>
+      <button data-h="41">频谱窗展开（条高 41）</button>
+    </span>
+    <span class="seg" id="theme">
+      <button data-t="dark" class="on">深色</button>
+      <button data-t="light">亮色</button>
+    </span>
+  </div>
+  <div class="row">
+    <span class="sl">Speed <input type="range" id="speed" min="0" max="2" step="0.01" value="0.6"><output id="speedO"></output></span>
+    <span class="sl">Spray <input type="range" id="spray" min="0" max="0.6" step="0.005" value="0.12"><output id="sprayO"></output></span>
+    <span class="sl">Density <input type="range" id="density" min="1" max="24" step="1" value="6"><output id="densityO"></output></span>
+    <span class="sl">Shape <input type="range" id="shape" min="0" max="1" step="0.01" value="0.3"><output id="shapeO"></output></span>
+    <span class="sl">A / B <input type="range" id="mix" min="0" max="1" step="0.01" value="0.35"><output id="mixO"></output></span>
+  </div>
+  <div class="row">
+    <span class="sl">层数 <input type="range" id="layers" min="2" max="16" step="1" value="6"><output id="layersO"></output></span>
+    <span class="sl">各层错开 <input type="range" id="offset" min="0" max="0.5" step="0.01" value="0.18"><output id="offsetO"></output></span>
+    <label class="tg"><input type="checkbox" id="speeds"> 各层速度不同</label>
+    <label class="tg"><input type="checkbox" id="dimWave" checked> 发声时波形退暗</label>
+    <label class="tg"><input type="checkbox" id="ticks" checked> 每层的播放头</label>
+    <label class="tg"><input type="checkbox" id="band" checked> 抖动范围</label>
+    <label class="tg"><input type="checkbox" id="kinds" checked> 起音 / 频谱块画得不一样</label>
+  </div>
+
+  <h2>怎么看</h2>
+  <div class="legend">
+    <span>一个亮点</span><span>一颗颗粒。它在条上的横向位置 = 它此刻读到素材的哪里；它响多久就亮多久，边读边往前走（倒放的往回走）。</span>
+    <span>一小段横线</span><span>一个频谱块（Shape 往"横"走时出现）：它读的是一小段素材，所以是一段而不是一个点。</span>
+    <span>一条竖的细闪线</span><span>一个起音颗粒（瞬态）：贯穿整条，一闪就灭。</span>
+    <span>颜色</span><span>颗粒所在的层，和 LAYERS 表头那一排小灯同一套颜色（层 1 暖，往后变冷）。</span>
+    <span>落在哪条上</span><span>这颗颗粒读的是 A 还是 B：推 A / B 就能看到颗粒在两条之间挪。</span>
+    <span>贯穿的细线</span><span>主播放头（现在就有）。</span>
+  </div>
+
+  <h2>两个方案差在哪</h2>
+  <table>
+    <tr><th></th><th>方案一 · 一层一行</th><th>方案二 · 光束里的尘埃</th></tr>
+    <tr><td><b>竖直方向</b></td><td>条里从上到下一层一行（看不见格线），颗粒落在自己那层的行里</td><td>不分行，颗粒在条的高度里随意散开</td></tr>
+    <tr><td><b>看得出什么</b></td><td>哪一层走到哪了、层和层错开多少、各层快慢；和最早那版"每层一行"的读法一样，只是压进一条里</td><td>整体的疏密、抖动多宽、往前流得多快；分不清是哪一层在哪</td></tr>
+    <tr><td><b>播放头</b></td><td>每层在自己的行里有一小截刻线，抖动范围是行里一条很淡的带</td><td>主播放头两边一束淡光，宽度 = 抖动范围；各层只靠颜色区分</td></tr>
+    <tr><td><b>层很多时</b></td><td>16 层、条高 41 时每行只有 2.5 px，颗粒会挨得很紧（拖"层数"和高度看）</td><td>不受层数影响</td></tr>
+  </table>
+
+  <h2>要你定的</h2>
+  <ol>
+    <li><b>用哪个方案？</b> <span class="rec">我建议方案一。</span>这个乐器的核心是"每层一个播放头"，方案一能直接看到各层错开和快慢，方案二看不到；方案二更像"丁达尔"的字面意思，但信息少一半。</li>
+    <li><b>什么时候显示？</b> 你说的是"频谱窗没展开时"。<span class="rec">我建议两条时间条一直都画</span>（频谱窗展开时条高是 41，上面可以切换着看）：展开 A 的频谱窗时，B 那边的颗粒现在哪里都看不到，一直画就补上了。如果你觉得和频谱窗重复、太闹，就只在收起时画。</li>
+    <li><b>发声时波形退暗一些？</b> <span class="rec">我建议退暗</span>（不发声时恢复原样）。不退暗的话，亮点压在同样亮的波形上看不清，可以取消勾选对比。</li>
+    <li><b>起音和频谱块画得不一样？</b> <span class="rec">我建议区分</span>（起音 = 竖闪线，频谱块 = 短横线）。取消勾选就全是点。</li>
+    <li><b>VOICE、MOD 页和简单模式的时间条也一样画？</b> <span class="rec">我建议都一样</span>：同一个东西到哪页都是同一种表现。</li>
+  </ol>
+
+  <h2>做进插件时的几件事（不用你定，告诉你一声）</h2>
+  <ol>
+    <li>颗粒数据用现成的：引擎本来就把每颗颗粒报给频谱窗用，时间条读同一份，不动声音。</li>
+    <li>时间条是普通方式画的（不走显卡），为了一般配置的电脑也顺：每条最多画一百多颗，太密时按比例抽着画；没有声音时不重画。</li>
+    <li>亮色主题下颗粒是墨色（按之前定的"亮色用深色的粒子"），可以切到亮色看。</li>
+    <li>条高 41（频谱窗展开）时点会小一号。</li>
+  </ol>
+</main>
+
+<script>
+(() => {
+  const cv = document.getElementById('c'), g = cv.getContext('2d');
+  const W = 1200;
+  let H = 236, dpr = 1;
+  const S = {
+    variant: 'rows', hold: true, loop: true, stripH: 66, light: false,
+    speed: 0.6, spray: 0.12, density: 6, shape: 0.3, mix: 0.35, layers: 6, offset: 0.18,
+    speeds: false, dimWave: true, ticks: true, band: true, kinds: true,
+  };
+  const timeline = 4.0;
+  const clipB = { start: 0.5, end: 3.6 };
+  const stripX = 86, stripW = 834, top = 56, gap = 8;
+
+  // ---- controls
+  const $ = id => document.getElementById(id);
+  const seg = (id, key, attr, map) => {
+    $(id).addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      [...$(id).children].forEach(c => c.classList.toggle('on', c === b));
+      S[key] = map ? map(b.dataset[attr]) : b.dataset[attr];
+      layout();
+    });
+  };
+  seg('variant', 'variant', 'v');
+  seg('height', 'stripH', 'h', Number);
+  seg('theme', 'light', 't', v => v === 'light');
+  const slider = (id, fmt) => {
+    const el = $(id), out = $(id + 'O');
+    const set = () => { S[id] = Number(el.value); out.textContent = fmt(S[id]); };
+    el.addEventListener('input', set); set();
+  };
+  slider('speed', v => v.toFixed(2) + ' x');
+  slider('spray', v => v.toFixed(3) + ' s');
+  slider('density', v => v + ' 颗');
+  slider('shape', v => v < 0.35 ? '竖 ' + v.toFixed(2) : v > 0.65 ? '横 ' + v.toFixed(2) : v.toFixed(2));
+  slider('mix', v => 'B ' + Math.round(v * 100));
+  slider('layers', v => v + ' 层');
+  slider('offset', v => v.toFixed(2) + ' s');
+  ['loop', 'speeds', 'dimWave', 'ticks', 'band', 'kinds'].forEach(id => {
+    $(id).addEventListener('change', () => { S[id] = $(id).checked; });
+  });
+  $('hold').addEventListener('click', () => {
+    S.hold = !S.hold; $('hold').classList.toggle('on', S.hold);
+    $('hold').textContent = S.hold ? '按住音符' : '松开了（点一下再按）';
+    if (S.hold) { noteAge = 0; }
+  });
+
+  function layout() {
+    document.body.classList.toggle('light', S.light);
+    H = top + 2 * S.stripH + gap + 24;
+    dpr = Math.min(3, window.devicePixelRatio || 1);
+    const cssW = cv.clientWidth || W;
+    cv.width = Math.round(cssW * dpr);
+    cv.height = Math.round(cssW * H / W * dpr);
+    cv.style.aspectRatio = W + ' / ' + H;
+  }
+  window.addEventListener('resize', layout);
+
+  // ---- colours
+  const hex = (h, a = 1) => {
+    const n = parseInt(h.slice(1), 16);
+    return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
+  };
+  const mixc = (a, b, t) => {
+    const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+    const c = i => Math.round((x >> i & 255) + ((y >> i & 255) - (x >> i & 255)) * t);
+    return '#' + [16, 8, 0].map(i => c(i).toString(16).padStart(2, '0')).join('');
+  };
+  const pal = () => S.light
+    ? { bg: '#e6e3dd', well: '#d6d2cb', wellEdge: '#c4c0b9', text: '#1d1b19', dim: '#514c46', ash: '#8e8982', quiet: '#a5a099', a: '#6b3a14', b: '#22407f',
+        ramp: ['#7a3d10', '#4a3a2c', '#2b3040', '#22407f'], spark: '#141210', attack: '#3a2a10', accent: '#1d1b19', cap: '#f6f4f0' }
+    : { bg: '#09090b', well: '#060607', wellEdge: '#19191d', text: '#e9e6e1', dim: '#a9a59e', ash: '#6e6a64', quiet: '#55524e', a: '#ffc48c', b: '#c4d6ff',
+        ramp: ['#ffc894', '#fff0e2', '#f4f7ff', '#c4d6ff'], spark: '#fffaf0', attack: '#fff3c4', accent: '#ffd8b7', cap: '#1b1b20' };
+  const layerColour = (k, n) => {
+    const p = pal().ramp, u = n <= 1 ? 0 : k / (n - 1) * (p.length - 1), i = Math.min(p.length - 2, Math.floor(u));
+    return mixc(p[i], p[i + 1], u - i);
+  };
+
+  // ---- the two samples' waveforms (made up: hits every quarter second over a held chord; B a swell)
+  const cols = 834;
+  const waveA = new Float32Array(cols), waveB = new Float32Array(cols);
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  for (let i = 0; i < cols; i++) {
+    const t = i / cols * timeline, hit = Math.exp(-((t % 0.25) / 0.03));
+    waveA[i] = Math.min(1, 0.22 + 0.06 * rnd() + 0.7 * hit * (0.7 + 0.3 * rnd()));
+    const u = (t - clipB.start) / (clipB.end - clipB.start);
+    waveB[i] = u < 0 || u > 1 ? 0 : (0.15 + 0.6 * Math.sin(Math.PI * u) ** 2) * (0.75 + 0.25 * Math.sin(t * 37) * Math.sin(t * 5.3)) + 0.04 * rnd();
+  }
+
+  // ---- the note and its grains
+  let noteAge = 0, wallT = 0, waveDim = 0, sounding = 0;
+  const grains = [];
+  const position = 0.15;
+  const speedOf = k => S.speeds ? [1, 0.82, 1.18, 0.9, 1.1, 0.75, 1.25, 0.95][k % 8] : 1;
+  const wrap = x => S.loop ? ((x % timeline) + timeline) % timeline : x;
+  const layerAt = k => wrap(position - S.offset * k / Math.max(1, S.layers - 1) * 2.2 + S.speed * speedOf(k) * noteAge);
+  const mainAt = () => wrap(position + S.speed * noteAge);
+
+  function spawn(dt) {
+    const length = 0.09 + 0.5 * S.shape * S.shape;                // (a grain's life grows towards the tiles)
+    const tiles = Math.min(1, Math.max(0, (S.shape - 0.35) / 0.3));
+    for (let k = 0; k < S.layers; k++) {
+      let n = dt * S.density / length * 0.6;                       // (so many at once in each layer, about)
+      n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const at = layerAt(k) + (Math.random() * 2 - 1) * S.spray;
+        if (at < 0 || at > timeline) continue;                    // (outside the sample: silent)
+        const track = Math.random() < S.mix && at >= clipB.start && at <= clipB.end ? 1 : 0;
+        const r = Math.random();
+        const kind = r < 0.05 ? 'attack' : Math.random() < tiles ? 'tile' : 'grain';
+        grains.push({ k, track, at, kind, born: wallT, life: kind === 'attack' ? 0.16 : length * (0.7 + 0.6 * Math.random()),
+                      span: kind === 'tile' ? 0.05 + 0.04 * Math.random() : length * S.speed * speedOf(k), back: Math.random() < 0.06,
+                      y: Math.random(), gain: 0.55 + 0.45 * Math.random() });
+      }
+    }
+    if (grains.length > 1400) grains.splice(0, grains.length - 1400);
+  }
+
+  // ---- drawing
+  const xOf = t => stripX + 8 + (stripW - 16) * t / timeline;
+  function strip(track, y, h, p) {
+    const light = track === 0 ? p.a : p.b, wave = track === 0 ? waveA : waveB;
+    // the well
+    g.fillStyle = p.well; g.strokeStyle = p.wellEdge; g.lineWidth = 1;
+    g.beginPath(); g.roundRect(stripX, y, stripW, h, 8); g.fill(); g.stroke();
+    // the waveform, in the track's light (dimmer while a note sounds)
+    const dim = S.dimWave ? 1 - 0.62 * waveDim : 1;
+    g.fillStyle = hex(light, (S.light ? 0.8 : 0.86) * dim);
+    const mid = y + h / 2, amp = (h - 14) / 2;
+    g.beginPath();
+    for (let i = 0; i < cols; i++) { const x = stripX + 8 + i * (stripW - 16) / cols; g.lineTo(x, mid - Math.max(0.6, wave[i] * amp)); }
+    for (let i = cols - 1; i >= 0; i--) { const x = stripX + 8 + i * (stripW - 16) / cols; g.lineTo(x, mid + Math.max(0.6, wave[i] * amp)); }
+    g.closePath(); g.fill();
+    // its words
+    g.fillStyle = hex(p.text, 0.82); g.font = '12.5px Inter, "Segoe UI", sans-serif'; g.textBaseline = 'top';
+    g.fillText(track === 0 ? 'partials · 4.00 s · ×1.00' : 'pad · 3.10 s · ×1.00', (track === 0 ? xOf(0) : xOf(clipB.start)) + 8, y + 5);
+  }
+
+  function grainsOn(track, y, h, p) {
+    const n = S.layers, rowH = (h - 10) / n, small = h < 50;
+    g.save();
+    g.beginPath(); g.roundRect(stripX + 1, y + 1, stripW - 2, h - 2, 7); g.clip();
+    const active = S.hold;
+    // the playheads
+    if (active && S.variant === 'rows') {
+      for (let k = 0; k < n; k++) {
+        const at = layerAt(k); if (at < 0 || at > timeline) continue;
+        const c = layerColour(k, n), ry = y + 5 + k * rowH;
+        if (S.band && S.spray > 0) { g.fillStyle = hex(c, S.light ? 0.09 : 0.055); g.fillRect(xOf(at - S.spray), ry + 0.5, xOf(at + S.spray) - xOf(at - S.spray), Math.max(1, rowH - 1.6)); }
+        if (S.ticks) { g.fillStyle = hex(c, 0.95); g.fillRect(xOf(at) - 0.6, ry, 1.2, Math.max(1.5, rowH - 0.6)); }
+      }
+    } else if (active) {
+      const at = mainAt();
+      if (S.band && S.spray > 0) {
+        const x0 = xOf(at - S.spray), x1 = xOf(at + S.spray), grad = g.createLinearGradient(x0, 0, x1, 0), c = track === 0 ? p.a : p.b;
+        grad.addColorStop(0, hex(c, 0)); grad.addColorStop(0.5, hex(c, S.light ? 0.22 : 0.16)); grad.addColorStop(1, hex(c, 0));
+        g.fillStyle = grad; g.fillRect(x0, y, x1 - x0, h);
+      }
+      if (S.ticks) for (let k = 0; k < n; k++) {
+        const a2 = layerAt(k); if (a2 < 0 || a2 > timeline) continue;
+        g.fillStyle = hex(layerColour(k, n), 0.5); g.fillRect(xOf(a2) - 0.5, y + 2, 1, h - 4);
+      }
+    }
+    // the grains
+    for (const q of grains) {
+      if (q.track !== track) continue;
+      const u = (wallT - q.born) / q.life; if (u < 0 || u >= 1) continue;
+      const c = layerColour(q.k, n);
+      const gy = S.variant === 'rows' ? y + 5 + (q.k + 0.5) * rowH + (q.y - 0.5) * Math.min(3, rowH * 0.5) : y + 6 + q.y * (h - 12);
+      const kind = S.kinds ? q.kind : 'grain';
+      if (kind === 'attack') {
+        const a = (1 - u) ** 1.5 * 0.9;
+        g.fillStyle = hex(p.attack, a); g.fillRect(xOf(q.at) - 0.6, y + 3, 1.2, h - 6);
+        continue;
+      }
+      const env = Math.sin(Math.PI * u) ** 0.7 * q.gain;
+      const read = q.at + (q.back ? 1 - u : u) * q.span;
+      const x = xOf(read);
+      if (kind === 'tile') {
+        const w = Math.max(5, xOf(q.span) - xOf(0));
+        g.fillStyle = hex(c, 0.75 * env); g.fillRect(x - w / 2, gy - 0.7, w, 1.4);
+        continue;
+      }
+      const r = small ? 1.15 : 1.6;
+      g.fillStyle = hex(c, 0.22 * env); g.beginPath(); g.arc(x, gy, r * 2.6, 0, 6.2832); g.fill();
+      g.fillStyle = hex(S.light ? c : mixc(c, p.spark, 0.55), 0.95 * env); g.beginPath(); g.arc(x, gy, r, 0, 6.2832); g.fill();
+    }
+    // the main playhead: a hairline through the strip (as now)
+    if (active) { const at = mainAt(); if (at >= 0 && at <= timeline) { g.fillStyle = hex(p.text, 0.85); g.fillRect(xOf(at) - 0.5, y + 1, 1, h - 2); } }
+    g.restore();
+  }
+
+  function frame(now) {
+    const t = now / 1000, dt = Math.min(0.05, wallT ? t - wallT : 0.016);
+    wallT = t;
+    if (S.hold) { noteAge += dt; spawn(dt); }
+    const soundingNow = S.hold && (S.loop || mainAt() <= timeline + S.spray);
+    sounding += ((soundingNow ? 1 : 0) - sounding) * Math.min(1, dt * 6);
+    waveDim = sounding;
+    for (let i = grains.length - 1; i >= 0; i--) if (wallT - grains[i].born > grains[i].life) grains.splice(i, 1);
+
+    const p = pal(), sc = cv.width / W;
+    g.setTransform(sc, 0, 0, sc, 0, 0);
+    g.fillStyle = p.bg; g.fillRect(0, 0, W, H);
+    // the top bar, a hint of it
+    g.fillStyle = hex(p.text, 0.9); g.font = '600 13px Inter, "Segoe UI", sans-serif'; g.textBaseline = 'middle';
+    g.fillText('T Y N D A L L', 36, 28);
+    g.fillStyle = hex(p.ash, 1); g.font = '12px Inter, "Segoe UI", sans-serif';
+    ['MAIN', 'SPACE', 'FX', 'VOICE', 'MOD'].forEach((s, i) => { g.fillStyle = hex(i === 0 ? p.text : p.ash, 1); g.fillText(s, 948 + i * 50, 28); });
+    const h = S.stripH, yA = top, yB = top + h + gap;
+    // the A / B fader
+    g.textBaseline = 'top'; g.font = '12.5px Inter, "Segoe UI", sans-serif'; g.textAlign = 'center';
+    g.fillStyle = p.a; g.fillText('A ' + Math.round(100 - S.mix * 100), 46, yA);
+    g.fillStyle = p.b; g.fillText('B ' + Math.round(S.mix * 100), 46, yB + h - 14);
+    const t0 = yA + 24, th = 2 * h + gap - 48;
+    g.fillStyle = p.well; g.strokeStyle = p.wellEdge; g.beginPath(); g.roundRect(40, t0 - 5, 12, th + 10, 6); g.fill(); g.stroke();
+    g.fillStyle = hex(p.text, 0.18); for (let y = t0; y <= t0 + th; y += 3.5) g.fillRect(45.25, y - 0.75, 1.5, 1.5);
+    const cy = t0 + th * S.mix;
+    g.fillStyle = p.cap; g.strokeStyle = p.wellEdge; g.beginPath(); g.roundRect(37, cy - 4.5, 18, 9, 3); g.fill(); g.stroke();
+    g.fillStyle = p.accent; g.fillRect(41, cy - 0.5, 10, 1);
+    g.textAlign = 'left';
+    // the strips and what sounds on them
+    strip(0, yA, h, p); strip(1, yB, h, p);
+    grainsOn(0, yA, h, p); grainsOn(1, yB, h, p);
+    // the gains, a hint of them
+    g.fillStyle = hex(p.ash, 1); g.textBaseline = 'middle';
+    for (const y of [yA + h / 2, yB + h / 2]) { g.fillText('Gain', 945, y); g.fillText('0.0 dB', 1060, y); for (let x = 975; x < 1030; x += 3) g.fillRect(x, y - 0.5, 1.2, 1.2); }
+    g.fillStyle = hex(p.quiet, 1); g.font = '12px Inter, "Segoe UI", "Microsoft YaHei", sans-serif';
+    g.fillText('PLAYHEAD、SHAPE、LAYERS … 各区在这下面（省略）', stripX, yB + h + 16);
+    requestAnimationFrame(frame);
+  }
+  layout();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

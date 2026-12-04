@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · ENVELOPE 和 EACH GRAIN 的小可视化（样张，2026-11-30）</title>
+<style>
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#19191b;color:#b9b5ae;font:13px/1.5 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.page{width:1240px;margin:18px auto 60px}
+h1{font-size:17px;font-weight:600;color:#eeebe6;margin:0 0 6px}
+h2{font-size:14px;font-weight:600;color:#eeebe6;margin:26px 0 8px}
+.cap{margin:0 0 12px;max-width:1150px}
+.cap b,.notes b{color:#eeebe6;font-weight:600}
+.ctl{display:flex;gap:18px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.ctl .g{display:inline-flex;align-items:center;gap:6px}
+.ctl button{font:13px Inter,"Microsoft YaHei",system-ui;color:#b9b5ae;background:#26262a;border:1px solid #38383d;border-radius:7px;padding:5px 11px;cursor:pointer}
+.ctl button.on{color:#19191b;background:#eeebe6;border-color:#eeebe6}
+.ctl input[type=range]{width:96px;accent-color:#e7c3a0}
+.ctl .v{min-width:44px;color:#eeebe6;font-variant-numeric:tabular-nums}
+#play{font-weight:600}
+ul.notes{margin:14px 0 0;padding-left:20px;max-width:1150px}ul.notes li{margin:5px 0}
+
+.ed{position:relative;width:1200px;overflow:hidden;background:var(--bg);color:var(--label);font-size:13px;user-select:none;border:1px solid #333338;border-radius:8px}
+.ed[data-theme=dark]{--bg:#070708;--text:#E9E6E1;--label:#A9A59E;--off:#6E6A64;--acc:#FFD8B7;--ptr:#FFEBDA;--accRGB:255,216,183;--coolRGB:203,220,255;
+  --c1:#050506;--c2:#08080A;--cin:#000;--cedge:rgba(0,0,0,.6);--lip:rgba(255,255,255,.05);
+  --k1:#202025;--k2:#151518;--k3:#0E0E10;--hi:rgba(255,255,255,.13);--sh:rgba(0,0,0,.6);
+  --kn1:#2a2a30;--kn2:#0d0d10;--kedge:rgba(255,255,255,.08);--well:#050506;--bead:rgba(233,230,225,.18);--beadRGB:233,230,225;--ln1:rgba(0,0,0,.85)}
+.ed[data-theme=light]{--bg:#E6E3DD;--text:#1D1B19;--label:#514C46;--off:#8E8982;--acc:#1D1B19;--ptr:#1D1B19;--accRGB:29,27,25;--coolRGB:34,64,127;
+  --c1:#CCC8C1;--c2:#D5D2CB;--cin:rgba(60,50,40,.38);--cedge:rgba(60,50,40,.10);--lip:rgba(255,255,255,.85);
+  --k1:#FCFBF9;--k2:#F1EEE9;--k3:#E3DFD8;--hi:#fff;--sh:rgba(70,60,50,.24);
+  --kn1:#FFFFFF;--kn2:#D9D5CE;--kedge:rgba(60,50,40,.16);--well:#CFCBC4;--bead:rgba(40,35,30,.24);--beadRGB:40,35,30;--ln1:rgba(60,50,40,.20)}
+.carved{background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip)}
+.lbl{color:var(--label);font-size:13px;white-space:nowrap}
+.val{color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.capsS{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.sec{position:relative;margin:0 24px;width:1152px}
+.sh{display:flex;align-items:center;gap:10px;height:24px}
+.sh .n{color:var(--text)}
+.sh .ln{flex:1;height:2px;min-width:14px;border-top:1px solid var(--ln1);border-bottom:1px solid var(--lip)}
+.fh{display:flex;align-items:center;gap:12px;height:28px;cursor:pointer;position:relative}
+.fh .ch{color:var(--off);width:10px;display:inline-block;transition:transform .3s}
+.sec.open .fh .ch{transform:rotate(90deg)}
+.fh .sum{color:var(--label);font-size:12.5px;white-space:nowrap}
+.row{display:flex;align-items:flex-start}
+.knob{text-align:center;flex:none}
+.knob svg{display:block;margin:0 auto 3px;overflow:visible}
+.knob .lbl,.knob .val{display:block;line-height:16px}
+.ends{display:flex;justify-content:space-between;color:var(--off);font-size:11px;margin-top:1px}
+.modes{width:96px;padding:6px 0 0 12px;line-height:21px}
+.modes div{color:var(--off)}
+.modes div.on{color:var(--text)}
+.modes div.on:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin:0 6px 2px -11px}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:10px;vertical-align:middle}
+.seg span{font-size:12px;padding:2px 8px;border-radius:7px;color:var(--label);white-space:nowrap;cursor:pointer}
+.seg span.on{color:var(--text);background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 1px 4px var(--sh)}
+.tog{display:inline-flex;align-items:center;gap:7px;color:var(--label);white-space:nowrap}
+.tog.on{color:var(--text)}
+.bd{width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 40% 35%,var(--k1),var(--well));box-shadow:inset 0 1px 1px var(--cin),0 1px 0 var(--lip)}
+.bd.on{background:radial-gradient(circle at 40% 35%,#fff,var(--acc) 55%);box-shadow:0 0 7px var(--acc)}
+.ed[data-theme=light] .bd.on{background:radial-gradient(circle at 38% 32%,#9a958f,var(--acc) 58%);box-shadow:0 0 0 1px rgba(60,50,40,.14),0 1px 2px rgba(60,50,40,.4)}
+.under{display:flex;gap:18px;margin:4px 0 0 6px}
+canvas.ov{position:absolute;pointer-events:none}
+.win{position:absolute;border-radius:10px;overflow:hidden}
+.hl{outline:1.5px dashed #e7a86b;outline-offset:3px;border-radius:6px}
+.ed[data-theme=light] .hl{outline-color:#b8621b}
+.tag{position:absolute;font-size:11px;color:#e7a86b;letter-spacing:.5px}
+.ed[data-theme=light] .tag{color:#b8621b}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>ENVELOPE 和 EACH GRAIN 的小可视化（样张）</h1>
+<p class="cap">只画 MAIN 的主行和 EACH GRAIN 折叠栏（其他照旧）。线都用插件已有的写法：<b>一串微珠，被点亮的那段是暖光，按下音时一颗亮珠沿着走</b>；颗粒的影子像房间里的余辉那样亮一下再淡掉。每处两种画法，<b>虚线框</b>是新加的东西。点 <b>按住一个音</b> 看它动；右边的滑杆、EACH GRAIN 标题里的形状都能改。</p>
+<div class="ctl">
+  <span class="g">配色 <button data-k="theme" data-v="dark">暗</button><button data-k="theme" data-v="light">亮</button></span>
+  <span class="g">ENVELOPE <button data-k="env" data-v="A">A 标题线弯成包络</button><button data-k="env" data-v="B">B 旋钮下一条</button></span>
+  <span class="g">EACH GRAIN <button data-k="grain" data-v="A">A 标题线上的颗粒</button><button data-k="grain" data-v="B">B 左边一块小窗</button></span>
+  <span class="g">EACH GRAIN <button data-k="open" data-v="1">展开</button><button data-k="open" data-v="0">收起</button></span>
+  <span class="g"><button id="play">按住一个音</button></span>
+  <span class="g">标出 <button data-k="marks" data-v="1">标</button><button data-k="marks" data-v="0">不标</button></span>
+</div>
+<div class="ctl" id="sliders"></div>
+<div class="ed" id="ed" data-theme="dark">
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <radialGradient id="kg" cx=".4" cy=".3"><stop offset="0" style="stop-color:var(--kn1)"/><stop offset="1" style="stop-color:var(--kn2)"/></radialGradient>
+  </defs></svg>
+  <div style="height:16px"></div>
+  <div class="sec" id="s0" style="height:150px"></div>
+  <div style="height:12px"></div>
+  <div class="sec" id="sG"></div>
+  <div style="height:16px"></div>
+  <canvas class="ov" id="ov"></canvas>
+</div>
+
+<ul class="notes">
+  <li><b>ENVELOPE · A（标题线弯成包络）</b>：ENVELOPE 那段标题的细线，换成按 Attack / Decay / Sustain / Release 画出来的一条微珠线（Sustain 那段固定宽，Attack、Decay、Release 按时间的对数宽）。<b>不占任何地方</b>，四个旋钮一拧它就变；按住音时一颗亮珠从左走到 Sustain 停住，松键后走完 Release。Velocity 不进线（它是力度到音量的深度），在线的起点画一小段竖着的影子：轻按时最高能到哪。</li>
+  <li><b>ENVELOPE · B（旋钮下一条）</b>：同一条线放在五个旋钮下面那条空着的地方（现在 PLAYHEAD 下面是 On hits / Loop，ENVELOPE 下面是空的），高 22、更好看清，标题线不动。</li>
+  <li><b>EACH GRAIN · A（标题线上的颗粒）</b>：标题里形状选择之后那条长细线上，一颗颗小颗粒（就是当前形状 + Skew 的样子，约 22 × 9）随机地亮起来、淡掉。随机量越大，它们之间长短、高低、方向越不一样；倒放的画成冷色（同 B 轨的颜色）。<b>收起时也看得到</b>。</li>
+  <li><b>EACH GRAIN · B（左边一块小窗）</b>：七个旋钮往右收紧（间距 150 → 118），左边腾出约 290 × 80 的一块刻进去的窗：中间是一颗颗粒的包络（亮的微珠线），Skew rnd 画成最高点左右的一段淡影；新出生的颗粒照随机量画成影子、亮一下淡掉（长短 = Length rnd，高低 = Volume rnd，冷色反过来的 = Reverse，上下多出的小点 = Octave）；底下一排小珠是左右（Pan rnd）：每颗颗粒落在哪亮一下。收起时回到 A 的样子。</li>
+  <li><b>都不画数字、不画坐标</b>，只表示"形状"。GPU 画法里它们和现在的微珠线同一套（每帧约多 0.1 ms，没量过，写的时候量）；软件画法同样能画。</li>
+  <li>和攒着的那一批一起做：主行里 FOLLOW 已经是 TUNE NOISE；VOICE 页拆散后 Filter 等也会进 MAIN，那时主行怎么排在另一份样张里，这里先不动。</li>
+</ul>
+</div>
+<script>
+const $=s=>document.querySelector(s), ed=$('#ed');
+const S={theme:'dark',env:'A',grain:'B',open:1,marks:1,shape:0,
+  a:.02,d:.3,s:.6,r:.8,vel:.3,skew:0,skewR:.3,lenR:.3,volR:.4,panR:.5,rev:.2,oct:.15};
+const SH=['Smooth','Gaussian','Trapezoid','Percussive','Reversed'];
+function knob(label,val,p,o={}){const s=o.big?66:48,r=s/2-5,n=o.big?36:26,c='var(--acc)';let b='';
+  for(let i=0;i<n;i++){const a=(-225+270*i/(n-1))*Math.PI/180,on=i/(n-1)<=p+1e-6;
+    b+=`<circle cx="${(s/2+Math.cos(a)*r).toFixed(1)}" cy="${(s/2+Math.sin(a)*r).toFixed(1)}" r="${o.big?1.3:1.1}" style="fill:${on?c:'var(--bead)'}"/>`;}
+  const ang=(-225+270*p)*Math.PI/180,ri=s/2-11;
+  return `<div class="knob" style="width:${o.w||(o.big?104:66)}px"><svg width="${s}" height="${s}"><circle cx="${s/2}" cy="${s/2}" r="${r+3.5}" style="fill:var(--well)"/>${b}`+
+   `<circle cx="${s/2}" cy="${s/2+1.5}" r="${ri}" style="fill:var(--sh)"/><circle cx="${s/2}" cy="${s/2}" r="${ri}" style="fill:url(#kg);stroke:var(--kedge)"/>`+
+   `<line x1="${s/2+Math.cos(ang)*ri*.35}" y1="${s/2+Math.sin(ang)*ri*.35}" x2="${s/2+Math.cos(ang)*ri*.85}" y2="${s/2+Math.sin(ang)*ri*.85}" style="stroke:var(--ptr);stroke-width:1.6;stroke-linecap:round"/></svg>`+
+   (label?`<span class="lbl">${label}</span>`:'')+`<span class="val">${val}</span>${o.ends?`<div class="ends" style="width:${o.big?104:66}px"><span>${o.ends[0]}</span><span>${o.ends[1]}</span></div>`:''}</div>`;}
+function tog(n,on){return `<span class="tog${on?' on':''}"><span class="bd${on?' on':''}"></span>${n}</span>`;}
+function group(name,inner,w,id){return `<div style="width:${w}px;flex:none"><div class="sh" ${id?`id="${id}"`:''}><span class="n capsS">${name}</span><span class="ln"></span></div><div class="row" style="margin-top:6px">${inner}</div></div>`;}
+const secs=t=>t<1?(t*1000).toFixed(0)+' ms':t.toFixed(2)+' s';
+const aT=()=>.001*Math.pow(5000,S.a), dT=()=>.001*Math.pow(5000,S.d), rT=()=>.005*Math.pow(2000,S.r);
+function drawCore(){
+  const play=group('Playhead',`<div><div class="row">${knob('Position','0 %',0)}${knob('Speed','1.0 x',.25)}${knob('Spray','0.01 s',.05)}${knob('Protect','100 %',1)}</div>`+
+    `<div class="under">${tog('On hits',false)}${tog('Loop',true)}</div></div><div class="modes"><div class="on">Retrigger</div><div>Global sync</div><div>Hold</div><div>Free run</div></div>`,368);
+  const shape=group('Shape',knob('','0.30',.3,{big:true,ends:['Vertical','Horizontal']}),104);
+  const tune=group('Tune noise',knob('','0 %',0,{big:true,ends:['Raw','Tuned']}),104);
+  const grains=group('Grains',knob('Density','7.2',.6)+knob('Length','1.4 x',.45)+knob('Snap','100 %',1),198);
+  const env=group('Envelope',knob('Attack',secs(aT()),S.a)+knob('Decay',secs(dT()),S.d)+knob('Sustain',Math.round(S.s*100)+' %',S.s)+knob('Release',secs(rT()),S.r)+knob('Velocity',S.vel.toFixed(2),S.vel),330,'envHead');
+  $('#s0').innerHTML=`<div class="row" style="gap:12px">${play}${shape}${tune}${grains}<div id="envG">${env}</div></div>`;
+}
+function drawGrain(){
+  const seg=`<span class="seg carved">${SH.map((x,i)=>`<span class="${i===S.shape?'on':''}" data-sh="${i}">${x}</span>`).join('')}</span>`;
+  const ks=[['Skew',Math.round(S.skew*100)+' %',(S.skew+1)/2],['Skew rnd',Math.round(S.skewR*100)+' %',S.skewR],['Length rnd',Math.round(S.lenR*100)+' %',S.lenR],
+    ['Volume rnd',(S.volR*12).toFixed(1)+' dB',S.volR],['Pan rnd',Math.round(S.panR*100)+' %',S.panR],['Reverse',Math.round(S.rev*100)+' %',S.rev],['Octave',Math.round(S.oct*100)+' %',S.oct]];
+  const B=S.grain==='B';
+  const knobs=ks.map(([n,v,p],i)=>`<div style="position:absolute;left:${(B?356+118*i:126+150*i)-48}px;top:8px">${knob(n,v,p,{w:96})}</div>`).join('');
+  const body=S.open?`<div style="position:relative;height:90px">${B?`<div class="win carved${S.marks?' hl':''}" id="gwin" style="left:0;top:4px;width:290px;height:80px"></div>`:''}${knobs}</div>`:'';
+  $('#sG').innerHTML=`<div class="fh" id="gHead"><span class="ch">›</span><span class="n capsS" style="color:var(--text)">Each grain</span>${seg}<span class="sh" style="flex:1" id="gLine"><span class="ln"></span></span></div>${body}`;
+  $('#sG').classList.toggle('open',!!S.open);
+  $('#sG').style.height=(S.open?118:28)+'px';
+  $('#gHead').onclick=e=>{const t=e.target.closest('[data-sh]');if(t){S.shape=+t.dataset.sh;draw();return;}S.open=S.open?0:1;draw();};
+}
+function sliders(){
+  const L=[['a','Attack'],['d','Decay'],['s','Sustain'],['r','Release'],['vel','Velocity'],['skew','Skew',-1],['skewR','Skew rnd'],['lenR','Length rnd'],['volR','Volume rnd'],['panR','Pan rnd'],['rev','Reverse'],['oct','Octave']];
+  $('#sliders').innerHTML=L.map(([k,n,lo])=>`<span class="g">${n}<input type="range" min="${lo||0}" max="1" step="0.01" value="${S[k]}" data-s="${k}"></span>`).join('');
+  document.querySelectorAll('[data-s]').forEach(i=>i.oninput=()=>{S[i.dataset.s]=+i.value;drawCore();drawGrain();place();});
+}
+/* the shapes */
+function base(t,sh){if(t<0||t>1)return 0;switch(sh){case 0:return Math.pow(Math.sin(Math.PI*t),2);case 1:return Math.exp(-Math.pow((t-.5)/.17,2)/2);
+  case 2:return Math.min(1,t/.2,(1-t)/.2);case 3:return t<.08?t/.08:Math.exp(-(t-.08)*4.2)*(1-Math.pow((t-.08)/.92,6));case 4:return base(1-t,3);}}
+const peakOf=sh=>sh===3?.08:sh===4?.92:.5;
+function grain(t,sh,skew){const p0=peakOf(sh),p=Math.min(.95,Math.max(.05,p0+(sh>=3?.3:.4)*skew*(skew<0?p0/.5:(1-p0)/.5)));
+  const u=t<p?p0*t/p:p0+(1-p0)*(t-p)/(1-p);return base(u,sh);}
+/* the overlay canvas */
+let g,W,H,ox,oy;
+function place(){const r=ed.getBoundingClientRect(),c=$('#ov'),d=devicePixelRatio||1;W=r.width;H=r.height;c.style.left='0';c.style.top='0';c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);ox=r.left;oy=r.top;}
+const rect=el=>{const r=el.getBoundingClientRect();return {x:r.left-ox,y:r.top-oy,w:r.width,h:r.height};};
+const css=v=>getComputedStyle(ed).getPropertyValue(v).trim();
+function beads(pts,litTo,R,dimA){const acc=css('--accRGB'),bd=css('--beadRGB'),dark=S.theme==='dark';
+  for(let i=0;i<pts.length;i++){const [x,y]=pts[i],lit=i<=litTo;
+    if(lit&&dark){g.fillStyle=`rgba(${acc},.16)`;g.beginPath();g.arc(x,y,R*2.6,0,7);g.fill();}
+    g.fillStyle=lit?`rgba(${acc},${dark?.95:.9})`:`rgba(${bd},${dimA||.5})`;g.beginPath();g.arc(x,y,lit?R:R*.85,0,7);g.fill();}}
+function spark(x,y){const acc=css('--accRGB'),dark=S.theme==='dark';
+  if(dark){const gr=g.createRadialGradient(x,y,0,x,y,9);gr.addColorStop(0,`rgba(255,255,255,.95)`);gr.addColorStop(.35,`rgba(${acc},.6)`);gr.addColorStop(1,`rgba(${acc},0)`);g.fillStyle=gr;g.beginPath();g.arc(x,y,9,0,7);g.fill();}
+  else{g.fillStyle=`rgba(${acc},1)`;g.beginPath();g.arc(x,y,2.6,0,7);g.fill();}}
+/* the envelope: points along the line, and where a note is */
+let noteOn=false,noteAt=0,relAt=0,relFrom=0;
+function envPath(x0,w,yb,h){const la=Math.log10(1+aT()*1000),ld=Math.log10(1+dT()*1000),lr=Math.log10(1+rT()*1000),hold=1.1,sum=la+ld+lr+hold;
+  const wa=w*la/sum,wd=w*ld/sum,wh=w*hold/sum,wr=w*lr/sum;const pts=[];const seg=[];
+  const step=4;const add=(fx,fy)=>pts.push([fx,fy]);
+  for(let x=0;x<=w;x+=step){let lv;if(x<wa)lv=x/Math.max(1,wa);else if(x<wa+wd)lv=1-(1-S.s)*(1-Math.pow(1-(x-wa)/Math.max(1,wd),3));else if(x<wa+wd+wh)lv=S.s;else lv=S.s*Math.pow(1-(x-wa-wd-wh)/Math.max(1,wr),2.2);
+    add(x0+x,yb-lv*h);}
+  return {pts,wa,wd,wh,wr};}
+function noteX(e){const now=performance.now()/1000;let x;const A=aT(),D=dT(),R=rT();
+  if(noteOn){const t=now-noteAt;if(t<A)x=e.wa*t/A;else if(t<A+D)x=e.wa+e.wd*(t-A)/D;else x=e.wa+e.wd+Math.min(e.wh*.5,(t-A-D)*e.wh*.4);}
+  else{const t=now-relAt;if(t>R)return -1;x=e.wa+e.wd+e.wh+e.wr*(t/R);}
+  return x;}
+function drawEnv(){const head=$('#envHead'),gr=$('#envG');if(!head)return;const hr=rect(head.querySelector('.ln')),gg=rect(gr);
+  let x0,w,yb,h;
+  if(S.env==='A'){x0=hr.x;w=hr.w;yb=hr.y+hr.h/2+6;h=12;
+    g.clearRect(hr.x-2,hr.y-14,hr.w+4,30);g.fillStyle=css('--bg');g.fillRect(hr.x-1,hr.y-2,hr.w+2,6);}
+  else{const s0=rect($('#s0'));x0=gg.x+12;w=gg.w-28;yb=s0.y+142;h=20;}
+  if(S.marks){g.strokeStyle=S.theme==='dark'?'#e7a86b':'#b8621b';g.setLineDash([4,3]);g.lineWidth=1.5;g.strokeRect(x0-6,yb-h-6,w+12,h+12);g.setLineDash([]);}
+  const e=envPath(x0,w,yb,h);const nx=noteOn||relAt?noteX(e):-1;
+  const lit=nx<0?-1:Math.floor(nx/4);
+  beads(e.pts,lit,S.env==='A'?1.1:1.25);
+  // velocity: a soft press's reach, a short shadow at the start
+  const bd=css('--beadRGB');g.fillStyle=`rgba(${bd},.35)`;for(let y=yb;y>=yb-h*(1-S.vel*.8);y-=3){g.beginPath();g.arc(x0-4,y,.8,0,7);g.fill();}
+  if(nx>=0){const i=Math.min(e.pts.length-1,Math.max(0,Math.round(nx/4)));spark(e.pts[i][0],e.pts[i][1]);}
+}
+/* the grains */
+let ghosts=[],lastBorn=0;
+function born(now){const sk=Math.max(-1,Math.min(1,S.skew+(Math.random()*2-1)*S.skewR));
+  ghosts.push({t:now,skew:sk,len:1+(Math.random()*2-1)*S.lenR*.6,vol:Math.pow(10,-(Math.random()*S.volR*12)/20),rev:Math.random()<S.rev,oct:Math.random()<S.oct?(Math.random()<.5?1:-1):0,
+    pan:(Math.random()*2-1)*S.panR,x:Math.random()});}
+function grainBeads(x0,yb,w,h,sh,skew,rev,alpha,cool,R){const acc=cool?css('--coolRGB'):css('--accRGB'),dark=S.theme==='dark';const n=Math.max(6,Math.round(w/3.2));
+  for(let i=0;i<=n;i++){const t=i/n,v=grain(rev?1-t:t,sh,skew);const x=x0+t*w,y=yb-v*h;
+    if(dark&&v>.55){g.fillStyle=`rgba(${acc},${.12*alpha})`;g.beginPath();g.arc(x,y,R*2.4,0,7);g.fill();}
+    g.fillStyle=`rgba(${acc},${alpha*(.35+.6*v)})`;g.beginPath();g.arc(x,y,R,0,7);g.fill();}}
+function drawGrains(now){
+  const busy=noteOn||(relAt&&now-relAt<rT());
+  const rate=busy?.09:.35;
+  if(now-lastBorn>rate*(.6+Math.random()*.8)){born(now);lastBorn=now;}
+  ghosts=ghosts.filter(q=>now-q.t<.9);
+  const life=q=>{const a=(now-q.t)/.9;return a<.12?a/.12:1-(a-.12)/.88;};
+  if(S.grain==='B'&&S.open&&$('#gwin')){const r=rect($('#gwin'));const cx=r.x+r.w/2,yb=r.y+r.h-20,h=48,w=150;
+    // Skew rnd: the shadow of where the peak can be
+    const bd=css('--beadRGB');const p0=peakOf(S.shape);
+    for(let k=-1;k<=1;k+=.25){const sk=Math.max(-1,Math.min(1,S.skew+k*S.skewR));grainBeads(cx-w/2,yb,w,h,S.shape,sk,false,.08,false,.9);}
+    for(const q of ghosts){const al=life(q)*.75*(busy?1:.6);const gw=w*q.len,gh=h*q.vol;const dy=q.oct*9;
+      grainBeads(cx-gw/2+(q.x-.5)*30,yb-dy,gw,gh,S.shape,q.skew,q.rev,al*.55,q.rev,.9);
+      // pan: the row of beads at the bottom
+      const px=cx+q.pan*(r.w/2-26);g.fillStyle=`rgba(${q.rev?css('--coolRGB'):css('--accRGB')},${al})`;g.beginPath();g.arc(px,r.y+r.h-9,1.8,0,7);g.fill();}
+    grainBeads(cx-w/2,yb,w,h,S.shape,S.skew,false,1,false,1.2);
+    for(let x=r.x+16;x<=r.x+r.w-16;x+=6){g.fillStyle=`rgba(${bd},.35)`;g.beginPath();g.arc(x,r.y+r.h-9,.8,0,7);g.fill();}
+  }
+  if(S.grain==='A'||!S.open){const L=rect($('#gLine'));const ln=$('#gLine .ln');const lr=rect(ln);
+    g.fillStyle=css('--bg');g.fillRect(lr.x-1,lr.y-1,lr.w+2,lr.h+2);
+    const bd=css('--beadRGB');for(let x=lr.x;x<lr.x+lr.w;x+=5){g.fillStyle=`rgba(${bd},.3)`;g.beginPath();g.arc(x,lr.y+1,.7,0,7);g.fill();}
+    if(S.marks){g.strokeStyle=S.theme==='dark'?'#e7a86b':'#b8621b';g.setLineDash([4,3]);g.lineWidth=1.5;g.strokeRect(lr.x-4,lr.y-14,lr.w+8,22);g.setLineDash([]);}
+    for(const q of ghosts){const al=life(q)*(busy?1:.6);const gw=22*q.len,gh=9*q.vol;const x=lr.x+12+q.x*(lr.w-gw-24);
+      grainBeads(x,lr.y+1-q.oct*2,gw,gh,S.shape,q.skew,q.rev,al,q.rev,.85);}
+  }
+}
+function frame(){const now=performance.now()/1000;g.clearRect(0,0,W,H);drawEnv();drawGrains(now);requestAnimationFrame(frame);}
+function draw(){ed.dataset.theme=S.theme;drawCore();drawGrain();place();
+  document.querySelectorAll('.ctl button[data-k]').forEach(b=>b.classList.toggle('on',String(S[b.dataset.k])===b.dataset.v));}
+document.querySelectorAll('.ctl button[data-k]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;S[b.dataset.k]=isNaN(+v)?v:+v;draw();});
+const pl=$('#play');
+const down=()=>{noteOn=true;noteAt=performance.now()/1000;pl.textContent='松开';};
+const up=()=>{if(!noteOn)return;noteOn=false;relAt=performance.now()/1000;pl.textContent='按住一个音';};
+pl.onmousedown=down;pl.onmouseup=up;pl.onmouseleave=up;
+addEventListener('resize',place);addEventListener('scroll',place);
+if(location.hash==='#light')S.theme='light';
+sliders();draw();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

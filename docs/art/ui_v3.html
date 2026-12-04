@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>界面重排样张 v3（2026-11-10）</title>
+<style>
+:root{--fog:#070708;--dark:#0B0B0D;--shade:#17171A;--gray:#6E6A64;--smoke:#9A968F;--paper:#E9E6E1;--tung:#FFD8B7;--warm:#FFEBDA;}
+*{box-sizing:border-box}
+html,body{margin:0;background:#030304;color:var(--smoke);font:12px/1.45 Inter,"Segoe UI",system-ui,sans-serif}
+.page{width:1200px;margin:16px auto 40px}
+.cap{color:var(--smoke);margin:0 0 10px;max-width:1200px}
+.cap b{color:var(--paper);font-weight:500}
+.ed{position:relative;width:1200px;height:980px;background:var(--fog);border-radius:6px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+.top{height:46px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #000;box-shadow:0 1px 0 rgba(255,255,255,.04)}
+.name{color:var(--paper);letter-spacing:3px;font-size:12px;text-transform:uppercase;margin-right:6px}
+.name small{color:var(--gray);letter-spacing:1px;font-size:10px;margin-left:6px}
+.cast{background:linear-gradient(#202025,#151518 60%,#0E0E10);border:0;border-radius:9px;color:var(--paper);font:10.5px Inter,system-ui;letter-spacing:1.5px;text-transform:uppercase;padding:6px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 2px 6px rgba(0,0,0,.6);cursor:pointer}
+.cast:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 2px 6px rgba(0,0,0,.6)}
+.ghost{background:none;border:0;color:var(--smoke);font:10.5px Inter,system-ui;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;padding:4px 6px}
+.ghost:hover{color:var(--paper)}
+.carved{background:linear-gradient(#050506,#08080A);border-radius:10px;box-shadow:inset 0 1px 2px #000,inset 0 0 0 1px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.05)}
+.preset{display:flex;align-items:center;gap:2px;height:30px;padding:0 4px;width:300px}
+.preset .nm{flex:1;color:var(--paper);font-size:12px;padding:0 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preset .nm i{font-style:normal;color:var(--tung);margin-left:6px;font-size:10px}
+.lbl{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--smoke)}
+.val{color:var(--paper);font-variant-numeric:tabular-nums}
+.sp{flex:1}
+.tabs{height:34px;display:flex;justify-content:center;gap:34px;align-items:center}
+.tab{font-size:11px;letter-spacing:2.5px;color:var(--smoke);cursor:pointer;padding:8px 2px;position:relative}
+.tab.on{color:var(--paper)}
+.tab.on:after{content:"";position:absolute;left:-6px;right:-6px;bottom:2px;height:1px;background:linear-gradient(90deg,transparent,var(--tung),transparent)}
+.tracks{height:22px;margin:0 16px 8px;border-radius:6px;background:repeating-linear-gradient(90deg,rgba(255,200,148,.28) 0 2px,transparent 2px 5px);opacity:.55;mask:linear-gradient(transparent 30%,#000 50%,transparent 70%)}
+.body{padding:0 16px}
+.win{height:268px;margin-bottom:8px;border-radius:12px;background:linear-gradient(#131317,#0B0B0D);box-shadow:inset 0 22px 22px -18px #000,0 6px 14px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.win .t{position:absolute;left:14px;top:9px;color:var(--smoke);font-size:11px}
+.win .t b{color:var(--paper);font-weight:500;margin-right:8px}
+.spec{position:absolute;left:60px;right:14px;top:30px;bottom:14px;background:radial-gradient(ellipse at 50% 60%,rgba(255,235,218,.07),transparent 60%),repeating-linear-gradient(0deg,transparent 0 25px,rgba(255,216,183,.10) 25px 26px)}
+.slit{height:30px;border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 14px;margin-bottom:10px}
+.room{height:330px;border-radius:12px;background:#040405;position:relative;overflow:hidden;margin-bottom:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.room canvas{display:block}
+.room .t{position:absolute;left:14px;top:9px;font-size:10.5px;letter-spacing:1.5px;color:var(--smoke);text-transform:uppercase}
+.strip{height:46px;display:flex;align-items:stretch;gap:4px;padding:4px;margin-bottom:12px}
+.chip{flex:1;border-radius:8px;padding:5px 10px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;min-width:0}
+.chip .a{display:flex;align-items:center;gap:6px;color:var(--paper);font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase}
+.chip .b{color:var(--smoke);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.on{background:linear-gradient(#202025,#151518 60%,#0E0E10);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 2px 6px rgba(0,0,0,.6)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.sects{display:flex;gap:28px;align-items:flex-start}
+.sect{min-width:0}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 12px;height:22px}
+.sh .n{font-size:10.5px;letter-spacing:2px;color:var(--paper);text-transform:uppercase;white-space:nowrap}
+.sh .ln{flex:1;height:2px;min-width:20px;border-top:1px solid rgba(0,0,0,.85);border-bottom:1px solid rgba(255,255,255,.05)}
+.apply{background:none;border:0;color:var(--tung);font:10px Inter,system-ui;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;padding:3px 6px;border-radius:6px;white-space:nowrap}
+.apply:hover{background:rgba(255,216,183,.07)}
+.row{display:flex;gap:16px;align-items:flex-start}
+.knob{width:64px;text-align:center}
+.knob svg{display:block;margin:0 auto 4px}
+.knob .lbl{display:block}
+.knob .val{display:block;font-size:11px;margin-top:1px}
+.seg{display:inline-flex;padding:3px;gap:2px}
+.seg span{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;padding:5px 9px;border-radius:7px;color:var(--smoke);cursor:pointer;white-space:nowrap}
+.seg span.on{color:var(--paper);background:linear-gradient(#202025,#151518 60%,#0E0E10);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 1px 4px rgba(0,0,0,.6)}
+.fader{width:100%;margin:2px 0 12px}
+.fader .h{display:flex;justify-content:space-between;margin-bottom:5px}
+.fader .tr{height:10px;border-radius:5px;position:relative}
+.fader .tr:before{content:"";position:absolute;left:6px;right:6px;top:4px;height:2px;background:repeating-linear-gradient(90deg,rgba(233,230,225,.16) 0 1.5px,transparent 1.5px 3px)}
+.fader .fill{position:absolute;left:6px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--tung) 0 1.5px,transparent 1.5px 3px)}
+.fader .cap{position:absolute;top:-3px;width:8px;height:16px;border-radius:3px;background:linear-gradient(#2a2a30,#121215);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 3px #000}
+.popover{position:absolute;z-index:5;width:420px;border-radius:14px;padding:14px;background:linear-gradient(#141418,#0C0C0E);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 18px 40px rgba(0,0,0,.85)}
+.popover .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pc{border-radius:10px;padding:8px;cursor:pointer}
+.pc canvas{display:block;width:100%;height:48px;border-radius:7px;background:#050506}
+.pc .lbl{display:block;margin-top:6px;color:var(--paper)}
+.pc .s{color:var(--gray);font-size:10.5px}
+.pc:hover{background:rgba(255,255,255,.03)}
+.toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);border-radius:10px;padding:9px 14px;display:flex;gap:14px;align-items:center;color:var(--paper);background:linear-gradient(#1a1a1f,#101013);box-shadow:0 10px 30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08);opacity:0;transition:opacity .4s;z-index:6}
+.toast.on{opacity:1}
+.browser{position:absolute;inset:46px 0 0 0;background:rgba(3,3,4,.86);z-index:8;display:none}
+.browser.on{display:block}
+.bx{position:absolute;left:180px;right:180px;top:20px;height:600px;border-radius:16px;background:linear-gradient(#121216,#0A0A0C);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 30px 70px #000;display:flex;overflow:hidden}
+.bx .cats{width:170px;padding:16px 10px;border-right:1px solid #000;box-shadow:1px 0 0 rgba(255,255,255,.03)}
+.cat{padding:7px 10px;border-radius:8px;color:var(--smoke);cursor:pointer;display:flex;justify-content:space-between}
+.cat.on{color:var(--paper);background:rgba(255,255,255,.04)}
+.cat small{color:var(--gray)}
+.bx .list{flex:1;padding:12px 0;overflow:auto}
+.it{display:flex;align-items:center;gap:10px;padding:8px 16px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.025)}
+.it:hover{background:rgba(255,255,255,.025)}
+.it.on{background:rgba(255,216,183,.05)}
+.it .nm2{color:var(--paper);flex:1}
+.tag{font-size:10px;color:var(--smoke);padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.04)}
+.bx .info{width:250px;padding:18px;border-left:1px solid #000}
+.small{color:var(--gray);font-size:10.5px}
+.legend{margin-top:12px;color:var(--smoke)}
+.legend li{margin:3px 0}
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="cap"><b>界面重排样张 v3</b>：只看结构、分组和预设怎么放。房间的画法在 <b>room_v3.html</b> 里另选（这里先放方向 A）。点页签换页；点顶栏预设名打开浏览器；点区标题旁的「套用…」打开那一组的预设。</p>
+  <div class="ed" id="ed">
+    <div class="top">
+      <span class="name">名字待定<small>v0.2</small></span>
+      <button class="cast">载入样本</button>
+      <div class="preset carved">
+        <button class="ghost" title="上一个">‹</button>
+        <span class="nm" id="pname" onclick="browser(true)">Cathedral Dust<i id="pmod"></i></span>
+        <button class="ghost" title="下一个">›</button>
+        <button class="ghost" onclick="browser(true)" title="浏览">▾</button>
+      </div>
+      <button class="ghost" title="撤销" onclick="toast('撤销：套用 Vortex')">↶</button>
+      <button class="ghost" title="重做">↷</button>
+      <span class="sp"></span>
+      <span class="lbl">Key</span><span class="val">C</span><span class="val" style="margin-right:10px">Major</span>
+      <span class="lbl">Out</span><span class="val">−0.4 dB</span>
+      <span class="seg carved"><span class="on">Limiter</span><span class="on">Auto level</span></span>
+      <button class="ghost" title="设置：画质、低延迟、样本存进工程、分析缓存">⚙</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="tracks"></div>
+    <div class="body" id="body"></div>
+    <div class="popover" id="pop" style="display:none"></div>
+    <div class="toast" id="toast"></div>
+    <div class="browser" id="browser" onclick="if(event.target===this)browser(false)">
+      <div class="bx">
+        <div class="cats" id="cats"></div>
+        <div class="list" id="plist"></div>
+        <div class="info" id="pinfo"></div>
+      </div>
+    </div>
+  </div>
+  <ul class="legend">
+    <li><b style="color:#E9E6E1">页签顺序</b>：MAIN（声音从哪来、颗粒）· SPACE · FX · VOICE（怎么发声：包络、滤波、音色、随机、节拍）· MOD。</li>
+    <li><b style="color:#E9E6E1">A/B 视窗只在 MAIN</b>：B 没载入时只是一条细缝；其他页只留顶上的轨道条。</li>
+    <li><b style="color:#E9E6E1">每个概念一个家</b>：吸附全在 MAIN 的 KEY · SNAP；起音在 MAIN 的 ATTACKS（SPACE 里只管起音的位置）；随机全在 VOICE 的 RANDOM；同步全在 VOICE 的 TEMPO；画质、低延迟进 ⚙；Limiter、Auto level 上顶栏。</li>
+    <li><b style="color:#E9E6E1">预设</b>：顶栏一个（整个音色，能浏览、试听、改过会标 •）；子预设收进区标题的「套用…」，平时不占地方；套用后底部提示，可撤销。</li>
+  </ul>
+</div>
+<script>
+const temps=['#FFB474','#FFCFA0','#FFE6CF','#FFFBF4','#DCE6FF','#B9CEFF'];
+const PAGES=['MAIN','SPACE','FX','VOICE','MOD'];let page='SPACE',selChip=0;
+function knob(label,val,p,big){const s=big?62:46,r=s/2-5,n=big?34:26;let beads='';for(let i=0;i<n;i++){const a=(-225+270*i/(n-1))*Math.PI/180;const on=i/(n-1)<=p;beads+=`<circle cx="${s/2+Math.cos(a)*r}" cy="${s/2+Math.sin(a)*r}" r="${big?1.2:1}" fill="${on?(big?'#FFEBDA':'#FFD8B7'):'rgba(233,230,225,.16)'}"/>`;}
+  const ang=(-225+270*p)*Math.PI/180,ri=s/2-11;
+  return `<div class="knob" style="width:${big?84:64}px"><svg width="${s}" height="${s}"><defs><radialGradient id="kg" cx=".4" cy=".3"><stop offset="0" stop-color="#2a2a30"/><stop offset="1" stop-color="#0d0d10"/></radialGradient></defs><circle cx="${s/2}" cy="${s/2}" r="${r+3.5}" fill="#050506"/>${beads}<circle cx="${s/2}" cy="${s/2}" r="${ri}" fill="url(#kg)" stroke="rgba(255,255,255,.08)"/><line x1="${s/2+Math.cos(ang)*ri*.35}" y1="${s/2+Math.sin(ang)*ri*.35}" x2="${s/2+Math.cos(ang)*ri*.85}" y2="${s/2+Math.sin(ang)*ri*.85}" stroke="#FFEBDA" stroke-width="1.4" stroke-linecap="round"/></svg><span class="lbl">${label}</span><span class="val">${val}</span></div>`;}
+function fader(label,val,p,w){return `<div class="fader" style="width:${w||'100%'}"><div class="h"><span class="lbl">${label}</span><span class="val">${val}</span></div><div class="tr carved"><div class="fill" style="width:calc(${p*100}% - 12px)"></div><div class="cap" style="left:calc(${p*100}% - 4px)"></div></div></div>`;}
+function seg(items,on){return `<span class="seg carved">${items.map((x,i)=>`<span class="${i===on?'on':''}">${x}</span>`).join('')}</span>`;}
+function sh(name,apply){return `<div class="sh"><span class="n">${name}</span><span class="ln"></span>${apply?`<button class="apply" onclick="openApply(event,'${apply}')">套用${apply==='motion'?'运动':apply==='fx'?'效果':'房间'}…</button>`:''}</div>`;}
+function sect(name,inner,w,apply){return `<div class="sect" style="width:${w}px">${sh(name,apply)}${inner}</div>`;}
+function chips(kind){
+  const L=['Swing 40 %','Still','Orbit 45 %','Breathe 60 %','Still','Drift 60 %'];
+  const F=['Stretch · Ratchet','Disperse · Crush','Stretch · Prism · Zip','Strip · Jump','Excite','—'];
+  let h=`<div class="strip carved">`;
+  h+=`<div class="chip ${selChip===0?'on':''}" onclick="selChip=0;render()"><div class="a">◌ All layers</div><div class="b">${kind==='fx'?'10 effects on':'4 of 6 moving'}</div></div>`;
+  for(let i=0;i<6;i++)h+=`<div class="chip ${selChip===i+1?'on':''}" onclick="selChip=${i+1};render()"><div class="a"><span class="dot" style="background:${temps[i]}"></span>${i+1}<span class="sp"></span><span style="color:var(--gray);letter-spacing:2px">M S</span></div><div class="b" title="${kind==='fx'?F[i]:L[i]}">${kind==='fx'?F[i]:L[i]}</div></div>`;
+  if(kind==='fx')for(const o of [['Well','Pull 80 %'],['Fog','55 %'],['Strings','Key · 70 %'],['Glass','3 on']])h+=`<div class="chip" style="flex:.8"><div class="a"><span class="dot" style="background:#FFD8B7;opacity:.7"></span>${o[0]}</div><div class="b">${o[1]}</div></div>`;
+  else h+=`<div class="chip" style="flex:.9"><div class="a">✦ Attacks</div><div class="b">With the layers</div></div>`;
+  return h+`</div>`;}
+function win(name,info,h){return `<div class="win" style="height:${h||410}px"><div class="t"><b>${name}</b>${info}</div><div class="spec"></div></div>`;}
+function main(){return win('A','partials · 4.0 s · 6 layers · <span style="color:#FFD8B7">key: A major?</span>')+
+ `<div class="slit carved"><span class="lbl">B</span><span class="small">拖入第二个样本来混合</span><span class="sp"></span><button class="ghost">载入 B</button></div>`+
+ `<div class="sects">`+
+ sect('Playhead',`<div class="row">${knob('Position','0 %',0)}${knob('Speed','1.00×',.5)}${knob('Spray','0.15 s',.3)}</div><div style="margin-top:10px">${seg(['Retrigger','Sync','Hold'],0)}</div>`,230)+
+ sect('Shape',`<div class="row">${knob('Shape','0.30',.3,true)}</div><div class="small" style="text-align:center;width:84px">竖 ↔ 横</div>`,96)+
+ sect('Grains',`<div class="row">${knob('Density','2.0',.4)}${knob('Length','1.00×',.5)}</div>`,140)+
+ sect('Key · Snap',`<div class="row">${knob('Snap','100 %',1)}${knob('Speed','0 ms',0)}${knob('Noise','0 %',0)}</div>`,220)+
+ sect('Attacks',`<div class="row">${knob('Protect','100 %',1)}${knob('Follow','0 %',0)}</div>`,150)+
+ `</div><div style="margin-top:16px">`+sh('Layers')+`<div class="row" style="align-items:center">${seg(['Modern','Classic'],0)}<span class="lbl" style="margin-left:14px">Layers</span><span class="val">6</span><button class="ghost">Split again</button><span class="sp"></span>${temps.map((c,i)=>`<span style="display:inline-flex;gap:6px;align-items:center;margin-left:14px"><span class="dot" style="background:${c}"></span><span class="val">${i+1}</span><span class="small">M S</span></span>`).join('')}</div></div>`;}
+function voice(){return `<div class="sects" style="margin-top:14px">`+
+ sect('Envelope',`<div class="row">${knob('Attack','20 ms',.1)}${knob('Decay','0 s',0)}${knob('Sustain','100 %',1)}${knob('Release','0.50 s',.4)}${knob('Velocity','50 %',.5)}</div>`,370)+
+ sect('Filter',`<div style="margin-bottom:8px">${seg(['Off','LP','HP','BP','Notch'],0)}</div><div class="row">${knob('Cutoff','20 kHz',1)}${knob('Reso','0 %',0)}${knob('Key','0 %',0)}</div>`,240)+
+ sect('Tone',`<div class="row">${knob('Stereo','100 %',1)}${knob('Tonal/Noise','0 %',.5)}</div><div style="margin-top:10px">${seg(['Freeze on release'],-1)}</div>`,170)+
+ `</div><div class="sects" style="margin-top:28px">`+
+ sect('Random',`<div class="row">${knob('Amount','100 %',1)}${knob('Timing','100 %',1)}${knob('Pitch','0 st',0)}</div><div style="margin-top:10px">${seg(['Fixed seed'],-1)}</div><div class="small" style="margin-top:12px">每颗颗粒的随机（包络、反向、八度、声像、音量）也在这里，折叠：</div><div style="margin-top:6px">${seg(['Each grain ▸'],-1)}</div>`,370)+
+ sect('Tempo',`<div style="margin-bottom:12px">${seg(['Free','Speed sync','Density sync'],0)}</div>${fader('Beat jump','off',0,'300px')}<div class="small">所有"跟着宿主节拍"的开关都在这里（LFO 的同步在 MOD 里，作用于 LFO 本身）。</div>`,330)+
+ `</div>`;}
+function modp(){return `<div class="sects" style="margin-top:14px">`+[1,2,3,4].map(i=>sect('LFO '+i,`<div style="margin-bottom:8px">${seg(['Sine','Tri','Saw','S&H'],0)}</div><div class="row">${knob('Rate','1/4',.5)}${knob('Shape','0 %',0)}</div><div style="margin-top:8px">${seg(['Restart on note'],-1)}</div>`,250)).join('')+`</div><div class="sects" style="margin-top:24px">`+sect('Mod envelopes',`<div class="row">${['A','D','S','R','A','D','S','R'].map((x,i)=>knob(x+(i<4?' 1':' 2'),'',.3)).join('')}</div>`,560)+sect('Macros',`<div class="row">${[1,2,3,4,5,6].map(i=>knob('M'+i,'0 %',0)).join('')}</div>`,560)+`</div><div style="margin-top:20px">${sh('Routes')}<div class="small">+ 添加连线（来源 → 目标 → 量），在这页的整页高度里列出，不再被视窗挤。</div></div>`;}
+function room(){return `<div class="room"><span class="t">Room</span><canvas id="rc" width="1168" height="330"></canvas></div>`;}
+function space(){const lay=selChip>0;return room()+chips('space')+`<div class="sects">`+
+ (lay? sect('Place',fader('Pan','R 30 %',.65)+fader('Distance','30 %',.3)+fader('Spread','26 %',.26),300)
+     : sect('The room · every layer',fader('Width','100 %',1)+fader('Depth','0 %',0)+fader('Spread','100 %',1),300))+
+ sect('Motion',(lay?`<div style="margin-bottom:10px">${seg(['None','Orbit','Swing','Drift','Breathe','Bloom','Recede','Approach','Swarm','Spectral'],1)}</div>${fader('Amount','45 %',.45,'560px')}<div class="row" style="gap:24px"><div><div class="lbl" style="margin-bottom:5px">Flow</div>${seg(['None','Fall','Rise'],0)}</div><div><div class="lbl" style="margin-bottom:5px">Clock</div>${seg(['Per note','Free'],1)}</div><div><div class="lbl" style="margin-bottom:5px">Doppler</div>${seg(['Off','On'],0)}</div></div>`
+   :`<div class="row" style="gap:24px">${fader('Amount · every layer','100 %',1,'268px')}${fader('Stagger','30 %',.3,'268px')}</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:4px">${['Swing','Still','Orbit','Breathe','Still','Drift'].map((m,i)=>`<div class="carved" style="padding:8px;border-radius:10px;cursor:pointer" onclick="selChip=${i+1};render()"><canvas class="mini" data-m="${m}" data-i="${i}" width="76" height="40" style="width:100%;height:40px;display:block"></canvas><div style="display:flex;gap:6px;align-items:center;margin-top:6px"><span class="dot" style="background:${temps[i]}"></span><span class="lbl" style="color:var(--paper)">${i+1}</span><span class="small">${m}</span></div></div>`).join('')}</div><div class="small" style="margin-top:10px">点一层进它的细节；「套用运动…」一次给所有层。</div>`),600,'motion')+
+ sect(lay?'Layer':'Solo · mute',lay?`<div class="row" style="flex-direction:column;gap:8px"><button class="cast">Solo</button><button class="cast">Mute</button><button class="ghost" style="text-align:left">复制到所有层</button></div>`:`<div class="small">房间里 Alt-点一束光就独奏它；层条上的 M S 一样。</div><div style="margin-top:10px"><button class="ghost">Clear solo</button> <button class="ghost">Clear mute</button></div>`,190)+`</div>`;}
+function fx(){const rowsE=['Stretch','Strip','Excite','Disperse','Prism'],rowsG=['Ratchet','Crush','Zip','Jump'];
+ const mat=(rows)=>rows.map((r,ri)=>`<div style="display:flex;align-items:center;gap:10px;height:26px"><span class="lbl" style="width:74px">${r}</span><div style="width:150px">${fader('','',.7,'150px').replace('margin:2px 0 12px','margin:0')}</div>${[0,1,2,3,4,5].map(k=>`<span style="width:22px;text-align:center"><span class="dot" style="display:inline-block;background:${(ri+k)%3===0?temps[k]:'rgba(233,230,225,.12)'};box-shadow:${(ri+k)%3===0?'0 0 6px '+temps[k]:'none'}"></span></span>`).join('')}</div>`).join('');
+ return room()+chips('fx')+`<div class="sects">`+
+ sect('Effects · on each layer',`<div style="display:flex;gap:10px;margin:0 0 6px 84px">${[1,2,3,4,5,6].map(k=>`<span class="small" style="width:22px;text-align:center;margin-left:${k===1?150:0}px">${k}</span>`).join('')}</div>${mat(rowsE)}<div style="height:10px"></div>${mat(rowsG)}<div style="margin-top:8px">${seg(['Attacks too'],-1)}</div>`,560,'fx')+
+ sect('The room · objects',`<div class="row">${knob('Well','80 %',.8)}${knob('Fog','55 %',.55)}${knob('Strings','70 %',.7)}${knob('Glass','80 %',.8)}</div><div class="small" style="margin-top:12px">点物件（上面的条或房间里）进它的细节。</div>`,300,'room')+`</div>`;}
+function render(){
+  document.getElementById('tabs').innerHTML=PAGES.map(p=>`<span class="tab ${p===page?'on':''}" onclick="page='${p}';selChip=0;render()">${p}</span>`).join('');
+  document.getElementById('body').innerHTML=({MAIN:main,VOICE:voice,SPACE:space,FX:fx,MOD:modp})[page]();
+  closePop();startRoom();
+}
+const APPLY={motion:[['Still','都停'],['Pendulum','钟摆'],['Vortex','漩涡'],['Tide','潮汐'],['Flock','群飞'],['Spectrum','频谱排开'],['Wind','风'],['Bloom','绽开'],['Fade','远去'],['Rewind','倒回']],
+ fx:[['Clear','全关'],['Bell','拉伸 · 激励'],['Glass','骨架 · 激励'],['Ghost','残影 · 色散'],['Metal','自由拉伸'],['Harp','向上扫弦'],['Cascade','坠落 · 五度'],['Choir','一圈和弦']],
+ room:[['Empty','空房间'],['Mist','雾'],['Chapel','教堂'],['Harp room','竖琴'],['Stained glass','彩色玻璃'],['Black hole','黑洞'],['Glitch room','故障'],['Falling','调内坠落']]};
+function openApply(e,kind){const p=document.getElementById('pop'),r=e.target.getBoundingClientRect(),ed=document.getElementById('ed').getBoundingClientRect();
+  p.innerHTML=`<div class="sh" style="margin-bottom:10px"><span class="n">套用${kind==='motion'?'运动 · 所有层':kind==='fx'?'效果 · '+(selChip?'第 '+selChip+' 层':'所有层'):'房间'}</span><span class="ln"></span><button class="ghost" onclick="closePop()">✕</button></div><div class="grid">${APPLY[kind].map(([n,s])=>`<div class="pc carved" onclick="applied('${n}')"><canvas data-k="${kind}" data-n="${n}" width="120" height="48"></canvas><span class="lbl">${n}</span><span class="s">${s}</span></div>`).join('')}</div><div class="small" style="margin-top:10px">悬停试听（只是预听，不改参数）；点一下套用，可撤销。</div>`;
+  p.querySelectorAll('canvas').forEach((cv,j)=>{const q=cv.getContext('2d'),w=cv.width,h=cv.height;q.globalCompositeOperation='lighter';const dot=(x,y,r,a,c)=>{const g=q.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);q.fillStyle=g;q.beginPath();q.arc(x,y,r,0,7);q.fill();};const warm='255,216,183',cool='203,220,255';if(kind==='motion'){for(let k=0;k<6;k++){const a=j*0.7+k*1.05,x=w/2+Math.cos(a)*(14+j*2)*(j%2?1:.6),y=h/2+Math.sin(a*.7)*(8+j);dot(x,y,7,.55,k<3?warm:cool);}}else if(kind==='fx'){for(let k=0;k<9;k++){const x=10+k*12,hh=(j*13+k*7)%30+6;q.fillStyle=`rgba(${k%2?warm:cool},.55)`;q.fillRect(x,h-6-hh,1.2,hh);}}else{q.strokeStyle=`rgba(${warm},.35)`;if(j%3===0){for(let r=6;r<22;r+=5){q.beginPath();q.ellipse(w/2,h/2,r,r*.4,0,0,7);q.stroke();}}else{for(let k=0;k<1+j%3;k++)q.strokeRect(20+k*28,10,22,28);}dot(w/2,h/2,10,.3,warm);}});
+  p.style.display='block';p.style.left=Math.min(ed.width-440,r.left-ed.left-300)+'px';p.style.top=(r.bottom-ed.top+6)+'px';e.stopPropagation();}
+function closePop(){document.getElementById('pop').style.display='none';}
+function applied(n){closePop();toast('已套用 '+n);document.getElementById('pmod').textContent='•';}
+function toast(s){const t=document.getElementById('toast');t.innerHTML=`<span>${s}</span><button class="apply" onclick="toast('已撤销')">撤销</button>`;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
+document.addEventListener('click',e=>{const p=document.getElementById('pop');if(p.style.display==='block'&&!p.contains(e.target))closePop();});
+const PRESETS=[['Cathedral Dust','Pad','出厂'],['Glass Rain','Texture','出厂'],['Slow Orbit Choir','Pad','出厂'],['Key-locked Strum','Rhythmic','出厂'],['Black Hole Bloom','Glitch','出厂'],['Tide of Partials','Texture','出厂'],['Frozen Spectrum','Drone','出厂'],['Pendulum Bells','Rhythmic','出厂'],['Fog Harp','Pad','出厂'],['my piano dust','Texture','我的'],['test 3','—','我的']];
+let pcat='全部',psel=0;
+function browser(on){document.getElementById('browser').classList.toggle('on',on);if(on)drawBrowser();}
+function drawBrowser(){const cats=['全部','出厂','我的','收藏','—','Pad','Texture','Drone','Rhythmic','Glitch'];
+  document.getElementById('cats').innerHTML=cats.map(c=>c==='—'?'<div style="height:10px"></div>':`<div class="cat ${c===pcat?'on':''}" onclick="pcat='${c}';drawBrowser()">${c}<small>${PRESETS.filter(p=>c==='全部'||p[1]===c||p[2]===c).length||''}</small></div>`).join('');
+  const L=PRESETS.map((p,i)=>[p,i]).filter(([p])=>pcat==='全部'||p[1]===pcat||p[2]===pcat);
+  document.getElementById('plist').innerHTML=`<div style="padding:0 16px 10px"><div class="carved" style="height:30px;display:flex;align-items:center;padding:0 10px;color:var(--gray)">搜索预设…</div></div>`+L.map(([p,i])=>`<div class="it ${i===psel?'on':''}" onclick="psel=${i};drawBrowser()"><span class="nm2">${p[0]}</span><span class="tag">${p[1]}</span><span class="small">${p[2]}</span><span style="color:${i===0?'#FFD8B7':'#4A4845'}">★</span></div>`).join('');
+  const p=PRESETS[psel];
+  document.getElementById('pinfo').innerHTML=`<div class="lbl" style="color:var(--paper);font-size:12px">${p[0]}</div><div class="small" style="margin:4px 0 14px">${p[1]} · ${p[2]}</div><div class="small" style="line-height:1.7">一段合唱样本拆成 6 层，慢慢环绕；起音单独放在左前方；雾和弦让尾巴变长。<br><br>样本：随预设附带（可只载入设置，保留你现在的样本）。</div><div style="margin-top:18px;display:flex;gap:8px"><button class="cast">载入</button><button class="ghost">按住试听</button></div><div style="position:absolute;bottom:34px;display:flex;gap:8px"><button class="ghost">存为新预设</button><button class="ghost">连同样本</button></div>`;}
+let raf=0;
+function startRoom(){cancelAnimationFrame(raf);const cv=document.getElementById('rc');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const L=[[-.62,.25,.3,'swing'],[-.22,.5,.22,'still'],[.3,.32,.28,'orbit'],[-.48,.7,.22,'breathe'],[.55,.62,.24,'still'],[.12,.85,.3,'drift']];
+  const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),css=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`,mw=(c,k)=>c.map(v=>Math.round(v+(255-v)*k));
+  const fx=page==='FX';
+  function f(now){const t=now/1000;g.globalCompositeOperation='source-over';g.filter='none';g.fillStyle='#040405';g.fillRect(0,0,W,H);
+    const HOR=120;const fl=g.createLinearGradient(0,HOR,0,H);fl.addColorStop(0,'rgba(255,240,225,0)');fl.addColorStop(1,'rgba(255,240,225,.03)');g.fillStyle=fl;g.fillRect(0,HOR,W,H);
+    g.globalCompositeOperation='lighter';
+    L.forEach(([px,d,s,m],i)=>{let x=px,dd=d,ss=s;if(m==='swing')x+=Math.sin(t*1.96)*.22;if(m==='orbit'){x+=Math.cos(t*2.17)*.22;dd+=Math.sin(t*2.17)*.15;}if(m==='breathe')ss*=1+Math.sin(t*1.57)*.36;if(m==='drift')x+=Math.sin(t*.37)*.25;
+      const p=1/(1+dd*1.35),X=W/2+x*W*.46*p,Y=HOR+(H-16-HOR)*p,rx=(18+ss*160)*p,ry=rx*.26,c=rgb(temps[i]),cw=mw(c,.35);
+      const sel=selChip===0||selChip===i+1?1:.35,a=(fx?.45:1)*sel*(.7+.3*Math.sin(t*3+i));
+      const b=new Path2D();b.moveTo(X-3,-30);b.lineTo(X+3,-30);b.lineTo(X+rx,Y);b.ellipse(X,Y,rx,ry,0,0,Math.PI);b.closePath();
+      g.filter='blur(22px)';let gr=g.createLinearGradient(X-rx,0,X+rx,0);gr.addColorStop(0,css(c,0));gr.addColorStop(.5,css(c,.07*a));gr.addColorStop(1,css(c,0));g.fillStyle=gr;g.fill(b);
+      g.filter='blur(2px)';gr=g.createLinearGradient(X-rx,0,X+rx,0);gr.addColorStop(0,css(cw,0));gr.addColorStop(.07,css(cw,.16*a));gr.addColorStop(.22,css(cw,.04*a));gr.addColorStop(.78,css(cw,.04*a));gr.addColorStop(.93,css(cw,.16*a));gr.addColorStop(1,css(cw,0));g.fillStyle=gr;g.fill(b);
+      g.filter='blur(6px)';const pool=g.createRadialGradient(X,Y,1,X,Y,rx*1.2);pool.addColorStop(0,css(cw,.5*a));pool.addColorStop(1,css(c,0));g.fillStyle=pool;g.save();g.translate(X,Y);g.scale(1,ry/rx);g.beginPath();g.arc(0,0,rx*1.2,0,7);g.restore();g.fill();});
+    g.filter='none';g.globalCompositeOperation='source-over';
+    if(fx){g.strokeStyle='rgba(255,216,183,.22)';g.lineWidth=1;for(const [x,w] of [[.42,.1],[.55,.1],[.66,.08]]){g.strokeRect(W*x,150,W*w,90);}g.fillStyle='rgba(255,216,183,.35)';g.beginPath();g.arc(W*.7,265,3,0,7);g.fill();g.strokeStyle='rgba(255,216,183,.18)';for(let r=8;r<40;r+=8){g.beginPath();g.ellipse(W*.7,265,r,r*.3,0,0,7);g.stroke();}}
+    document.querySelectorAll('canvas.mini').forEach(m=>{const q=m.getContext('2d'),w=m.width,h=m.height,i=+m.dataset.i,c=rgb(temps[i]),k=m.dataset.m;q.clearRect(0,0,w,h);let x=w/2,y=h/2,r=3;if(k==='Swing')x+=Math.sin(t*1.96)*w*.3;if(k==='Orbit'){x+=Math.cos(t*2.17)*w*.28;y+=Math.sin(t*2.17)*h*.22;}if(k==='Breathe')r=3+Math.sin(t*1.57)*2.2;if(k==='Drift'){x+=Math.sin(t*.37)*w*.3;y+=Math.sin(t*.53)*h*.15;}const gg=q.createRadialGradient(x,y,0,x,y,r*4);gg.addColorStop(0,css(mw(c,.4),.9));gg.addColorStop(1,css(c,0));q.fillStyle=gg;q.beginPath();q.arc(x,y,r*4,0,7);q.fill();});
+    raf=requestAnimationFrame(f);}
+  raf=requestAnimationFrame(f);}
+render();
+</script>
+</body>
+</html>

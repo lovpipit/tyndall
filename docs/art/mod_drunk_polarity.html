@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Tyndall · 随机 LFO 的 Random each、Drunk + 直接拖出调制范围（样张第四版，2026-11-28）</title>
+<style>
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../plugin/resources/fonts/Inter-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#19191b;color:#b9b5ae;font:13px/1.5 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.page{width:1240px;margin:18px auto 60px}
+h1{font-size:17px;font-weight:600;color:#eeebe6;margin:0 0 6px}
+h2{font-size:14px;font-weight:600;color:#eeebe6;margin:26px 0 8px}
+.cap{margin:0 0 12px;max-width:1150px}
+.cap b,.notes b{color:#eeebe6;font-weight:600}
+.ctl{display:flex;gap:18px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.ctl .g{display:inline-flex;align-items:center;gap:6px}
+.ctl button{font:13px Inter,"Microsoft YaHei",system-ui;color:#b9b5ae;background:#26262a;border:1px solid #38383d;border-radius:7px;padding:5px 11px;cursor:pointer}
+.ctl button.on{color:#19191b;background:#eeebe6;border-color:#eeebe6}
+ul.notes{margin:14px 0 0;padding-left:20px;max-width:1150px}ul.notes li{margin:5px 0}
+
+.ed{position:relative;width:1200px;overflow:hidden;background:var(--bg);color:var(--label);font-size:13px;user-select:none;border:1px solid #333338;border-radius:8px;padding:14px 24px 18px}
+.ed[data-theme=dark]{--bg:#070708;--text:#E9E6E1;--label:#A9A59E;--off:#6E6A64;--acc:#FFD8B7;--ptr:#FFEBDA;
+  --c1:#050506;--c2:#08080A;--cin:#000;--cedge:rgba(0,0,0,.6);--lip:rgba(255,255,255,.05);
+  --k1:#202025;--k2:#151518;--k3:#0E0E10;--hi:rgba(255,255,255,.13);--sh:rgba(0,0,0,.6);
+  --kn1:#2a2a30;--kn2:#0d0d10;--kedge:rgba(255,255,255,.08);--well:#050506;--bead:rgba(233,230,225,.18);--ln1:rgba(0,0,0,.85);
+  --menu:#141417;--menuEdge:rgba(255,255,255,.08)}
+.ed[data-theme=light]{--bg:#E6E3DD;--text:#1D1B19;--label:#514C46;--off:#8E8982;--acc:#1D1B19;--ptr:#1D1B19;
+  --c1:#CCC8C1;--c2:#D5D2CB;--cin:rgba(60,50,40,.38);--cedge:rgba(60,50,40,.10);--lip:rgba(255,255,255,.85);
+  --k1:#FCFBF9;--k2:#F1EEE9;--k3:#E3DFD8;--hi:#fff;--sh:rgba(70,60,50,.24);
+  --kn1:#FFFFFF;--kn2:#D9D5CE;--kedge:rgba(60,50,40,.16);--well:#CFCBC4;--bead:rgba(40,35,30,.24);--ln1:rgba(60,50,40,.20);
+  --menu:#F4F2EE;--menuEdge:rgba(60,50,40,.18)}
+.carved{background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 2px var(--cin),inset 0 0 0 1px var(--cedge),inset 0 -1px 0 var(--lip)}
+.lbl{color:var(--label);font-size:13px;white-space:nowrap}
+.val{color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.capsS{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.sh{display:flex;align-items:center;gap:10px;height:24px}
+.sh .n{color:var(--text)}
+.sh .ln{flex:1;height:2px;min-width:14px;border-top:1px solid var(--ln1);border-bottom:1px solid var(--lip)}
+.tt{color:var(--off);position:relative;padding-bottom:3px;white-space:nowrap}
+.tt.on{color:var(--text)}
+.tt.on:after{content:"";position:absolute;left:-4px;right:-4px;bottom:0;height:1.5px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.tt.dim{opacity:.45}
+.tt.hl{outline:1.5px dashed #ffb26b;outline-offset:3px;border-radius:3px}
+.ed[data-theme=light] .tt.hl,.ed[data-theme=light] .hl{outline-color:#b8621b}
+.hl{outline:1.5px dashed #ffb26b;outline-offset:3px;border-radius:6px}
+.seg{display:inline-flex;padding:2px;gap:2px;border-radius:9px;vertical-align:middle}
+.seg span{font-size:12px;padding:1px 8px;border-radius:7px;color:var(--label);white-space:nowrap;cursor:pointer}
+.seg span.on{color:var(--text);background:linear-gradient(var(--k1),var(--k2) 60%,var(--k3));box-shadow:inset 0 1px 0 var(--hi),0 1px 4px var(--sh)}
+.knob{text-align:center;flex:none}
+.knob svg{display:block;margin:0 auto 3px;overflow:visible}
+.knob .lbl,.knob .val{display:block;line-height:16px}
+.lfos{display:flex;gap:30px;margin-top:8px}
+.lfo{width:160px}
+.lfo .hd{display:flex;align-items:center;gap:10px;height:24px}
+.lfo .hd b{color:var(--text);font-weight:600;font-size:12.5px}
+.lfo .dd{flex:1;border-bottom:1px solid var(--ln1);color:var(--text);padding:0 2px 1px}
+.lfo .bd{display:flex;gap:14px;margin-top:8px}
+.lfo .ts{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.rows{margin-top:6px}
+.r{display:grid;grid-template-columns:22px 92px 16px 168px 1fr 110px 20px;align-items:center;height:28px}
+.lamp{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--acc) 55%);box-shadow:0 0 7px var(--acc)}
+.ed[data-theme=light] .lamp{background:radial-gradient(circle at 38% 32%,#9a958f,var(--acc) 58%);box-shadow:0 0 0 1px rgba(60,50,40,.14)}
+.r .src{color:var(--text)}
+.r .ar{color:var(--off)}
+.r .tg{color:var(--label)}
+.r .pc{color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.r .x{color:var(--off);text-align:right}
+.bar{position:relative;height:28px;margin:0 22px 0 6px}
+.bar .tr{position:absolute;left:0;right:0;top:13px;height:2px;background-image:radial-gradient(circle,var(--bead) 0.8px,transparent 1.2px);background-size:4px 2px}
+.bar .lit{position:absolute;top:13px;height:2px;background-image:radial-gradient(circle,var(--acc) 0.9px,transparent 1.3px);background-size:4px 2px;opacity:.85}
+.bar .ze{position:absolute;left:50%;top:9px;width:1px;height:10px;background:var(--off);opacity:.5}
+.bar .dot{position:absolute;top:10px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ptr);box-shadow:0 0 8px var(--acc)}
+.ed[data-theme=light] .bar .dot{box-shadow:none}
+.bar .grab{position:absolute;top:6px;height:16px;cursor:grab}
+.bar .hd2{position:absolute;top:8px;width:6px;height:12px;margin-left:-3px;border-radius:3px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--acc);cursor:ew-resize}
+.bar .dot{pointer-events:none}
+.below{display:flex;gap:34px;margin-top:8px;align-items:flex-start}
+.menu{background:var(--menu);border:1px solid var(--menuEdge);border-radius:10px;padding:6px 0;width:250px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.ed[data-theme=light] .menu{box-shadow:0 8px 20px rgba(70,60,50,.25)}
+.menu div{padding:4px 14px;color:var(--text);white-space:nowrap}
+.menu div.t{color:var(--off);font-size:12px;padding-bottom:6px}
+.menu div.s{border-top:1px solid var(--menuEdge);margin:4px 0;padding:0}
+.menu div .ck{display:inline-block;width:16px;color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>随机 LFO 的 Random each、Drunk ＋ 直接拖出调制范围（样张第四版，2026-11-28）</h1>
+<p class="cap">MOD 页的 LFOS 和 MODULATION 两块，加上 MAIN 上被调着的三个旋钮（窗口其余部分不变，没画）。<b>都可以直接用鼠标拖</b>：旋钮外圈亮的一段的两头、清单里亮的一段的两头；拖亮段中间是整体挪；双击回到默认。三条连接来自 <b>LFO 1</b>：换它的形状（Random steps / Smooth random / Random each）、开关 <b>Drunk</b>，看三个亮点怎么走。虚线框是新的东西。</p>
+<div class="ctl">
+  <span class="g">配色 <button data-k="theme" data-v="dark">暗</button><button data-k="theme" data-v="light">亮</button></span>
+  <span class="g">LFO 1 形状 <button data-k="shape" data-v="0">Random steps</button><button data-k="shape" data-v="1">Smooth random</button><button data-k="shape" data-v="2">Random each</button></span>
+  <span class="g">Drunk <button data-k="drunk" data-v="0">关</button><button data-k="drunk" data-v="1">开</button></span>
+  <span class="g">虚线框 <button data-k="marks" data-v="1">显示</button><button data-k="marks" data-v="0">隐藏</button></span>
+  <span class="g"><button data-k="reset" data-v="1">全部回到默认</button></span>
+</div>
+<div class="ed" id="ed" data-theme="dark"></div>
+<ul class="notes">
+<li><b>拖两头</b>：旋钮外圈亮的一段（它会被带到的范围）两头各有一个小把手，拖哪头改哪头，另一头不动。清单里每行的亮段一样。拖到旋钮自己的位置附近会吸住——这就是单边；两头拉得一样远就是双边；也可以一边远一边近。两头拉过头交换了，就是反着走。</li>
+<li><b>拖中间</b>：整段一起挪，宽度不变。<b>双击</b>：回到这个源的默认（LFO 以旋钮为中心上下对称，包络、宏、力度等从旋钮往上）。没有要另外点的开关或菜单。</li>
+<li>指派时旁边冒出来的小旋钮照旧：上下拖是把整段按比例放大缩小（两头一起）。</li>
+<li>一个控件被<b>几条</b>连接同时调着时，圈上画的是加起来的范围，把手不出现（分不清拖的是哪条）：在清单里拖那一行，或点那个源的 + 进入指派再拖。</li>
+<li>源走到哪、落在范围的哪里：源最低时在亮段的一头，最高时在另一头。LFO 的最低 / 最高是 −1 / +1；包络、宏、力度这些是 0 / 1。所以包络的亮段如果拉到旋钮两边，它为 0 时会往下拉——和 Serum、Vital 的双边一样，只是这里是拖出来的。旧工程打开时范围和现在一样，听起来不变。</li>
+<li>清单里的亮段改成按真实范围画（现在 LFO 那条只画一边，所以看起来像单边）；右边的数字写两头（例如 −20 … +20 %）。条上的亮点是这条连接此刻的位置。</li>
+<li><b>Random each</b>（形状下拉里新的一项，排在 Smooth random 后面）：连到这个 LFO 的每个控件各有一条自己的随机序列，每一步在整个范围里随便落、一步一跳（像 Random steps，只是各跳各的）。换步的时刻都跟这个 LFO 的 Rate / Sync；Retrigger 时每个音每条从一个新的随机位置起。Random steps、Smooth random 不变：大家读同一条，一起动。</li>
+<li><b>Drunk</b>（Sync、Retrigger 下面的开关，只在三个随机形状下能点，别的形状下变灰）：只管走法——每一步只在上一步附近走（最多约全程三分之一），碰到两头弹回，不是满范围乱跳。分不分开由形状决定：Random steps + Drunk 是大家一起一步步游走；Smooth random + Drunk 是一起平滑地游走；Random each + Drunk 是各自一步步游走。</li>
+<li>连到一个<b>宏</b>：宏只有一条路，它带着的控件跟着宏一起动。新的 LFO 和旧工程：形状不变、Drunk 关。</li>
+</ul>
+</div>
+<script>
+const $=s=>document.querySelector(s), ed=$('#ed');
+const S={theme:'dark',shape:0,drunk:0,marks:1};
+if(location.hash.includes('each'))S.shape=2;
+if(location.hash.includes('light'))S.theme='light';
+if(location.hash.includes('drunk'))S.drunk=1;
+// lo / hi: where the target goes (as a share of its whole travel, from the knob) when the source is at its lowest / highest
+const routes=[
+ {src:'LFO 1',tgt:'Position',bip:1,base:0.30,def:[-0.20,0.20]},
+ {src:'LFO 1',tgt:'Spray',bip:1,base:0.35,def:[-0.30,0.30]},
+ {src:'LFO 1',tgt:'Snap',bip:1,base:0.62,def:[0.25,-0.25]},
+ {src:'Env 1',tgt:'Macro 5',bip:0,base:0.2,def:[0,0.60]},
+ {src:'Mod wheel',tgt:'M3 · Shimmer',bip:0,base:0.3,def:[0,0.40]},
+ {src:'LFO 2',tgt:'All layers prism',bip:1,base:0.3,def:[-0.50,0.50]}];
+if(location.hash.includes('shaped')){routes[0].lo=0;routes[0].hi=0.32;routes[1].lo=-0.08;routes[1].hi=0.3;routes[3].lo=-0.2;routes[3].hi=0.45;}
+routes.forEach(r=>{if(r.lo===undefined){r.lo=r.def[0];r.hi=r.def[1];}});
+let shared=0,sharedTo=0,own=[0,0,0],ownTo=[0,0,0],tick=0,env=0,sine=0;
+const walk=v=>{v+=(Math.random()*2-1)*0.66;return v>1?2-v:v<-1?-2-v:v;};
+function step(){if(++tick%40===0){sharedTo=S.drunk?walk(sharedTo):Math.random()*2-1;for(let i=0;i<3;i++)ownTo[i]=S.drunk?walk(ownTo[i]):Math.random()*2-1;}
+ const k=S.shape===1?.07:.6;shared+=(sharedTo-shared)*k;for(let i=0;i<3;i++)own[i]+=(ownTo[i]-own[i])*k;env=0.5+0.5*Math.sin(tick/55);sine=Math.sin(tick/30);}
+function srcU(i){const v=i<3?(S.shape===2?own[i]:shared):i===3?env:i===4?0.8:sine;return routes[i].bip?(v+1)/2:v;}
+function at(i){const r=routes[i];return r.lo+(r.hi-r.lo)*srcU(i);}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const H=()=>S.marks?' hl':'';
+const A=t=>(-225+270*clamp(t,0,1))*Math.PI/180;
+function knob(label,val,p,lo,hi,dot,o={}){const s=o.big?74:50,c=s/2,r=o.big?30:20,n=o.big?40:28;let b='';
+ const a=Math.min(lo,hi),z=Math.max(lo,hi);
+ for(let i=0;i<n;i++){const t=i/(n-1),ang=A(t),inR=o.range&&t>=a-1e-6&&t<=z+1e-6;
+  b+=`<circle cx="${(c+Math.cos(ang)*r).toFixed(1)}" cy="${(c+Math.sin(ang)*r).toFixed(1)}" r="${inR?1.8:1.0}" style="fill:${inR?'var(--acc)':'var(--bead)'}"/>`;}
+ const ang=A(p),ri=o.big?19:14;let ex='';
+ if(o.range){
+  const a0=A(a),a1=A(z),big=(a1-a0)>Math.PI?1:0;
+  ex+=`<path d="M${c+Math.cos(a0)*r} ${c+Math.sin(a0)*r} A${r} ${r} 0 ${big} 1 ${c+Math.cos(a1)*r} ${c+Math.sin(a1)*r}" style="fill:none;stroke:transparent;stroke-width:11;cursor:grab" data-h="${o.i}:mid:knob"/>`;
+  const da=A(dot);ex+=`<circle cx="${(c+Math.cos(da)*r).toFixed(1)}" cy="${(c+Math.sin(da)*r).toFixed(1)}" r="3.2" style="fill:var(--ptr);pointer-events:none"/>`;
+  [['lo',lo],['hi',hi]].forEach(([e,t])=>{const q=A(t);ex+=`<circle cx="${(c+Math.cos(q)*(r+0.5)).toFixed(1)}" cy="${(c+Math.sin(q)*(r+0.5)).toFixed(1)}" r="4.6" style="fill:var(--bg);stroke:var(--acc);stroke-width:1.6;cursor:grab" data-h="${o.i}:${e}:knob"/>`;});
+ }
+ return `<div class="knob${o.hl?' hl':''}" style="width:${o.big?96:74}px"><svg width="${s}" height="${s}" data-knob="${o.i}"><circle cx="${c}" cy="${c}" r="${r+3.5}" style="fill:var(--well)"/>${b}`+
+  `<circle cx="${c}" cy="${c+1.5}" r="${ri}" style="fill:var(--sh)"/><circle cx="${c}" cy="${c}" r="${ri}" style="fill:url(#kg);stroke:var(--kedge)"/>`+
+  `<line x1="${c+Math.cos(ang)*ri*.35}" y1="${c+Math.sin(ang)*ri*.35}" x2="${c+Math.cos(ang)*ri*.85}" y2="${c+Math.sin(ang)*ri*.85}" style="stroke:var(--ptr);stroke-width:1.6;stroke-linecap:round"/>${ex}</svg>`+
+  `<span class="lbl">${label}</span><span class="val">${val}</span></div>`;}
+function lfoBlock(n,shape,random,drunk){
+ return `<div class="lfo"><div class="hd"><b>LFO ${n}</b><span class="dd">${shape}</span></div><div class="bd">${knob('Rate','1.000 Hz',0.45,0,0,0)}`+
+  `<div class="ts"><span class="tt">Sync</span><span class="tt on">Retrigger</span><span class="tt${drunk?' on':''}${random?'':' dim'}${H()}" ${n===1?`data-k="drunk" data-v="${S.drunk?0:1}"`:''} style="cursor:pointer">Drunk</span></div></div></div>`;}
+const pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(0);
+function bar(i){const r=routes[i],x=u=>(50+u*50).toFixed(2),a=Math.min(r.lo,r.hi),z=Math.max(r.lo,r.hi);
+ return `<div class="bar" data-bar="${i}"><div class="tr"></div><div class="ze"></div><div class="lit" style="left:${x(a)}%;width:${((z-a)*50).toFixed(2)}%"></div>`+
+  `<div class="grab" style="left:${x(a)}%;width:${((z-a)*50).toFixed(2)}%" data-h="${i}:mid:bar"></div>`+
+  `<div class="dot" style="left:${x(at(i))}%"></div>`+
+  `<div class="hd2" style="left:${x(r.lo)}%" data-h="${i}:lo:bar"></div><div class="hd2" style="left:${x(r.hi)}%" data-h="${i}:hi:bar"></div></div>`;}
+function draw(){
+ ed.dataset.theme=S.theme;
+ const lfos=`<div class="sh"><span class="n capsS">LFOs</span><span class="ln"></span></div><div class="lfos">`+
+  lfoBlock(1,['Random steps','Smooth random','Random each'][S.shape],true,S.drunk)+lfoBlock(2,'Sine',false,0)+lfoBlock(3,'Smooth random',true,0)+lfoBlock(4,'Sine',false,0)+`</div>`;
+ let rows=`<div class="sh" style="margin-top:14px"><span class="n capsS">Modulation</span><span class="tt on" style="margin-left:14px">Routes</span><span class="val" style="color:var(--label);margin-left:8px">6 / 16</span><span class="ln"></span></div><div class="rows${H()}">`;
+ routes.forEach((r,i)=>{
+  rows+=`<div class="r"><span class="lamp"></span><span class="src">${r.src}</span><span class="ar">→</span><span class="tg">${r.tgt}</span>`+
+   bar(i)+`<span class="pc">${pct(r.lo)} … ${pct(r.hi)} %</span><span class="x">×</span></div>`;});
+ rows+='</div>';
+ const kn=[0,1,2].map(i=>{const r=routes[i],b=r.base;return knob(r.tgt,(b*100).toFixed(1)+' %',b,b+r.lo,b+r.hi,b+at(i),{big:1,range:1,i:i,hl:S.marks});}).join('');
+ const below=`<div class="below"><div><div class="sh" style="width:420px"><span class="n capsS">On Main</span><span class="ln"></span></div><div style="display:flex;gap:22px;margin-top:10px">${kn}</div>`+
+  `<div class="lbl" style="margin-top:8px;color:var(--off)">拖圈上的两个把手改两头；拖亮段中间整体挪；双击回默认</div></div></div>`;
+ const defs='<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="kg" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="'+(S.theme==='dark'?'#2a2a30':'#FFFFFF')+'"/><stop offset="1" stop-color="'+(S.theme==='dark'?'#0d0d10':'#D9D5CE')+'"/></radialGradient></defs></svg>';
+ ed.innerHTML=defs+lfos+rows+below;
+ document.querySelectorAll('.ctl button').forEach(b=>b.classList.toggle('on',b.dataset.k!=='reset'&&String(S[b.dataset.k])===b.dataset.v));}
+// dragging: what is held, and where its knob or bar was when it was taken
+let drag=null;
+function valueAt(e){const d=drag;if(d.kind==='bar')return ((e.clientX-d.rect.left)/d.rect.width)*2-1;
+ const cx=d.rect.left+d.rect.width/2,cy=d.rect.top+d.rect.height/2;let th=Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;
+ let t=((th-135)%360+360)%360/270;if(t>1)t=t>1.1667?0:1;return t-routes[d.i].base;}
+document.addEventListener('mousedown',e=>{
+ const h=e.target.closest('[data-h]');
+ if(h){const [i,end,kind]=h.dataset.h.split(':');const el=kind==='bar'?h.closest('[data-bar]'):h.closest('svg');
+  drag={i:+i,end,kind,rect:el.getBoundingClientRect()};drag.start=valueAt(e);drag.lo=routes[+i].lo;drag.hi=routes[+i].hi;e.preventDefault();return;}
+ const t=e.target.closest('[data-k]');if(!t||!t.dataset.k)return;const v=t.dataset.v;
+ if(t.dataset.k==='reset'){routes.forEach(r=>{r.lo=r.def[0];r.hi=r.def[1];});return;}
+ S[t.dataset.k]=t.dataset.k==='theme'?v:+v;draw();});
+document.addEventListener('mousemove',e=>{if(!drag)return;const r=routes[drag.i],v=valueAt(e),lim=t=>clamp(t,-1-r.base+1,1);
+ if(drag.end==='mid'){const d=v-drag.start;r.lo=clamp(drag.lo+d,-1,1);r.hi=clamp(drag.hi+d,-1,1);}
+ else{let w=clamp(v,-1,1);if(Math.abs(w)<0.025)w=0;r[drag.end]=w;}});
+document.addEventListener('mouseup',()=>{drag=null;});
+document.addEventListener('dblclick',e=>{const h=e.target.closest('[data-h]');if(!h)return;const r=routes[+h.dataset.h.split(':')[0]];r.lo=r.def[0];r.hi=r.def[1];});
+function loop(){step();draw();}
+loop();setInterval(loop,33);
+</script>
+</body>
+</html>
